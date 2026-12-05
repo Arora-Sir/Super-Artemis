@@ -19,4 +19,21 @@ public class StepRowSizesTest {
             assertEquals(true, rows[0] >= rows[1] && rows[0] - rows[1] <= 1);
         }
     }
+
+    @Test
+    public void sevenStepChipsFillATwoColumnGridWithOneChipOnTheLastRow() {
+        assertArrayEquals(new int[] {2, 2, 2, 1}, CustomKeyEditor.gridRowSizes(KeyStep.Type.values().length, CustomKeyEditor.COMPACT_STEP_COLUMNS));
+    }
+
+    @Test
+    public void gridRowsHoldEveryChipOnceAndNeverExceedTheColumns() {
+        for (int count = 0; count <= 12; count++) {
+            int total = 0;
+            for (int size : CustomKeyEditor.gridRowSizes(count, 2)) {
+                assertEquals(true, size >= 1 && size <= 2);
+                total += size;
+            }
+            assertEquals(count, total);
+        }
+    }
 }

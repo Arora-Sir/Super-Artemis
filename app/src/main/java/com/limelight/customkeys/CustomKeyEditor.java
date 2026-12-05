@@ -27,7 +27,6 @@ import com.limelight.R;
 import com.limelight.actions.StreamAction;
 import com.limelight.menu.GameMenuLayout;
 import com.limelight.ui.Dialogs;
-import com.limelight.ui.FlowRow;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -84,32 +83,47 @@ public final class CustomKeyEditor {
         return new int[] {first, count - first};
     }
 
-    // NOTE: A compact window keeps the wrapping row. A wide window shows two rows whose chips stretch to fill the row width.
-    private static void layOutStepChips(Context context, FlowRow flow, LinearLayout rows, List<TextView> chips) {
-        if (Dialogs.isCompact(context)) {
-            for (TextView chip : chips) {
-                flow.addView(chip);
-            }
-            return;
+    // NOTE: A compact window shows an even grid of this many columns, so the chips line up instead of wrapping into ragged rows.
+    static final int COMPACT_STEP_COLUMNS = 2;
+
+    // NOTE: Row sizes for a grid of fixed columns, the last row holding the remainder (seven chips in two columns make 2, 2, 2 and 1).
+    static int[] gridRowSizes(int count, int columns) {
+        int rows = (count + columns - 1) / columns;
+        int[] sizes = new int[rows];
+        for (int i = 0; i < rows; i++) {
+            sizes[i] = Math.min(columns, count - i * columns);
         }
-        flow.setVisibility(View.GONE);
-        rows.setVisibility(View.VISIBLE);
+        return sizes;
+    }
+
+    // NOTE: A wide window shows two rows whose chips stretch to fill the row width. A compact window shows an even two column grid, and a short last row keeps its column width.
+    private static void layOutStepChips(Context context, LinearLayout rows, List<TextView> chips) {
+        int[] sizes = Dialogs.isCompact(context) ? gridRowSizes(chips.size(), COMPACT_STEP_COLUMNS) : stepRowSizes(chips.size());
+        int columns = Dialogs.isCompact(context) ? COMPACT_STEP_COLUMNS : 0;
         int gap = (int) Dialogs.dp(context, 8);
         int next = 0;
-        for (int size : stepRowSizes(chips.size())) {
+        for (int size : sizes) {
             LinearLayout row = new LinearLayout(context);
             row.setOrientation(LinearLayout.HORIZONTAL);
-            for (int i = 0; i < size; i++) {
-                TextView chip = chips.get(next++);
+            for (int i = 0; i < Math.max(size, columns); i++) {
+                View cell;
+                if (i < size) {
+                    cell = chips.get(next++);
+                }
+                else {
+                    // An empty slot keeps the last chip as wide as the chips above it
+                    cell = new View(context);
+                }
                 LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
                 if (i > 0) {
                     params.setMarginStart(gap);
                 }
-                row.addView(chip, params);
+                row.addView(cell, params);
             }
             LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             if (rows.getChildCount() > 0) {
-                rowParams.topMargin = gap;
+                // The chips carry their own touch padding, so a compact window needs no extra line gap and keeps the height it had
+                rowParams.topMargin = columns > 0 ? 0 : gap;
             }
             rows.addView(row, rowParams);
         }
@@ -189,7 +203,6 @@ public final class CustomKeyEditor {
         View recorder = body.findViewById(R.id.custom_key_recorder);
         LinearLayout stepList = body.findViewById(R.id.custom_key_steps);
         TextView stepsEmpty = body.findViewById(R.id.custom_key_steps_empty);
-        FlowRow addStep = body.findViewById(R.id.custom_key_add_step);
         LinearLayout addStepRows = body.findViewById(R.id.custom_key_add_step_rows);
         final List<TextView> stepChips = new ArrayList<>();
         CompoundButton sticky = body.findViewById(R.id.custom_key_sticky);
@@ -360,7 +373,7 @@ public final class CustomKeyEditor {
                 R.string.step_type_release, R.string.step_type_repeat, R.string.step_type_action};
         for (int i = 0; i < types.length; i++) {
             KeyStep.Type type = types[i];
-            TextView chip = (TextView) LayoutInflater.from(context).inflate(R.layout.sa_action_chip, addStep, false);
+            TextView chip = (TextView) LayoutInflater.from(context).inflate(R.layout.sa_action_chip, addStepRows, false);
             chip.setText(labels[i]);
             android.graphics.drawable.Drawable chipIcon = context.getDrawable(iconFor(type));
             if (chipIcon != null) {
@@ -388,7 +401,7 @@ public final class CustomKeyEditor {
             });
             stepChips.add(chip);
         }
-        layOutStepChips(context, addStep, addStepRows, stepChips);
+        layOutStepChips(context, addStepRows, stepChips);
 
         IconPicker.attach(iconGrid, body.findViewById(R.id.custom_key_icon_search), icon);
 

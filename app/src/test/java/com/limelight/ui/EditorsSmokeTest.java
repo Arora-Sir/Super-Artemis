@@ -213,18 +213,21 @@ public class EditorsSmokeTest {
             decor.measure(android.view.View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, android.view.View.MeasureSpec.AT_MOST),
                     android.view.View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, android.view.View.MeasureSpec.AT_MOST));
             decor.layout(0, 0, decor.getMeasuredWidth(), decor.getMeasuredHeight());
-            // Compact windows keep the flowing row, wide windows put the same chips in two even rows
+            // Compact windows show an even two column grid, wide windows two even rows, and every slot is as wide as its neighbours
             java.util.List<android.view.View> chips = new java.util.ArrayList<>();
-            android.view.ViewGroup flow = dialog.findViewById(R.id.custom_key_add_step);
-            for (int i = 0; i < flow.getChildCount(); i++) {
-                chips.add(flow.getChildAt(i));
-            }
             android.view.ViewGroup rows = dialog.findViewById(R.id.custom_key_add_step_rows);
             for (int r = 0; r < rows.getChildCount(); r++) {
                 android.view.ViewGroup row = (android.view.ViewGroup) rows.getChildAt(r);
+                int slotWidth = row.getChildAt(0).getWidth();
                 for (int i = 0; i < row.getChildCount(); i++) {
-                    chips.add(row.getChildAt(i));
+                    assertTrue("Slot width differs in row " + r + " on " + screen, Math.abs(row.getChildAt(i).getWidth() - slotWidth) <= 1);
+                    if (row.getChildAt(i) instanceof android.widget.TextView) {
+                        chips.add(row.getChildAt(i));
+                    }
                 }
+            }
+            if (com.limelight.ui.Dialogs.isCompact(activity)) {
+                assertTrue("Compact grid has four rows on " + screen, rows.getChildCount() == 4);
             }
             assertTrue(chips.size() >= 7);
             for (int i = 0; i < chips.size(); i++) {
