@@ -3448,7 +3448,18 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             // Don't release the controller number, because we will carry it over if it is present.
             // We also want to make sure the change is invisible to the host PC to avoid an add/remove
             // cycle for the gamepad which may break some games.
+            // destroy() switches mouse emulation off on the old context, so read its state first.
+            boolean mouseEmulationWasActive = oldContext.mouseEmulationActive;
             oldContext.destroy();
+
+            // Keep mouse emulation running across the migration, otherwise a device change ends it silently.
+            this.mouseEmulationXDown = oldContext.mouseEmulationXDown;
+            this.mouseEmulationPixelMultiplier = oldContext.mouseEmulationPixelMultiplier;
+            this.mouseEmulationLastInputMap = oldContext.mouseEmulationLastInputMap;
+            if (mouseEmulationWasActive) {
+                this.mouseEmulationActive = true;
+                mainThreadHandler.postDelayed(mouseEmulationRunnable, mouseEmulationReportPeriod);
+            }
 
             // Copy over existing controller number state
             this.assignedControllerNumber = oldContext.assignedControllerNumber;

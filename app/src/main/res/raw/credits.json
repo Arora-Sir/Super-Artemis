@@ -89,6 +89,14 @@
       ]
     },
     {
+      "feature": "Mouse emulation kept across controller device changes (same symptom found and fixed in their fork)",
+      "role": "code",
+      "people": [{ "handle": "ThrowStuff" }],
+      "links": [
+        { "label": "derflacco/moonlight-android#41", "url": "https://github.com/derflacco/moonlight-android/pull/41" }
+      ]
+    },
+    {
       "feature": "Network drop grace period (configurable control stream timeout)",
       "role": "code",
       "people": [{ "handle": "MikalaiKryvusha", "name": "Mikalai Kryvusha" }],
