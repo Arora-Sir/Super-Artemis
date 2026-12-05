@@ -159,4 +159,6 @@ Checked on the S24 on 2026-11-26 with the fixed debug build:
 1. At home, discovery stored the LAN address as the local address and left the Tailscale address as the manual one. Polls then picked the LAN address in about 0.2 s.
 2. With Wi-Fi off, the polls picked the Tailscale address (at least six in a row) and the saved record still held the LAN address as local.
 
+Run 9 (2026-12-05, S24, debug build of `eec7f474`): a script on the phone relaunched the app 5 s after Wi-Fi rejoined, with the home address kept. The poll picked the saved LAN address, the resume answered 0.5 s after launch, the first video packet came 0 ms after the stream started and the first audio packet 100 ms after. The picture was up about 1.9 s after launch, against 23.9 s in run 3, and the log shows no failure. The stream ended when the user pressed Back, so the log is about 27 s of stream. This is one run. It supports keeping the home address but does not prove it, because run 3 used the Tailscale address and the phone may also have been faster to reach the LAN this time.
+
 How long discovery gets matters. A start that resumes straight into the stream stops it after about 0.6 s, and a PC list visit of 1.8 s found nothing. Two further windows of 2.5 s and 1.2 s found nothing either, and a later one resolved the PC in 30 ms. Why discovery succeeds only sometimes is unknown.
