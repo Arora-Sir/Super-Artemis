@@ -116,7 +116,8 @@ public final class Dialogs {
             @Override
             public void onConfigurationChanged(android.content.res.Configuration newConfig) {
                 handler.post(() -> {
-                    if (!dialog.isShowing()) {
+                    // A dialog can still report showing while its window is being removed, and resizing it then throws
+                    if (!dialog.isShowing() || !window.getDecorView().isAttachedToWindow()) {
                         return;
                     }
                     Runnable reshow = RESHOW.get(dialog);
