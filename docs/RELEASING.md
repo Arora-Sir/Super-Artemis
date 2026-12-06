@@ -119,3 +119,20 @@ Set the environment variables `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` 
 ## 8. What the agent does and does not do
 
 The agent writes the scripts, the workflows and this guide, and runs the checks. It never reads, copies or uploads a keystore, never types or sees a signing password, and never creates the tag or pushes without an explicit yes.
+
+## 9. Release candidate checks
+
+Marked A for automated, E for the fleet emulators and M for a manual device check. The first block exists today. The second block is the gap list, in the order to close it.
+
+Exists:
+- A: the unit suite is green (592 tests), including `SettingsUpgradeFrom120Test`, which loads settings, profiles, custom keys and saved PCs written in the 1.2.0 format, plus `check_view_casts.py`, `check_version.py --tag`, `clean_dashes.py --check`, `render_credits.py --check` and `verify_release.py` on the built APK.
+- E: `scripts/autonomous_regression_test.py` on the fleet emulators (UI sweep with a crash watch in logcat).
+- M: stream start on the LAN and over Tailscale on mobile data, a Wi-Fi to Wi-Fi switch, Wi-Fi to mobile data with the automatic resume, picture in picture on the Home gesture, a controller with a touchpad (mouse emulation stays on after a focus change), a backup then restore on a second device, one quick bar mouse action reaching the PC, and an in-place upgrade from the previous release on the phone and the tablet with settings, paired PCs and profiles kept.
+
+Gaps, in order:
+1. A: re-point the upgrade test at each new release. `SettingsUpgradeFrom120Test` covers 1.2.0 and found no upgrade bug. It does not cover backup files, the older `computers`, `computers2` and `computers3` database readers, hidden apps, microphone state or the client identity files.
+2. E: install the previous release, set a setting and a profile, then `adb install -r` the candidate signed with the same key and check that they survive.
+3. A: parser tests for the `serverinfo` and pairing answers in `nvstream/http`, and a test of `ControllerHandler.migrateContext` once the class can be built without a real input device.
+4. E: surface loss and picture in picture during connect, and a dialog during a rotation.
+
+Before a version bump, check that the release is not a duplicate: `app/build.gradle` must carry a new `versionName` and a higher `versionCode` than the published release, `.github/release-notes/vX.Y.Z.md` must exist, and the `RELEASE_CERT_SHA256` variable must be set, because the certificate match is skipped when it is empty.
