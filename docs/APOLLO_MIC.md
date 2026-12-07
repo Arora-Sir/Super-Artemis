@@ -1,6 +1,20 @@
 # Microphone with several devices on one Apollo host
 
-Research and design record, 2026-12-06. This is a host side problem in Apollo, not an app bug. The app side is covered in BUG-062 in docs/BUGS.md. Nothing in this file has been built or run on the host yet.
+Research and design record, 2026-12-06. This is a host side problem in Apollo, not an app bug. The app side is covered in BUG-062 in docs/BUGS.md. A fix has since been built, unit tested and checked live with two devices. See "Implementation status" below.
+
+## Implementation status (2026-12-07)
+
+The fix is a port of the per client microphone mixer from AlkaidLab/foundation-sunshine (GPL-3.0, pull requests 929, 1015, 1061 and 1065, by Yundi339 and contributors) onto Logan Abell's `v2026.3.18-mic.1` tag. Each client now has its own decoder and queue, and all active clients are mixed. The build passes 307 tests with 267 passing, 7 skipped and 33 failures that exist on the unmodified tag too. A device free test with two clients starting at sequence 0 reproduces the bug on a single queue and passes with the fix.
+
+Behaviour changes in the patched host:
+
+- A client with no input permission gets no microphone. New clients start with view and list only.
+- The first 80 ms of a new microphone stream is dropped while the host confirms the sender.
+- Only 20 ms Opus frames are accepted, which is what Super Artemis sends.
+
+Known limits: the protocol encrypts microphone packets but does not sign them. The output device is still found by a partial name match.
+
+Live check on 2026-12-07: a Galaxy Tab S10 Ultra and a Galaxy S24 Ultra streamed at the same time to the patched Windows host over the home network, and the owner heard both microphones. The host accepted audio from both sessions and logged no microphone warning or error. Not tested live: device loss and reopening, a mute and rejoin cycle, a view only client, long sessions, latency and lossy links. Linux and macOS have not been compiled.
 
 ## Symptom
 
@@ -54,3 +68,20 @@ Test without touching the live service: run the built executable with its own co
 ## Until it is fixed
 
 Stream from one device at a time, and quit the stream on the first device before starting the second. A second session that is still open, even in the background, keeps the microphone.
+
+## Has anyone fixed it already (searched 2026-12-06)
+
+Yes, once, in a different code base. Public GitHub only, and other forks may exist that the search did not reach.
+
+- AlkaidLab/foundation-sunshine (GPL-3.0, active). Pull request 929, merged 2026-08-10: every client session gets its own cipher, Opus decoder and bounded queue plus an endpoint binding, a new `mic_mixer` mixes all active sources into one stream for the single virtual microphone, and a packet is routed by authenticated client address, then endpoint, then key id, then trial decrypt. An endpoint belongs to one session at a time. Pull request 1015, merged 2026-08-31, adds a per session jitter buffer with sequence wraparound, a 20 ms playout clock and non blocking WASAPI writes. Fixes 1061 and 1065 (2026-09-18) handle queue overflow. It cannot be merged as a patch, because its `mic_write.cpp` shares about 4 percent of its lines with the Apollo tag and it changes the platform interface to mixed PCM. `mic_mixer` itself is self contained (Opus and Boost only), so the plan is to lift it and port the session registry and routing by hand. Wire compatibility with the logabell client format looks probable (same type, magic and encryption flag, same header layout) but is not confirmed at byte level.
+- Not usable on this host: Hermes (Linux), Vibepollo pull requests 293, 169 and 247 (a different wire format, and the last two were closed unmerged), JimothySnicket/Apollo `moonlight-mic` (a different wire format) and craigmdennis/Apollo (one mic at a time).
+- Apollo pull request 1428 is still open and last commented on 2026-07-16. The maintainer said on 2026-05-20 that it might not get a release, and Apollo has no microphone branches. The logabell fork has no commits after the tag on `master`.
+- Sunshine pull request 4078 (microphone) was closed unmerged, and a reviewer there asked for multi client support through a client identifying header outside the encrypted payload.
+
+Decision: port the AlkaidLab per client design onto the Apollo tag and harden it, rather than inventing a new design. Credit AlkaidLab (GPL-3.0 compatible), Logan Abell and the review bot findings.
+
+## Security notes
+
+A code review of the stock microphone receive path found weaknesses in sender checks, thread safety and permission handling. The patched host addresses them. Details are held back until the upstream author has been told.
+
+The `v2026.3.18-mic.1` tag also predates the Apollo fix for CVE-2026-32253 (certificate validation bypass, Apollo pull request 1496). The patched build includes that fix.

@@ -53,6 +53,18 @@ To stream your microphone to a Windows 11 or 10 host:
 4. **Restart ApolloService**:
    Restart the service or restart your PC. When Super Artemis connects with microphone streaming enabled, Apollo will negotiate the channel and forward audio into the Steam Streaming Microphone endpoint.
 
+### Microphones from two or more devices at once
+
+The host build above hears only one device at a time (BUG-062). A patched build mixes all of them. It is not published yet, so these steps apply to a machine that has the patch kit. docs/APOLLO_MIC.md records the design and what was tested.
+
+1. Complete steps 1 to 4 above with the original installer.
+2. In PowerShell 7, inside the patch kit folder, run `.\setup-apollo-mic.ps1` to check the state, then `.\setup-apollo-mic.ps1 -Mode Install`. The script backs up the original host and restores it by itself if the patched one does not start.
+3. In the Apollo web page, give every client its input permissions. The patched host gives a view only client no microphone.
+4. Stream from two devices with both microphones on and watch the input level of `Microphone (Steam Streaming Microphone)` while speaking into each.
+5. Run the check again after any Apollo installer or update, because it replaces the patched host.
+
+To rebuild the host instead of using the saved build: take tag `v2026.3.18-mic.1` of [logabell/apollo-microphone](https://github.com/logabell/apollo-microphone) with its submodules, apply the kit's patch, and build `sunshine` and `test_sunshine` with CMake and Ninja in an MSYS2 UCRT64 shell with `PROCESSOR_ARCHITECTURE=AMD64`. The kit's `build-from-source.sh` does this.
+
 ### Other Apollo settings
 
 - Network drop grace period: the app setting only helps if Apollo's ping timeout is at least as long.
