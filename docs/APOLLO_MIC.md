@@ -4,7 +4,7 @@ Research and design record, 2026-12-06. This is a host side problem in Apollo, n
 
 ## Implementation status (2026-12-07)
 
-The fix is a port of the per client microphone mixer from AlkaidLab/foundation-sunshine (GPL-3.0, pull requests 929, 1015, 1061 and 1065, by Yundi339 and contributors) onto Logan Abell's `v2026.3.18-mic.1` tag. Each client now has its own decoder and queue, and all active clients are mixed. The build passes 307 tests with 267 passing, 7 skipped and 33 failures that exist on the unmodified tag too. A device free test with two clients starting at sequence 0 reproduces the bug on a single queue and passes with the fix.
+The fix is a port of the per client microphone mixer from AlkaidLab/foundation-sunshine (GPL-3.0, pull requests 929, 1015, 1061 and 1065, by Yundi339 and contributors) onto Logan Abell's `v2026.3.18-mic.1` tag. Each client now has its own decoder and queue, and all active clients are mixed. As of 2026-12-08 the host suite runs 332 tests with 325 passing, 7 skipped and none failing, including the 33 that failed on the unmodified tag. A device free test with two clients starting at sequence 0 reproduces the bug on a single queue and passes with the fix.
 
 Behaviour changes in the patched host:
 
@@ -15,6 +15,8 @@ Behaviour changes in the patched host:
 Known limits: the protocol encrypts microphone packets but does not sign them. The output device is still found by a partial name match.
 
 Live check on 2026-12-07: a Galaxy Tab S10 Ultra and a Galaxy S24 Ultra streamed at the same time to the patched Windows host over the home network, and the owner heard both microphones. The host accepted audio from both sessions and logged no microphone warning or error. On 2026-12-08 a tablet mute, unmute, disconnect and rejoin cycle also passed, measured with a test tone at the host microphone. Not tested live: device loss and reopening, a view only client, long sessions, latency and lossy links. Linux and macOS have not been compiled.
+
+The same host build also carries two fixes found while testing (the encoder is checked again after an app's prep commands, which cured a black first stream on a two GPU laptop, and refresh rate remapping now matches in automatic mode) and the published Sunshine September 2026 fixes for input sizes, text length, short control packets and the pairing PIN.
 
 ## Symptom
 
