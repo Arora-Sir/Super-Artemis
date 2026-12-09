@@ -36,7 +36,7 @@ The helper prompts for a password of at least 12 characters, runs `keytool` with
 1. In the repository open Settings, Environments, New environment, and name it `release`.
 2. Turn on Required reviewers and add yourself. A sole maintainer leaves "Prevent self-review" off, otherwise nobody can approve.
 3. Under Deployment branches and tags choose Selected branches and tags and add the tag rule `v*`.
-4. Under Settings, Rules, Rulesets add a tag ruleset for `v*` that only maintainers can create, update or delete.
+4. Under Settings, Rules, Rulesets add a tag ruleset for `v*` that blocks updating and deleting those tags, with repository admins allowed to bypass. Done on 2026-12-09 as "Protect release tags", next to "Protect main history", which blocks deleting `unified-main` and force pushes to it.
 5. Under Settings, Actions, General set workflow permissions to read only, and require approval for all outside collaborators.
 
 Send the keystore straight into its secret so the text is never shown or saved.
@@ -113,7 +113,7 @@ Set the environment variables `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` 
 
 - A secret leaked: delete it in GitHub, then change the keystore passwords with `keytool -storepasswd` and `-keypasswd` and set the secrets again.
 - The keystore leaked: the key is compromised. Generate a new key, publish the new fingerprint in the release notes, and plan an APK Signature Scheme v3 key rotation so updates can continue. Very old Android versions need a reinstall.
-- A bad draft: delete the draft release and the tag (the tag ruleset needs a temporary owner override), fix the cause, and tag again.
+- A bad draft: delete the draft release and the tag (repository admins bypass the tag ruleset, so no override is needed), fix the cause, and tag again.
 - A bad published release: never reuse a version. Ship the next patch version and point the old notes to it.
 
 ## 8. What the agent does and does not do

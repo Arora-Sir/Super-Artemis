@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-Report a security problem privately by email to contact@mohitarora.me. Do not open a public issue, pull request or discussion for it.
+Report a security problem privately. Use the Report a vulnerability button on the Security tab of this repository, or email contact@mohitarora.me. Do not open a public issue, pull request or discussion for it.
 
 Include the app version, the Android version and device, the host software and version, the steps to reproduce and what an attacker gains. Leave passwords, pairing keys and backup files out of the report.
 
