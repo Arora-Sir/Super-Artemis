@@ -926,6 +926,7 @@
     <string name="color_picker_use">この色を使う</string>
     <string name="color_picker_reset">リセット</string>
     <string name="color_picker_area">カラー領域、ドラッグして色を選択</string>
+    <string name="color_picker_hue">色相 %1$d度</string>
     <string name="color_picker_preview_black">黒の上</string>
     <string name="color_picker_preview_card">カードの上</string>
     <string name="color_picker_contrast">暗いカード上でのコントラスト比 %1$s対1</string>
@@ -1007,6 +1008,7 @@
     <string name="pip_closed_title">ストリームを閉じました</string>
     <string name="pip_closed_message">%2$s上の%1$sのピクチャーインピクチャーウィンドウが閉じられました。再接続しますか？</string>
     <string name="pip_closed_not_now">今はしない</string>
+    <string name="decoder_reclaimed">別のアプリが映像デコーダーを使用したため、ストリームが終了しました。アプリ一覧から再接続してください。</string>
     <string name="profile_scope_app_wide">すべてのプロファイルで共通です。設定で変更してください。</string>
     <string name="profile_scope_edit_when_active">プロファイルごとに保存されます。このプロファイルが有効な間に、クイックメニューから編集してください。</string>
     <string name="game_menu_back_to_quick_menu">クイックメニューに戻る</string>

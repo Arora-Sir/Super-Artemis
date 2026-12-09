@@ -342,6 +342,7 @@
     <string name="color_picker_use">Χρήση χρώματος</string>
     <string name="color_picker_reset">Επαναφορά</string>
     <string name="color_picker_area">Περιοχή χρωμάτων, σύρε για να επιλέξεις χρώμα</string>
+    <string name="color_picker_hue">Απόχρωση %1$d μοίρες</string>
     <string name="color_picker_preview_black">Σε μαύρο</string>
     <string name="color_picker_preview_card">Σε κάρτα</string>
     <string name="color_picker_contrast">Αντίθεση %1$s προς 1 σε σκούρα κάρτα</string>
@@ -423,6 +424,7 @@
     <string name="pip_closed_title">Η ροή έκλεισε</string>
     <string name="pip_closed_message">Το παράθυρο εικόνας σε εικόνα του %1$s στο %2$s έκλεισε. Να γίνει επανασύνδεση;</string>
     <string name="pip_closed_not_now">Όχι τώρα</string>
+    <string name="decoder_reclaimed">Μια άλλη εφαρμογή πήρε τον αποκωδικοποιητή βίντεο, οπότε η ροή τερματίστηκε. Κάνε επανασύνδεση από τη λίστα εφαρμογών.</string>
     <string name="profile_scope_app_wide">Ίδιο για όλα τα προφίλ. Άλλαξέ το στις Ρυθμίσεις.</string>
     <string name="profile_scope_edit_when_active">Αποθηκεύεται ανά προφίλ. Επεξεργάσου το από το γρήγορο μενού όσο αυτό το προφίλ είναι ενεργό.</string>
     <string name="game_menu_back_to_quick_menu">Πίσω στο γρήγορο μενού</string>
@@ -576,6 +578,9 @@
     <string name="game_menu_item_microphone">Σίγαση ή κατάργηση σίγασης μικροφώνου</string>
     <string name="category_gamepad_settings">Χειριστήριο</string>
     <string name="title_seekbar_vibrate_fallback_strength">Ρύθμιση έντασης προσομοιωμένης δόνησης</string>
+    <string name="title_rumble_throttle">Διάστημα ενημέρωσης δόνησης</string>
+    <string name="summary_rumble_throttle">Ορίζει το ελάχιστο διάστημα μεταξύ των ενημερώσεων για κάθε ομάδα μοτέρ δόνησης. Αύξησε αυτή την τιμή αν η συχνή δόνηση προκαλεί αστάθεια στο χειριστήριο ή στη συσκευή. Οι εντολές διακοπής στέλνονται πάντα αμέσως. Όρισε 0 για να απενεργοποιήσεις τον περιορισμό.</string>
+    <string name="suffix_rumble_throttle">ms</string>
     <string name="summary_seekbar_vibrate_fallback_strength">Ενίσχυσε ή μείωσε την ένταση της δόνησης στη συσκευή σου</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
     <string name="summary_seekbar_deadzone">Οι θετικές τιμές ορίζουν κανονική νεκρή ζώνη, οι αρνητικές εφαρμόζουν αντιστάθμιση νεκρής ζώνης. Βεβαιώσου ότι το χειριστήριό σου μπορεί να ρυθμίσει νεκρές ζώνες όταν χρησιμοποιείς αντιστάθμιση, αλλιώς η κεντράρισμα μπορεί να είναι δύσκολο.</string>
@@ -742,6 +747,9 @@
     <string name="custom_resolution_error_range">Πλάτος και ύψος από %1$d έως %2$d</string>
     <string name="custom_resolution_error_odd">Το πλάτος και το ύψος πρέπει να είναι ζυγά</string>
     <string name="custom_resolution_error_decoder">Αυτή η συσκευή δεν μπορεί να αποκωδικοποιήσει %1$d×%2$d</string>
+    <string name="section_resolution_standard">Τυπικές αναλύσεις</string>
+    <string name="section_resolution_native">Εγγενής οθόνη</string>
+    <string name="section_resolution_custom">Προσαρμοσμένη ανάλυση</string>
     <string name="title_custom_resolution">Προσαρμοσμένη ανάλυση</string>
     <string name="title_auto_orientation">Αυτόματος προσανατολισμός</string>
     <string name="summary_auto_orientation">Η οθόνη ροής θα εμφανίζεται σύμφωνα με τον προσανατολισμό της συσκευής όταν ξεκινά η ροή.</string>

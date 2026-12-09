@@ -101,6 +101,7 @@
     <string name="addpc_wrong_sitelocal">Den adressen ser inte rätt ut. Du måste använda routerns offentliga IP-adress för att streama via Internet.</string>
     <string name="category_basic_settings">Grundinställningar</string>
     <string name="title_resolution_list">Videoupplösning</string>
+    <string name="title_checkbox_stretch_video">Sträck ut videon till helskärm</string>
     <string name="summary_resolution_list">Öka för att förbättra bildens tydlighet. Sänk för bättre prestanda på mindre avancerade enheter och långsammare nätverk.</string>
     <string name="title_fps_list">Videobildfrekvens</string>
     <string name="summary_fps_list">Öka för en jämnare videoström. Sänk för bättre prestanda på enheter med lägre prestanda.</string>
@@ -260,6 +261,9 @@
     <string name="analogscroll_none">Ingen (båda spakarna flyttar musen)</string>
     <string name="analogscroll_left">Vänster analogspak</string>
     <string name="title_seekbar_vibrate_fallback_strength">Justera intensiteten på emulerat skakande</string>
+    <string name="title_rumble_throttle">Uppdateringsintervall för rumble</string>
+    <string name="summary_rumble_throttle">Anger det minsta intervallet mellan uppdateringar för varje grupp av rumblemotorer. Öka värdet om täta vibrationer gör handkontrollen eller enheten instabil. Stoppkommandon skickas alltid direkt. Ange 0 för att stänga av begränsningen.</string>
+    <string name="suffix_rumble_throttle">ms</string>
     <string name="summary_seekbar_vibrate_fallback_strength">Förstärk eller reducera vibrationsintensiteten på din enhet</string>
     <string name="analogscroll_right">Höger analogspak</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>

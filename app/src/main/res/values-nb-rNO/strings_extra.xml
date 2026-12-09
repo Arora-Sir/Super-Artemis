@@ -345,6 +345,7 @@ For automatiske oppdateringsvarsler uten dette kan du følge appen med Obtainium
     <string name="color_picker_use">Bruk fargen</string>
     <string name="color_picker_reset">Tilbakestill</string>
     <string name="color_picker_area">Fargeområde, dra for å velge en farge</string>
+    <string name="color_picker_hue">Fargetone %1$d grader</string>
     <string name="color_picker_preview_black">På svart</string>
     <string name="color_picker_preview_card">På et kort</string>
     <string name="color_picker_contrast">Kontrast %1$s til 1 på et mørkt kort</string>
@@ -426,6 +427,7 @@ For automatiske oppdateringsvarsler uten dette kan du følge appen med Obtainium
     <string name="pip_closed_title">Strømmen er lukket</string>
     <string name="pip_closed_message">Bilde i bilde-vinduet for %1$s på %2$s ble lukket. Koble til igjen?</string>
     <string name="pip_closed_not_now">Ikke nå</string>
+    <string name="decoder_reclaimed">En annen app tok over videodekoderen, så strømmen ble avsluttet. Koble til igjen fra applisten.</string>
     <string name="profile_scope_app_wide">Lik for alle profiler. Endre den i Innstillinger.</string>
     <string name="profile_scope_edit_when_active">Lagres per profil. Rediger den fra hurtigmenyen mens denne profilen er aktiv.</string>
     <string name="game_menu_back_to_quick_menu">Tilbake til hurtigmenyen</string>
@@ -579,6 +581,9 @@ For automatiske oppdateringsvarsler uten dette kan du følge appen med Obtainium
     <string name="game_menu_item_microphone">Demp eller slå på mikrofonen</string>
     <string name="category_gamepad_settings">Spillkontroller</string>
     <string name="title_seekbar_vibrate_fallback_strength">Juster styrken på emulert rumble</string>
+    <string name="title_rumble_throttle">Oppdateringsintervall for vibrasjon</string>
+    <string name="summary_rumble_throttle">Angir minste intervall mellom oppdateringer for hver vibrasjonsmotorgruppe. Øk verdien hvis hyppig vibrasjon gjør kontrolleren eller enheten ustabil. Stoppkommandoer sendes alltid umiddelbart. Sett til 0 for å slå av begrensningen.</string>
+    <string name="suffix_rumble_throttle">ms</string>
     <string name="summary_seekbar_vibrate_fallback_strength">Forsterk eller reduser vibrasjonsstyrken på enheten din</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
     <string name="summary_seekbar_deadzone">Positive verdier angir en vanlig dødsone, negative verdier bruker dødsonekompensasjon. Sørg for at kontrolleren kan justere dødsoner når du bruker dødsonekompensasjon, ellers kan sentrering bli vanskelig.</string>
@@ -744,6 +749,9 @@ For automatiske oppdateringsvarsler uten dette kan du følge appen med Obtainium
     <string name="custom_resolution_error_range">Bredde og høyde fra %1$d til %2$d</string>
     <string name="custom_resolution_error_odd">Bredde og høyde må være partall</string>
     <string name="custom_resolution_error_decoder">Denne enheten kan ikke dekode %1$d×%2$d</string>
+    <string name="section_resolution_standard">Standardoppløsninger</string>
+    <string name="section_resolution_native">Innebygd skjerm</string>
+    <string name="section_resolution_custom">Egendefinert oppløsning</string>
     <string name="title_custom_resolution">Egendefinert oppløsning</string>
     <string name="title_auto_orientation">Automatisk orientering</string>
     <string name="summary_auto_orientation">Strømmeskjermen vises etter enhetens orientering når strømmen starter.</string>

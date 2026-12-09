@@ -77,6 +77,7 @@
     <!-- Preferences -->
     <string name="category_basic_settings">Algemene Instellingen</string>
     <string name="title_resolution_list">Selecteer resolutie en FPS doel</string>
+    <string name="title_checkbox_stretch_video">Video uitrekken naar volledig scherm</string>
     <string name="summary_resolution_list">Te hoge instellingen kunnen crashes en haperingen veroorzaken.</string>
     <string name="title_seekbar_bitrate">Selecteer doel video bitsnelheid</string>
     <string name="summary_seekbar_bitrate">Verlaag bitsnelheid om haperingen te verminderen. Verhoog de bitsnelheid voor een betere videokwaliteit.</string>

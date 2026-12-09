@@ -369,6 +369,7 @@ Volg de app met Obtainium voor automatische updatemeldingen zonder dit.</string>
     <string name="color_picker_use">Kleur gebruiken</string>
     <string name="color_picker_reset">Resetten</string>
     <string name="color_picker_area">Kleurvlak, sleep om een kleur te kiezen</string>
+    <string name="color_picker_hue">Tint %1$d graden</string>
     <string name="color_picker_preview_black">Op zwart</string>
     <string name="color_picker_preview_card">Op een kaart</string>
     <string name="color_picker_contrast">Contrast %1$s op 1 op een donkere kaart</string>
@@ -450,6 +451,7 @@ Volg de app met Obtainium voor automatische updatemeldingen zonder dit.</string>
     <string name="pip_closed_title">Stream gesloten</string>
     <string name="pip_closed_message">Het beeld-in-beeldvenster van %1$s op %2$s is gesloten. Opnieuw verbinden?</string>
     <string name="pip_closed_not_now">Niet nu</string>
+    <string name="decoder_reclaimed">Een andere app heeft de videodecoder overgenomen, dus de stream is beëindigd. Maak opnieuw verbinding vanuit de applijst.</string>
     <string name="profile_scope_app_wide">Hetzelfde voor alle profielen. Wijzig het in Instellingen.</string>
     <string name="profile_scope_edit_when_active">Per profiel opgeslagen. Bewerk het via het Snelmenu terwijl dit profiel actief is.</string>
     <string name="game_menu_back_to_quick_menu">Terug naar Snelmenu</string>
@@ -603,6 +605,9 @@ Volg de app met Obtainium voor automatische updatemeldingen zonder dit.</string>
     <string name="game_menu_item_microphone">Microfoon dempen of dempen opheffen</string>
     <string name="category_gamepad_settings">Gamepad</string>
     <string name="title_seekbar_vibrate_fallback_strength">Intensiteit van gesimuleerde rumble aanpassen</string>
+    <string name="title_rumble_throttle">Update-interval voor rumble</string>
+    <string name="summary_rumble_throttle">Stelt het minimale interval in tussen updates voor elke groep rumblemotoren. Verhoog deze waarde als veelvuldige rumble de controller of het apparaat instabiel maakt. Stopopdrachten worden altijd direct verzonden. Stel in op 0 om de beperking uit te schakelen.</string>
+    <string name="suffix_rumble_throttle">ms</string>
     <string name="summary_seekbar_vibrate_fallback_strength">Versterk of verminder de trillingsintensiteit op je apparaat</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
     <string name="summary_seekbar_deadzone">Positieve waarden stellen een normale dode zone in, negatieve waarden passen dodezonecompensatie toe. Zorg dat je controller dode zones kan aanpassen als je dodezonecompensatie gebruikt, anders kan centreren lastig zijn.</string>
@@ -764,6 +769,9 @@ Volg de app met Obtainium voor automatische updatemeldingen zonder dit.</string>
     <string name="custom_resolution_error_range">Breedte en hoogte van %1$d tot %2$d</string>
     <string name="custom_resolution_error_odd">Breedte en hoogte moeten even zijn</string>
     <string name="custom_resolution_error_decoder">Dit apparaat kan %1$d×%2$d niet decoderen</string>
+    <string name="section_resolution_standard">Standaardresoluties</string>
+    <string name="section_resolution_native">Systeemeigen scherm</string>
+    <string name="section_resolution_custom">Aangepaste resolutie</string>
     <string name="title_custom_resolution">Aangepaste resolutie</string>
     <string name="title_auto_orientation">Automatische oriëntatie</string>
     <string name="summary_auto_orientation">Het streamscherm wordt weergegeven volgens de oriëntatie van het apparaat als de stream begint.</string>

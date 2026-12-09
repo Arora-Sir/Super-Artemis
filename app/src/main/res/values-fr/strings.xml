@@ -159,7 +159,9 @@
     <!-- Preferences -->
     <string name="category_general_settings">Paramètres généraux</string>
     <string name="category_video_settings">Paramètres vidéo</string>
+    <string name="category_basic_settings">Paramètres de base</string>
     <string name="title_resolution_list">Résolution vidéo</string>
+    <string name="title_checkbox_stretch_video">Étirer la vidéo en plein écran</string>
     <string name="summary_resolution_list">Augmentez pour une meilleure clarté de l\'image. Réduisez pour de meilleures performances sur les appareils bas de gamme et les réseaux lents.</string>
     <string name="title_native_res_dialog">Avertissement sur la résolution native</string>
     <string name="title_fps_list">Fréquence d\'images vidéo</string>

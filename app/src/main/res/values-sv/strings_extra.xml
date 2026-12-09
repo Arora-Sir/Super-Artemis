@@ -334,6 +334,7 @@ För automatiska uppdateringsaviseringar utan detta kan du följa appen med Obta
     <string name="color_picker_use">Använd färg</string>
     <string name="color_picker_reset">Återställ</string>
     <string name="color_picker_area">Färgyta, dra för att välja en färg</string>
+    <string name="color_picker_hue">Nyans %1$d grader</string>
     <string name="color_picker_preview_black">På svart</string>
     <string name="color_picker_preview_card">På ett kort</string>
     <string name="color_picker_contrast">Kontrast %1$s till 1 på ett mörkt kort</string>
@@ -415,6 +416,7 @@ För automatiska uppdateringsaviseringar utan detta kan du följa appen med Obta
     <string name="pip_closed_title">Strömmen stängdes</string>
     <string name="pip_closed_message">Bild-i-bild-fönstret för %1$s på %2$s stängdes. Vill du återansluta till det?</string>
     <string name="pip_closed_not_now">Inte nu</string>
+    <string name="decoder_reclaimed">En annan app tog över videoavkodaren, så strömmen avslutades. Anslut igen från applistan.</string>
     <string name="profile_scope_app_wide">Samma för alla profiler. Ändra det i Inställningar.</string>
     <string name="profile_scope_edit_when_active">Sparas per profil. Redigera det från snabbmenyn medan den här profilen är aktiv.</string>
     <string name="game_menu_back_to_quick_menu">Tillbaka till snabbmenyn</string>
@@ -680,6 +682,9 @@ För automatiska uppdateringsaviseringar utan detta kan du följa appen med Obta
     <string name="custom_resolution_error_range">Bredd och höjd från %1$d till %2$d</string>
     <string name="custom_resolution_error_odd">Bredd och höjd måste vara jämna</string>
     <string name="custom_resolution_error_decoder">Den här enheten kan inte avkoda %1$d×%2$d</string>
+    <string name="section_resolution_standard">Standardupplösningar</string>
+    <string name="section_resolution_native">Inbyggd skärm</string>
+    <string name="section_resolution_custom">Egen upplösning</string>
     <string name="title_custom_resolution">Egen upplösning</string>
     <string name="title_auto_orientation">Automatisk orientering</string>
     <string name="summary_auto_orientation">Strömmen visas efter enhetens orientering när strömmen startar.</string>

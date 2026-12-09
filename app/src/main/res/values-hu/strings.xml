@@ -74,6 +74,7 @@
     <string name="title_native_res_dialog">Natív felbontás figyelmeztetés</string>
     <string name="summary_resolution_list">Növelje a kép tisztaságának növelése érdekében. Csökkenjen a jobb teljesítmény érdekében az alsó kategóriás eszközökön és a lassabb hálózatokon.</string>
     <string name="title_resolution_list">Videó felbontás</string>
+    <string name="title_checkbox_stretch_video">Videó nyújtása teljes képernyőre</string>
     <string name="category_basic_settings">Alapbeállítások</string>
     <string name="addpc_wrong_sitelocal">Ez a cím nem tűnik megfelelőnek. Az interneten történő streaminghez az PCnyilvános IP-címét kell használnia.</string>
     <string name="addpc_enter_ip">Meg kell adnia egy IP-címet</string>

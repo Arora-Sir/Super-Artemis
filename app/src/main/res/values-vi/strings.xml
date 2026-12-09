@@ -204,6 +204,9 @@
     <string name="title_checkbox_vibrate_fallback">Mô phỏng hỗ trợ rung</string>
     <string name="summary_checkbox_vibrate_fallback">Rung thiết bị của bạn để mô phỏng rung nếu gamepad của bạn không hỗ trợ</string>
     <string name="title_seekbar_vibrate_fallback_strength">Điều chỉnh cường độ rung mô phỏng</string>
+    <string name="title_rumble_throttle">Khoảng thời gian cập nhật rung</string>
+    <string name="summary_rumble_throttle">Đặt khoảng thời gian tối thiểu giữa các lần cập nhật cho mỗi nhóm mô-tơ rung. Hãy tăng giá trị này nếu rung liên tục khiến tay cầm hoặc thiết bị không ổn định. Lệnh dừng luôn được gửi ngay lập tức. Đặt 0 để tắt giới hạn.</string>
+    <string name="suffix_rumble_throttle">ms</string>
     <string name="summary_seekbar_vibrate_fallback_strength">Khuếch đại hoặc giảm cường độ rung trên thiết bị của bạn</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
     <string name="title_seekbar_deadzone">Điều chỉnh vùng chết của cần analog</string>
@@ -427,6 +430,9 @@
     <string name="custom_resolution_error_range">Chiều rộng và chiều cao từ %1$d đến %2$d</string>
     <string name="custom_resolution_error_odd">Chiều rộng và chiều cao phải là số chẵn</string>
     <string name="custom_resolution_error_decoder">Thiết bị này không thể giải mã %1$d×%2$d</string>
+    <string name="section_resolution_standard">Độ phân giải tiêu chuẩn</string>
+    <string name="section_resolution_native">Màn hình gốc</string>
+    <string name="section_resolution_custom">Độ phân giải tùy chỉnh</string>
     <string name="title_custom_resolution">Độ phân giải tùy chỉnh</string>
 
     <string name="title_auto_orientation">Tự động xoay màn hình</string>

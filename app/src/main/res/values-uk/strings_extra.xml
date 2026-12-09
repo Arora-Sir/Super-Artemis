@@ -334,6 +334,7 @@
     <string name="color_picker_use">Використати колір</string>
     <string name="color_picker_reset">Скинути</string>
     <string name="color_picker_area">Область кольору, перетягніть, щоб вибрати колір</string>
+    <string name="color_picker_hue">Відтінок, градуси: %1$d</string>
     <string name="color_picker_preview_black">На чорному</string>
     <string name="color_picker_preview_card">На картці</string>
     <string name="color_picker_contrast">Контраст %1$s до 1 на темній картці</string>
@@ -415,6 +416,7 @@
     <string name="pip_closed_title">Трансляцію закрито</string>
     <string name="pip_closed_message">Вікно картинки в картинці для %1$s на %2$s було закрито. Підключитися знову?</string>
     <string name="pip_closed_not_now">Не зараз</string>
+    <string name="decoder_reclaimed">Інша програма зайняла відеодекодер, тому трансляцію завершено. Підключіться знову зі списку програм.</string>
     <string name="profile_scope_app_wide">Однаково для всіх профілів. Змініть у Налаштуваннях.</string>
     <string name="profile_scope_edit_when_active">Зберігається для кожного профілю. Редагуйте зі швидкого меню, поки цей профіль активний.</string>
     <string name="game_menu_back_to_quick_menu">Назад до швидкого меню</string>
@@ -680,6 +682,9 @@
     <string name="custom_resolution_error_range">Ширина й висота від %1$d до %2$d</string>
     <string name="custom_resolution_error_odd">Ширина й висота мають бути парними</string>
     <string name="custom_resolution_error_decoder">Цей пристрій не може декодувати %1$d×%2$d</string>
+    <string name="section_resolution_standard">Стандартні роздільні здатності</string>
+    <string name="section_resolution_native">Власний екран пристрою</string>
+    <string name="section_resolution_custom">Власна роздільна здатність</string>
     <string name="title_custom_resolution">Власна роздільна здатність</string>
     <string name="title_auto_orientation">Автоорієнтація</string>
     <string name="summary_auto_orientation">Екран трансляції відображатиметься відповідно до орієнтації пристрою на початку трансляції.</string>

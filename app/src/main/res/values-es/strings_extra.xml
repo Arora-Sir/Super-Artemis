@@ -334,6 +334,7 @@ Para recibir alertas de actualización automáticas sin esto, sigue la app con O
     <string name="color_picker_use">Usar color</string>
     <string name="color_picker_reset">Restablecer</string>
     <string name="color_picker_area">Área de color, arrastra para elegir un color</string>
+    <string name="color_picker_hue">Tono %1$d grados</string>
     <string name="color_picker_preview_black">Sobre negro</string>
     <string name="color_picker_preview_card">Sobre una tarjeta</string>
     <string name="color_picker_contrast">Contraste %1$s a 1 sobre una tarjeta oscura</string>
@@ -415,6 +416,7 @@ Para recibir alertas de actualización automáticas sin esto, sigue la app con O
     <string name="pip_closed_title">Transmisión cerrada</string>
     <string name="pip_closed_message">Se cerró la ventana de imagen en imagen de %1$s en %2$s. ¿Reconectar?</string>
     <string name="pip_closed_not_now">Ahora no</string>
+    <string name="decoder_reclaimed">Otra app ha tomado el decodificador de vídeo y la transmisión ha terminado. Vuelve a conectarte desde la lista de apps.</string>
     <string name="profile_scope_app_wide">Igual para todos los perfiles. Cámbialo en Ajustes.</string>
     <string name="profile_scope_edit_when_active">Se guarda por perfil. Edítalo desde el Menú rápido mientras este perfil está activo.</string>
     <string name="game_menu_back_to_quick_menu">Volver al Menú rápido</string>

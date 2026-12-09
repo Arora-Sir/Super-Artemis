@@ -330,6 +330,7 @@ Pour des alertes de mise à jour automatiques sans cela, suivez plutôt l\'app a
     <string name="color_picker_use">Utiliser la couleur</string>
     <string name="color_picker_reset">Réinitialiser</string>
     <string name="color_picker_area">Zone de couleur, faites glisser pour choisir une couleur</string>
+    <string name="color_picker_hue">Teinte %1$d degrés</string>
     <string name="color_picker_preview_black">Sur noir</string>
     <string name="color_picker_preview_card">Sur une carte</string>
     <string name="color_picker_contrast">Contraste de %1$s pour 1 sur une carte sombre</string>
@@ -411,6 +412,7 @@ Pour des alertes de mise à jour automatiques sans cela, suivez plutôt l\'app a
     <string name="pip_closed_title">Stream fermé</string>
     <string name="pip_closed_message">La fenêtre picture-in-picture de %1$s sur %2$s a été fermée. Se reconnecter ?</string>
     <string name="pip_closed_not_now">Pas maintenant</string>
+    <string name="decoder_reclaimed">Une autre application a pris le décodeur vidéo, le stream s\'est donc arrêté. Reconnectez-vous depuis la liste des applications.</string>
     <string name="profile_scope_app_wide">Identique pour tous les profils. Modifiez-le dans les Réglages.</string>
     <string name="profile_scope_edit_when_active">Enregistré par profil. Modifiez-le depuis le menu rapide tant que ce profil est actif.</string>
     <string name="game_menu_back_to_quick_menu">Retour au menu rapide</string>

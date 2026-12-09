@@ -352,6 +352,7 @@
     <string name="color_picker_use">색상 사용</string>
     <string name="color_picker_reset">초기화</string>
     <string name="color_picker_area">색상 영역, 드래그해서 색상 선택</string>
+    <string name="color_picker_hue">색조 %1$d도</string>
     <string name="color_picker_preview_black">검정 위</string>
     <string name="color_picker_preview_card">카드 위</string>
     <string name="color_picker_contrast">어두운 카드에서 대비 %1$s 대 1</string>
@@ -433,6 +434,7 @@
     <string name="pip_closed_title">스트림 닫힘</string>
     <string name="pip_closed_message">%2$s의 %1$s 화면 속 화면 창이 닫혔습니다. 다시 연결할까요?</string>
     <string name="pip_closed_not_now">나중에</string>
+    <string name="decoder_reclaimed">다른 앱이 비디오 디코더를 가져가서 스트림이 종료되었습니다. 앱 목록에서 다시 연결하세요.</string>
     <string name="profile_scope_app_wide">모든 프로필에 동일하게 적용됩니다. 설정에서 변경하세요.</string>
     <string name="profile_scope_edit_when_active">프로필별로 저장됩니다. 이 프로필이 활성화된 동안 빠른 메뉴에서 편집하세요.</string>
     <string name="game_menu_back_to_quick_menu">빠른 메뉴로 돌아가기</string>

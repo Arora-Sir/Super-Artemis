@@ -336,6 +336,7 @@
     <string name="color_picker_use">שימוש בצבע</string>
     <string name="color_picker_reset">איפוס</string>
     <string name="color_picker_area">אזור צבע, גרור כדי לבחור צבע</string>
+    <string name="color_picker_hue">גוון %1$d מעלות</string>
     <string name="color_picker_preview_black">על שחור</string>
     <string name="color_picker_preview_card">על כרטיס</string>
     <string name="color_picker_contrast">ניגודיות %1$s ל-1 על כרטיס כהה</string>
@@ -417,6 +418,7 @@
     <string name="pip_closed_title">הסטרים נסגר</string>
     <string name="pip_closed_message">חלון התמונה בתמונה של %1$s ב-%2$s נסגר. להתחבר אליו מחדש?</string>
     <string name="pip_closed_not_now">לא עכשיו</string>
+    <string name="decoder_reclaimed">אפליקציה אחרת השתלטה על מפענח הווידאו ולכן הסטרים הסתיים. ניתן להתחבר מחדש מרשימת האפליקציות.</string>
     <string name="profile_scope_app_wide">זהה לכל הפרופילים. אפשר לשנות בהגדרות.</string>
     <string name="profile_scope_edit_when_active">נשמר לכל פרופיל. ערוך מהתפריט המהיר כשהפרופיל הזה פעיל.</string>
     <string name="game_menu_back_to_quick_menu">חזרה לתפריט המהיר</string>
@@ -574,6 +576,9 @@
     <string name="title_checkbox_vibrate_fallback">הדמיית רטט של הגיימפד באמצעות רטט המכשיר</string>
     <string name="summary_checkbox_vibrate_fallback">מרטיט את המכשיר כדי לדמות רטט אם הגיימפד לא תומך בו</string>
     <string name="title_seekbar_vibrate_fallback_strength">כוונון עוצמת הרטט המדומה</string>
+    <string name="title_rumble_throttle">מרווח עדכון רטט</string>
+    <string name="summary_rumble_throttle">קובע את המרווח המינימלי בין עדכונים לכל קבוצת מנועי רטט. יש להגדיל את הערך אם רטט תכוף גורם לחוסר יציבות בבקר או במכשיר. פקודות עצירה נשלחות תמיד מיד. הערך 0 מבטל את ההגבלה.</string>
+    <string name="suffix_rumble_throttle">ms</string>
     <string name="summary_seekbar_vibrate_fallback_strength">הגברה או הפחתה של עוצמת הרטט במכשיר שלך</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
     <string name="title_seekbar_deadzone">כוונון אזור מת של מקל אנלוגי</string>
@@ -795,6 +800,9 @@
     <string name="custom_resolution_error_range">רוחב וגובה מ-%1$d עד %2$d</string>
     <string name="custom_resolution_error_odd">הרוחב והגובה חייבים להיות זוגיים</string>
     <string name="custom_resolution_error_decoder">המכשיר אינו יכול לפענח %1$d×%2$d</string>
+    <string name="section_resolution_standard">רזולוציות רגילות</string>
+    <string name="section_resolution_native">תצוגה מקורית</string>
+    <string name="section_resolution_custom">רזולוציה מותאמת</string>
     <string name="title_custom_resolution">רזולוציה מותאמת</string>
     <string name="title_auto_orientation">כיוון אוטומטי</string>
     <string name="summary_auto_orientation">מסך הסטרימינג יוצג לפי כיוון המכשיר כשהסטרים מתחיל.</string>

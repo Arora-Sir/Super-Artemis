@@ -337,6 +337,7 @@ Untuk pemberitahuan pembaruan otomatis tanpa ini, ikuti aplikasi ini dengan Obta
     <string name="color_picker_use">Pakai warna</string>
     <string name="color_picker_reset">Reset</string>
     <string name="color_picker_area">Area warna, seret untuk memilih warna</string>
+    <string name="color_picker_hue">Rona %1$d derajat</string>
     <string name="color_picker_preview_black">Di atas hitam</string>
     <string name="color_picker_preview_card">Di atas kartu</string>
     <string name="color_picker_contrast">Kontras %1$s banding 1 pada kartu gelap</string>
@@ -418,6 +419,7 @@ Untuk pemberitahuan pembaruan otomatis tanpa ini, ikuti aplikasi ini dengan Obta
     <string name="pip_closed_title">Stream ditutup</string>
     <string name="pip_closed_message">Jendela picture-in-picture %1$s di %2$s ditutup. Sambung ulang ke sana?</string>
     <string name="pip_closed_not_now">Nanti saja</string>
+    <string name="decoder_reclaimed">Aplikasi lain mengambil dekoder video sehingga stream berakhir. Sambung ulang dari daftar aplikasi.</string>
     <string name="profile_scope_app_wide">Sama untuk semua profil. Ubah di Pengaturan.</string>
     <string name="profile_scope_edit_when_active">Disimpan per profil. Edit dari Menu Cepat saat profil ini aktif.</string>
     <string name="game_menu_back_to_quick_menu">Kembali ke Menu Cepat</string>
@@ -571,6 +573,9 @@ Untuk pemberitahuan pembaruan otomatis tanpa ini, ikuti aplikasi ini dengan Obta
     <string name="game_menu_item_microphone">Bisukan atau suarakan mikrofon</string>
     <string name="category_gamepad_settings">Gamepad</string>
     <string name="title_seekbar_vibrate_fallback_strength">Atur intensitas getaran emulasi</string>
+    <string name="title_rumble_throttle">Interval pembaruan getaran</string>
+    <string name="summary_rumble_throttle">Mengatur interval minimum antarpembaruan untuk setiap grup motor getar. Naikkan nilai ini jika getaran yang sering membuat kontroler atau perangkat tidak stabil. Perintah berhenti selalu dikirim segera. Atur ke 0 untuk menonaktifkan pembatasan.</string>
+    <string name="suffix_rumble_throttle">ms</string>
     <string name="summary_seekbar_vibrate_fallback_strength">Perkuat atau kurangi intensitas getaran di perangkat Anda</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
     <string name="title_checkbox_remember_mouse_mode">Ingat mode mouse</string>
@@ -741,6 +746,9 @@ Untuk pemberitahuan pembaruan otomatis tanpa ini, ikuti aplikasi ini dengan Obta
     <string name="custom_resolution_error_range">Lebar dan tinggi dari %1$d hingga %2$d</string>
     <string name="custom_resolution_error_odd">Lebar dan tinggi harus genap</string>
     <string name="custom_resolution_error_decoder">Perangkat ini tidak dapat mendekode %1$d×%2$d</string>
+    <string name="section_resolution_standard">Resolusi Standar</string>
+    <string name="section_resolution_native">Layar Asli</string>
+    <string name="section_resolution_custom">Resolusi Kustom</string>
     <string name="title_custom_resolution">Resolusi Kustom</string>
     <string name="title_auto_orientation">Orientasi Otomatis</string>
     <string name="summary_auto_orientation">Layar streaming akan ditampilkan sesuai orientasi perangkat saat stream dimulai.</string>

@@ -74,6 +74,7 @@
     <!-- Preferences -->
     <string name="category_basic_settings">Загальні налаштування</string>
     <string name="title_resolution_list">Роздільна здатність</string>
+    <string name="title_checkbox_stretch_video">Розтягнути відео на весь екран</string>
     <string name="summary_resolution_list">Вибір надто високого значення для свого пристрою може викликати сповільнення на нешвидких мережах, або вильоти на менш потужних пристроях.</string>
     <string name="title_seekbar_bitrate">Швидкість потоку відео</string>
     <string name="summary_seekbar_bitrate">Збільшіть для якіснішої картинки. Зменшіть задля кращої продуктивності на повільних мережах.</string>
@@ -253,6 +254,9 @@
     <string name="pair_pairing_help">Якщо на вашому комп’ютері встановлений Sunshine, перейдіть до веб-інтерфейсу користувача Sunshine, щоб ввести PIN-код.</string>
     <string name="error_code_prefix">Код помилки:</string>
     <string name="title_seekbar_vibrate_fallback_strength">Налаштування інтенсивності вібро</string>
+    <string name="title_rumble_throttle">Інтервал оновлення вібровіддачі</string>
+    <string name="summary_rumble_throttle">Задає мінімальний інтервал між оновленнями для кожної групи вібромоторів. Збільште це значення, якщо часта вібрація спричиняє нестабільність контролера чи пристрою. Команди зупинки завжди надсилаються негайно. Значення 0 вимикає обмеження.</string>
+    <string name="suffix_rumble_throttle">мс</string>
     <string name="summary_seekbar_vibrate_fallback_strength">Посилюйте або зменшуйте інтенсивність вібрації пристрою</string>
     <string name="title_checkbox_gamepad_motion_fallback">Емуляція підтримки датчика руху геймпада</string>
     <string name="videoformat_av1always">Використовувати AV1 (експериментальний)</string>

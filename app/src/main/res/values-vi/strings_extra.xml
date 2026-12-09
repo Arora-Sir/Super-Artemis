@@ -315,6 +315,7 @@
     <string name="color_picker_use">Dùng màu</string>
     <string name="color_picker_reset">Đặt lại</string>
     <string name="color_picker_area">Vùng màu, kéo để chọn màu</string>
+    <string name="color_picker_hue">Sắc độ %1$d độ</string>
     <string name="color_picker_preview_black">Trên nền đen</string>
     <string name="color_picker_preview_card">Trên thẻ</string>
     <string name="color_picker_contrast">Độ tương phản %1$s trên 1 trên thẻ tối</string>
@@ -396,6 +397,7 @@
     <string name="pip_closed_title">Luồng đã đóng</string>
     <string name="pip_closed_message">Cửa sổ hình trong hình của %1$s trên %2$s đã bị đóng. Kết nối lại?</string>
     <string name="pip_closed_not_now">Chưa</string>
+    <string name="decoder_reclaimed">Một ứng dụng khác đã chiếm bộ giải mã video nên luồng đã kết thúc. Hãy kết nối lại từ danh sách ứng dụng.</string>
     <string name="profile_scope_app_wide">Giống nhau cho mọi hồ sơ. Đổi trong Cài đặt.</string>
     <string name="profile_scope_edit_when_active">Lưu theo từng hồ sơ. Sửa từ Menu nhanh khi hồ sơ này đang dùng.</string>
     <string name="game_menu_back_to_quick_menu">Quay lại Menu nhanh</string>

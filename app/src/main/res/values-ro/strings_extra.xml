@@ -367,6 +367,7 @@ Pentru alerte automate de actualizare fără aceasta, urmărește aplicația cu 
     <string name="color_picker_use">Folosește culoarea</string>
     <string name="color_picker_reset">Resetează</string>
     <string name="color_picker_area">Zonă de culoare, trage pentru a alege o culoare</string>
+    <string name="color_picker_hue">Nuanță %1$d grade</string>
     <string name="color_picker_preview_black">Pe negru</string>
     <string name="color_picker_preview_card">Pe un card</string>
     <string name="color_picker_contrast">Contrast %1$s la 1 pe un card întunecat</string>
@@ -448,6 +449,7 @@ Pentru alerte automate de actualizare fără aceasta, urmărește aplicația cu 
     <string name="pip_closed_title">Transmisie închisă</string>
     <string name="pip_closed_message">Fereastra imagine în imagine pentru %1$s pe %2$s a fost închisă. Te reconectezi la ea?</string>
     <string name="pip_closed_not_now">Nu acum</string>
+    <string name="decoder_reclaimed">Altă aplicație a preluat decodorul video, așa că transmisia s-a încheiat. Reconectează-te din lista de aplicații.</string>
     <string name="profile_scope_app_wide">La fel pentru toate profilurile. Schimb-o din Setări.</string>
     <string name="profile_scope_edit_when_active">Salvată separat pentru fiecare profil. Editeaz-o din Meniul rapid cât profilul este activ.</string>
     <string name="game_menu_back_to_quick_menu">Înapoi la Meniul rapid</string>
@@ -601,6 +603,9 @@ Pentru alerte automate de actualizare fără aceasta, urmărește aplicația cu 
     <string name="game_menu_item_microphone">Oprește sau pornește microfonul</string>
     <string name="category_gamepad_settings">Gamepad</string>
     <string name="title_seekbar_vibrate_fallback_strength">Ajustează intensitatea vibrației emulate</string>
+    <string name="title_rumble_throttle">Interval de actualizare a vibrației</string>
+    <string name="summary_rumble_throttle">Stabilește intervalul minim dintre actualizări pentru fiecare grup de motoare de vibrație. Mărește valoarea dacă vibrațiile frecvente fac controllerul sau dispozitivul instabil. Comenzile de oprire sunt trimise întotdeauna imediat. Setează 0 pentru a dezactiva limitarea.</string>
+    <string name="suffix_rumble_throttle">ms</string>
     <string name="summary_seekbar_vibrate_fallback_strength">Amplifică sau redu intensitatea vibrației de pe dispozitiv</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
     <string name="summary_seekbar_deadzone">Valorile pozitive setează o zonă moartă obișnuită, iar cele negative aplică o compensare a zonei moarte. Asigură-te că controlerul poate ajusta zonele moarte când folosești compensarea, altfel centrarea poate fi dificilă.</string>
@@ -768,6 +773,9 @@ Pentru alerte automate de actualizare fără aceasta, urmărește aplicația cu 
     <string name="custom_resolution_error_range">Lățime și înălțime de la %1$d la %2$d</string>
     <string name="custom_resolution_error_odd">Lățimea și înălțimea trebuie să fie pare</string>
     <string name="custom_resolution_error_decoder">Acest dispozitiv nu poate decoda %1$d×%2$d</string>
+    <string name="section_resolution_standard">Rezoluții standard</string>
+    <string name="section_resolution_native">Ecran nativ</string>
+    <string name="section_resolution_custom">Rezoluție personalizată</string>
     <string name="title_custom_resolution">Rezoluție personalizată</string>
     <string name="title_auto_orientation">Orientare automată</string>
     <string name="summary_auto_orientation">Ecranul transmisiei va fi afișat conform orientării dispozitivului la începutul transmisiei.</string>

@@ -286,6 +286,7 @@
     <string name="color_picker_use">使用颜色</string>
     <string name="color_picker_reset">重置</string>
     <string name="color_picker_area">颜色区域，拖动以选择颜色</string>
+    <string name="color_picker_hue">色相 %1$d 度</string>
     <string name="color_picker_preview_black">黑色背景上</string>
     <string name="color_picker_preview_card">卡片上</string>
     <string name="color_picker_contrast">在深色卡片上的对比度为 %1$s 比 1</string>
@@ -385,6 +386,7 @@
     <string name="pip_closed_title">串流已关闭</string>
     <string name="pip_closed_message">%2$s 上 %1$s 的画中画窗口已关闭。要重新连接吗？</string>
     <string name="pip_closed_not_now">暂不</string>
+    <string name="decoder_reclaimed">其他应用占用了视频解码器，串流已结束。请从应用列表重新连接。</string>
     <string name="profile_scope_app_wide">所有配置文件相同。请在\"设置\"中更改。</string>
     <string name="profile_scope_edit_when_active">按配置文件保存。该配置文件启用时，请从快捷菜单中编辑。</string>
     <string name="game_menu_back_to_quick_menu">返回快捷菜单</string>

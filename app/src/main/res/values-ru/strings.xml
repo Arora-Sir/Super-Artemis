@@ -177,7 +177,9 @@
     <!-- Preferences -->
     <string name="category_general_settings">Буфер обмена</string>
     <string name="category_video_settings">Настройки видео</string>
+    <string name="category_basic_settings">Основные настройки</string>
     <string name="title_resolution_list">Разрешение</string>
+    <string name="title_checkbox_stretch_video">Растянуть видео на весь экран</string>
     <string name="summary_resolution_list">Увеличьте для повышения чёткости изображения. Уменьшите для лучшей производительности на слабых устройствах и в медленных сетях.</string>
     <string name="title_native_res_dialog">Предупреждение о родном разрешении</string>
     <string name="text_native_res_dialog">Ваш хост может не поддерживать родное разрешение или частоту кадров этого экрана. С Apollo пользовательский режим дисплея на ПК не нужен: Apollo масштабирует рабочий стол до запрошенного размера или, если используется виртуальный дисплей, создаёт его ровно такого размера, поэтому монитор никогда не работает в неподдерживаемом режиме. Другим хостам может потребоваться соответствующее пользовательское разрешение на ПК, и настроить его там можете только вы.</string>
@@ -525,6 +527,7 @@
     <string name="color_picker_use">Использовать цвет</string>
     <string name="color_picker_reset">Сбросить</string>
     <string name="color_picker_area">Цветовая область, перетащите, чтобы выбрать цвет</string>
+    <string name="color_picker_hue">Оттенок, градусы: %1$d</string>
     <string name="color_picker_preview_black">На чёрном</string>
     <string name="color_picker_preview_card">На карточке</string>
     <string name="color_picker_contrast">Контрастность %1$s к 1 на тёмной карточке</string>
@@ -607,6 +610,7 @@
     <string name="pip_closed_title">Стрим закрыт</string>
     <string name="pip_closed_message">Окно «картинка в картинке» для %1$s на %2$s закрыто. Подключиться снова?</string>
     <string name="pip_closed_not_now">Не сейчас</string>
+    <string name="decoder_reclaimed">Другое приложение заняло видеодекодер, поэтому стрим завершён. Подключитесь снова из списка приложений.</string>
     <string name="profile_scope_app_wide">Одинаково для всех профилей. Изменить можно в настройках.</string>
     <string name="profile_scope_edit_when_active">Сохраняется для каждого профиля отдельно. Изменить можно из быстрого меню, пока этот профиль активен.</string>
     <string name="game_menu_back_to_quick_menu">Назад в быстрое меню</string>

@@ -359,6 +359,7 @@ Automatikus frissítési értesítésekhez ennek nélkül kövesd az alkalmazás
     <string name="color_picker_use">Szín használata</string>
     <string name="color_picker_reset">Visszaállítás</string>
     <string name="color_picker_area">Színterület, húzással válassz színt</string>
+    <string name="color_picker_hue">Színárnyalat %1$d fok</string>
     <string name="color_picker_preview_black">Feketén</string>
     <string name="color_picker_preview_card">Kártyán</string>
     <string name="color_picker_contrast">Kontraszt: %1$s az 1-hez sötét kártyán</string>
@@ -440,6 +441,7 @@ Automatikus frissítési értesítésekhez ennek nélkül kövesd az alkalmazás
     <string name="pip_closed_title">A stream bezárult</string>
     <string name="pip_closed_message">A(z) %1$s kép a képben ablaka ezen: %2$s bezárult. Újracsatlakozol hozzá?</string>
     <string name="pip_closed_not_now">Most nem</string>
+    <string name="decoder_reclaimed">Egy másik alkalmazás elvette a videodekódert, ezért a stream véget ért. Csatlakozz újra az alkalmazáslistából.</string>
     <string name="profile_scope_app_wide">Minden profilnál ugyanaz. Módosítsd a Beállításokban.</string>
     <string name="profile_scope_edit_when_active">Profilonként mentve. Szerkeszd a Gyorsmenüből, amíg ez a profil aktív.</string>
     <string name="game_menu_back_to_quick_menu">Vissza a Gyorsmenühöz</string>
@@ -592,6 +594,9 @@ Automatikus frissítési értesítésekhez ennek nélkül kövesd az alkalmazás
     <string name="game_menu_item_zoom">Mozgatás/Nagyítás</string>
     <string name="game_menu_item_microphone">Mikrofon némítása vagy feloldása</string>
     <string name="title_seekbar_vibrate_fallback_strength">Emulált rezgés erősségének beállítása</string>
+    <string name="title_rumble_throttle">Rezgés frissítési időköze</string>
+    <string name="summary_rumble_throttle">Beállítja az egyes rezgőmotor-csoportok frissítései közötti legrövidebb időközt. Növeld ezt az értéket, ha a gyakori rezgés a kontroller vagy az eszköz instabilitását okozza. A leállítási parancsok mindig azonnal elküldésre kerülnek. A 0 érték kikapcsolja a korlátozást.</string>
+    <string name="suffix_rumble_throttle">ms</string>
     <string name="summary_seekbar_vibrate_fallback_strength">A rezgés erősségének növelése vagy csökkentése az eszközödön</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
     <string name="title_checkbox_remember_mouse_mode">Egérmód megjegyzése</string>
@@ -716,6 +721,9 @@ Automatikus frissítési értesítésekhez ennek nélkül kövesd az alkalmazás
     <string name="custom_resolution_error_range">Szélesség és magasság %1$d és %2$d között</string>
     <string name="custom_resolution_error_odd">A szélességnek és a magasságnak párosnak kell lennie</string>
     <string name="custom_resolution_error_decoder">Ez az eszköz nem tudja dekódolni: %1$d×%2$d</string>
+    <string name="section_resolution_standard">Szabványos felbontások</string>
+    <string name="section_resolution_native">Natív kijelző</string>
+    <string name="section_resolution_custom">Egyéni felbontás</string>
     <string name="title_custom_resolution">Egyéni felbontás</string>
     <string name="title_auto_orientation">Automatikus tájolás</string>
     <string name="summary_auto_orientation">A streamkép az eszköz tájolásának megfelelően jelenik meg a stream indulásakor.</string>

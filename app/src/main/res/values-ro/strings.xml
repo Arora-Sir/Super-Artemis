@@ -108,6 +108,7 @@
     <!-- Preferences -->
     <string name="category_basic_settings">Setări de bază</string>
     <string name="title_resolution_list">Rezolutia video</string>
+    <string name="title_checkbox_stretch_video">Întinde imaginea pe tot ecranul</string>
     <string name="summary_resolution_list">Crește-o pentru a îmbunătăți claritatea imaginii. Descrește-o pentru dispozitive neperformante sau conexiune slabă.</string>
     <string name="title_fps_list">Rata cadrelor</string>
     <string name="summary_fps_list">Crește-o pentru a îmbunătăți fluiditatea imaginilor. Descrește-o pentru dispozitive neperformante sau conexiune slabă.</string>

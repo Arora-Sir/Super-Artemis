@@ -338,6 +338,7 @@ Para receber alertas automáticos de atualização sem isso, acompanhe o app com
     <string name="color_picker_use">Usar cor</string>
     <string name="color_picker_reset">Redefinir</string>
     <string name="color_picker_area">Área de cor, arraste para escolher uma cor</string>
+    <string name="color_picker_hue">Matiz %1$d graus</string>
     <string name="color_picker_preview_black">Sobre preto</string>
     <string name="color_picker_preview_card">Sobre um cartão</string>
     <string name="color_picker_contrast">Contraste de %1$s para 1 sobre um cartão escuro</string>
@@ -419,6 +420,7 @@ Para receber alertas automáticos de atualização sem isso, acompanhe o app com
     <string name="pip_closed_title">Stream encerrado</string>
     <string name="pip_closed_message">A janela de picture-in-picture de %1$s em %2$s foi fechada. Reconectar a ele?</string>
     <string name="pip_closed_not_now">Agora não</string>
+    <string name="decoder_reclaimed">Outro app assumiu o decodificador de vídeo e o stream foi encerrado. Reconecte pela lista de apps.</string>
     <string name="profile_scope_app_wide">Igual para todos os perfis. Altere em Configurações.</string>
     <string name="profile_scope_edit_when_active">Salvo por perfil. Edite pelo Menu rápido enquanto este perfil estiver ativo.</string>
     <string name="game_menu_back_to_quick_menu">Voltar ao Menu rápido</string>

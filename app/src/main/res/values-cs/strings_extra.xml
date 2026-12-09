@@ -341,6 +341,9 @@
     <string name="game_menu_item_microphone">Ztlumit nebo zapnout mikrofon</string>
     <string name="category_gamepad_settings">Gamepad</string>
     <string name="title_seekbar_vibrate_fallback_strength">Upravit sílu emulovaného rumble</string>
+    <string name="title_rumble_throttle">Interval aktualizace vibrací</string>
+    <string name="summary_rumble_throttle">Nastaví minimální interval mezi aktualizacemi pro každou skupinu vibračních motorů. Zvyšte tuto hodnotu, pokud časté vibrace způsobují nestabilitu ovladače nebo zařízení. Příkazy k zastavení se vždy odesílají okamžitě. Hodnota 0 omezování vypne.</string>
+    <string name="suffix_rumble_throttle">ms</string>
     <string name="summary_seekbar_vibrate_fallback_strength">Zesílí nebo zeslabí sílu vibrací na vašem zařízení</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
     <string name="title_checkbox_remember_mouse_mode">Pamatovat režim myši</string>
@@ -473,6 +476,9 @@
     <string name="custom_resolution_error_range">Šířka a výška od %1$d do %2$d</string>
     <string name="custom_resolution_error_odd">Šířka a výška musí být sudé</string>
     <string name="custom_resolution_error_decoder">Toto zařízení nedokáže dekódovat %1$d×%2$d</string>
+    <string name="section_resolution_standard">Standardní rozlišení</string>
+    <string name="section_resolution_native">Nativní displej</string>
+    <string name="section_resolution_custom">Vlastní rozlišení</string>
     <string name="title_custom_resolution">Vlastní rozlišení</string>
     <string name="title_auto_orientation">Automatická orientace</string>
     <string name="summary_auto_orientation">Obraz streamu se při jeho spuštění zobrazí podle orientace zařízení.</string>
@@ -898,6 +904,7 @@ Pro automatická upozornění na aktualizace bez toho místo toho sledujte aplik
     <string name="color_picker_use">Použít barvu</string>
     <string name="color_picker_reset">Obnovit</string>
     <string name="color_picker_area">Barevná plocha, přetažením vyberte barvu</string>
+    <string name="color_picker_hue">Odstín %1$d stupňů</string>
     <string name="color_picker_preview_black">Na černé</string>
     <string name="color_picker_preview_card">Na kartě</string>
     <string name="color_picker_contrast">Kontrast %1$s ku 1 na tmavé kartě</string>
@@ -979,6 +986,7 @@ Pro automatická upozornění na aktualizace bez toho místo toho sledujte aplik
     <string name="pip_closed_title">Stream zavřen</string>
     <string name="pip_closed_message">Okno obrazu v obraze streamu %1$s na %2$s bylo zavřeno. Připojit se znovu?</string>
     <string name="pip_closed_not_now">Teď ne</string>
+    <string name="decoder_reclaimed">Video dekodér převzala jiná aplikace, takže stream skončil. Připojte se znovu ze seznamu aplikací.</string>
     <string name="profile_scope_app_wide">Stejné pro všechny profily. Změňte to v Nastavení.</string>
     <string name="profile_scope_edit_when_active">Ukládá se pro každý profil. Upravte to v Rychlé nabídce, když je tento profil aktivní.</string>
     <string name="game_menu_back_to_quick_menu">Zpět do Rychlé nabídky</string>
