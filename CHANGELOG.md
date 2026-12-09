@@ -21,7 +21,7 @@ All notable changes to Super Artemis are listed here. The format follows [Keep a
 
 - The Add step chips in the special key editor sit in two even rows on tablets and wide windows (4 and 3, stretched to the row width), so App action no longer wraps alone onto a second line. Compact phone windows show the same chips in an even two column grid (2, 2, 2 and 1) instead of a ragged flowing row, so the chips line up and App action keeps the width of the others.
 
-- The Video resolution picker names the ratio once in the Native Display heading, such as "Native Display (16:10)" on a tablet, when every native mode shares it. Phones whose native modes differ keep the plain heading and show each ratio in the row.
+- The Video resolution picker shows the shared ratio in the Native Display heading, such as "Native Display (16:10)" on a tablet, when every native mode shares it. Phones whose native modes differ keep the plain heading and show each ratio in the row.
 
 - Choice list dialogs, such as the Video resolution picker, use the one-line title on a window under 480 dp tall, so a phone in landscape shows all the resolution chips at once instead of one row.
 
