@@ -195,8 +195,8 @@ Tackle open bugs strictly one by one in priority order. For each bug, do not wri
 - **Symptom:** With picture-in-picture as the leave policy, switching to the previous app with One Hand Operation+ disconnected the stream.
 - **Root Cause:** Picture-in-picture started only from auto-enter (Home and Recents gestures) or `onUserLeaveHint`, and an app opened over the stream gives neither. The stream paused, stopped and `onStop` disconnected it.
 - **Fix Applied:** `Game.onPause` enters picture-in-picture when the policy asks for it, guarded against screen off, the lock screen, split screen, finishing, USB prompts and the app's own screens.
-- **Verification:** Pending on both devices with One Hand Operation+ and an `am start` switch during a stream.
-- **Status:** Fixed, device check pending.
+- **Verification:** Tab S10 Ultra, 2026-12-09: Home and the app switch key during a full screen stream both shrink it into picture-in-picture and the host logs no disconnect. Not checked on the S24, with One Hand Operation+ or with an `am start` switch.
+- **Status:** Fixed, checked on the Tab for Home and the app switch key.
 
 ## BUG-025: In-stream dialogs ignored the app style
 
@@ -412,7 +412,8 @@ Tackle open bugs strictly one by one in priority order. For each bug, do not wri
 - **Root Cause:** Screen off stops the stream, and only a Home, Recents or app switch marked it for resume.
 - **Fix Applied:** A stream that stops while the screen is off is marked for resume under the picture-in-picture and resume policies, so unlocking reconnects it. "End the stream" never reconnects.
 - **Verification:** `PipGuardTest.aScreenThatTurnedOffResumesOnlyUnderAResumePolicy`. The device check is power off, wait five seconds, power on and unlock.
-- **Status:** Fixed, device check pending.
+- **Device check (2026-12-09):** Passed on the Tab for a stream started from the app, after the second fix in BUG-054. A stream started from a home screen shortcut is not checked yet.
+- **Status:** Fixed, checked on the Tab for a stream started from the app.
 
 ## BUG-052: The stream screen crashed on open with "Aspect ratio is too extreme"
 
@@ -436,7 +437,10 @@ Tackle open bugs strictly one by one in priority order. For each bug, do not wri
 - **Root Cause:** The stream ending brought the PC list to the front while the screen was still off, and its resume check took the saved mark and started the reconnect 35 ms after the screen went off. The reconnect had nobody to show it to, and nothing was left to resume at unlock.
 - **Fix Applied:** `SessionResumer.maybeResume` keeps the mark while the screen is off or locked, and the lists resume again at unlock, which reconnects the stream.
 - **Verification:** `SessionTest.aMarkWaitsUntilTheScreenIsOnAndUnlocked`. The device check is power off, wait five seconds, power on, unlock.
-- **Status:** Fixed, device check pending.
+- **Second cause (2026-12-09):** On the Tab with no secure lock the screen on broadcast arrived while the keyguard flag still read locked, and no unlock broadcast followed, so the retry never ran. `SessionResumer` now accepts the unlock broadcast as proof and polls every 500 ms for 10 seconds after a screen on.
+- **Verification (device):** Tab S10 Ultra, debug build, stream with the PC list underneath, power off for 20 seconds, wake and swipe. The host logged a new session 2 seconds after the screen on and the stream was back in front. Not yet checked from a stream started by a home screen shortcut, which has no list underneath.
+- **Open (2026-12-09):** A stream that was in picture-in-picture when the screen turned off still does not come back. The mark is set, but the picture-in-picture window closes, no list is left to act on it, and Android holds the screen on broadcast back from the app because it has no window and counts as cached (the broadcast showed as DEFERRED in `dumpsys activity broadcasts`). A listener registered on the application context did not help. Options: a foreground service while waiting, or a "Tap to reconnect" notification at screen off.
+- **Status:** Fixed for a full screen stream started from the app. Open for a stream in picture-in-picture.
 
 ### BUG-055: Gemini share dialogs shrink the stream
 

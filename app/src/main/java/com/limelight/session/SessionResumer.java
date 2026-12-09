@@ -12,12 +12,15 @@ import androidx.preference.PreferenceManager;
 
 import com.limelight.AppView;
 import com.limelight.Game;
+import com.limelight.LimeLog;
 import com.limelight.ShortcutTrampoline;
 
 // NOTE: Starts a remembered stream through ShortcutTrampoline, the same path as pinned app shortcuts, which binds the PC service,
 // NOTE: waits for the PC to come online and launches the app. Used for "Resume when reopened" and "Connect to the last PC on app start".
 public final class SessionResumer {
     public static final String PREF_AUTO_CONNECT = "checkbox_auto_connect_last";
+    private static final long POLL_INTERVAL_MS = 500;
+    private static final int POLL_ATTEMPTS = 20;
 
     private SessionResumer() {
     }
@@ -27,10 +30,16 @@ public final class SessionResumer {
         // NOTE: A screen that turns off pauses the stream and brings the app lists back to the front a moment later, while the screen is still off.
         // NOTE: Reconnecting then would use up the mark before the user is there, so the mark waits until the screen is on and unlocked, when the lists resume again.
         if (!deviceInUse(activity)) {
+            LimeLog.info("Resume waits for the unlock");
             armUnlockRetry(activity);
             return false;
         }
+        return resumePending(activity);
+    }
+
+    private static boolean resumePending(Activity activity) {
         ResumeStore.Session session = ResumeStore.takePending(activity, System.currentTimeMillis());
+        LimeLog.info("Resume check, pending mark " + (session != null));
         if (session == null || !BackgroundPolicy.resumesWhenReopened(PreferenceManager.getDefaultSharedPreferences(activity))) {
             return false;
         }
@@ -40,24 +49,60 @@ public final class SessionResumer {
 
     // NOTE: The lists can come back to the front while the lock screen is still up, and unlocking then gives them no new resume, so the PC list stayed (Tab log, 2026-10-26).
     // NOTE: One receiver waits for the unlock and screen on broadcasts, tries again once the device is in use, and goes away with the activity.
+    // NOTE: The unlock broadcast itself proves the lock screen is gone, because the keyguard flag can still read locked for a moment after it is sent (Tab, 2026-12-09).
+    // NOTE: Without a secure lock the unlock broadcast may never come, so the screen on broadcast starts a short poll of the same check (Tab log, 2026-12-09).
     private static void armUnlockRetry(Activity activity) {
         if (activity.isFinishing() || activity.isDestroyed()) {
             return;
         }
         final boolean[] done = {false};
+        final boolean[] polling = {false};
+        final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
         final BroadcastReceiver receiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                if (!done[0] && deviceInUse(activity)) {
-                    done[0] = true;
-                    try {
-                        activity.unregisterReceiver(this);
-                    }
-                    catch (IllegalArgumentException e) {
-                        // Already gone with the activity
-                    }
-                    maybeResume(activity);
+                LimeLog.info("Resume receiver got " + intent.getAction());
+                if (done[0]) {
+                    return;
                 }
+                if (Intent.ACTION_USER_PRESENT.equals(intent.getAction()) || deviceInUse(activity)) {
+                    finish(this);
+                }
+                else if (!polling[0]) {
+                    polling[0] = true;
+                    poll(this, 0);
+                }
+            }
+
+            private void finish(BroadcastReceiver self) {
+                if (done[0]) {
+                    return;
+                }
+                done[0] = true;
+                try {
+                    activity.unregisterReceiver(self);
+                }
+                catch (IllegalArgumentException e) {
+                    // Already gone with the activity
+                }
+                resumePending(activity);
+            }
+
+            private void poll(BroadcastReceiver self, int attempt) {
+                handler.postDelayed(() -> {
+                    if (done[0] || activity.isFinishing() || activity.isDestroyed()) {
+                        return;
+                    }
+                    if (deviceInUse(activity)) {
+                        finish(self);
+                    }
+                    else if (attempt < POLL_ATTEMPTS) {
+                        poll(self, attempt + 1);
+                    }
+                    else {
+                        polling[0] = false;
+                    }
+                }, POLL_INTERVAL_MS);
             }
         };
         IntentFilter filter = new IntentFilter(Intent.ACTION_USER_PRESENT);

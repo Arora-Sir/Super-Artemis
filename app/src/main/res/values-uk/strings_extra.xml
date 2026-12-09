@@ -683,7 +683,7 @@
     <string name="custom_resolution_error_odd">Ширина й висота мають бути парними</string>
     <string name="custom_resolution_error_decoder">Цей пристрій не може декодувати %1$d×%2$d</string>
     <string name="section_resolution_standard">Стандартні роздільні здатності</string>
-    <string name="section_resolution_native">Власний екран пристрою</string>
+    <string name="section_resolution_native">Рідний екран</string>
     <string name="section_resolution_custom">Власна роздільна здатність</string>
     <string name="title_custom_resolution">Власна роздільна здатність</string>
     <string name="title_auto_orientation">Автоорієнтація</string>

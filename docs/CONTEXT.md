@@ -54,6 +54,8 @@ This is the handoff file for anyone (human or AI) resuming work on Super Artemis
 
 ## Planned for 1.4.0
 
+- Reconnect a stream that was in picture-in-picture when the screen turned off (BUG-054, still open). Options are a reconnect notification or a foreground service, to be researched first.
+
 Candidates in the order they are likely to be taken. Each one needs its own tests and a device check before it ships, and nothing here is promised.
 
 - Hindi translation (there is no `values-hi` yet), reviewed by a native speaker.
@@ -64,7 +66,7 @@ Candidates in the order they are likely to be taken. Each one needs its own test
 - A low latency AAudio audio renderer from derflacco, with AudioTrack kept as the fallback. It ships only after tests on two devices over 60 minutes, a Bluetooth headset switch and a measured latency.
 - CPU warm-up from derflacco (CPUboost), only if a 30 minute A and B run on the S24 shows a real gain. It would be off by default.
 - A native core rebase onto moonlight-common-c: the C23 const warnings, the enet update and the VideoDepacketizer lock.
-- A native speaker review of the translations added in 1.3.0.
+- A native speaker review of the translations added in 1.3.0. A machine back-translation review on 2026-12-09 changed one Ukrainian string.
 
 ## Waiting for device checks
 
