@@ -52,6 +52,20 @@ This is the handoff file for anyone (human or AI) resuming work on Super Artemis
 - Round 12 (2026-11-04, S24 Ultra): picture-in-picture no longer keeps the fullscreen zoom and pan (`PanZoomHandler.enterPictureInPicture` and `exitPictureInPicture`, BUG-061). Checked on the S24 at a small and a large PiP size and on the way back to fullscreen. The microphone and Alt+F4 reports (BUG-062, BUG-063) were host side: Apollo view-only client permissions, one shared Apollo microphone writer for two streaming devices, and an AutoHotkey Alt+F4 guard. No app change for those two, and the host fixes are written up in BUGS.md.
 - Round 13 (2026-11-05): network drop card and automatic reconnect (`session/NetworkResumer`, `ResumePlan`, `ui/NetworkStatusCard`), instant language switch (`utils/AppLanguage`, language callbacks in `ArtemisApplication`), quick bar hide toggle and idle auto-hide, one-finger and two-finger gestures, shared picker search (`ui/SearchField`), translations for all 21 picker languages as `values-xx/strings_extra.xml`, Backspace, Delete and Magnifier special keys, an Fn key and an optional F13 to F24 row on the virtual full keyboard (`KeyBoardLayoutController`), the keyboard drawn above the quick bars, a draggable Quick Menu section order (`menu/MenuSectionOrderDialog`) a denser Quick Menu grid, three quick bar looks with a peek tab (rail, round, handle, `QuickActionBar`), typed idle seconds (`SecondsPreference`), a System default language entry and the one icon rule for Settings rows (a row has an icon when it opens its own screen, editor, file picker or page, or runs an action). Round 14 (2026-11-05) adds the two-stage idle behavior (`menu/IdlePlan`, `menu/QuickBarIdleEditor`), custom keys in the Advanced Menu with a Quick Menu and Advanced Menu preview switch, the quick bar style choice inside the bars editor, an early reconnect once the network is back (`ResumePlan.shouldRestartEarly`), a reconnect over any saved address of the PC so a switch to mobile data works (`session/ResumeAddresses`, `session/HostProbe`, BUG-073), a restart of a stream that started on mobile data once Wi-Fi is up for 1.5 s and the PC answers over it (`ResumePlan.shouldRestartForQuality`, BUG-074), a shortcut icon cropped to the visible square (`utils/ShortcutIconComposer`), one name for each symbol key in the Find panel, and in-stream menu editor section reordering (`menu/GameMenuEditor`, `dialog_game_menu_editor.xml`) with live preview updates and persistent preferences. All covered by unit tests, none of it is checked on a device yet.
 
+## Planned for 1.4.0
+
+Candidates in the order they are likely to be taken. Each one needs its own tests and a device check before it ships, and nothing here is promised.
+
+- Hindi translation (there is no `values-hi` yet), reviewed by a native speaker.
+- An optional daily update check, off by default (`about/UpdateChecker`, `about/UpdateDialogs`).
+- The accent color on the trackpad indicators and the on-screen touch control borders.
+- A wallpaper tile in the color picker, and a duplicate name warning in the special key editor.
+- Light mode, once the look is decided. The Classic and Material You styles are dark only today.
+- A low latency AAudio audio renderer from derflacco, with AudioTrack kept as the fallback. It ships only after tests on two devices over 60 minutes, a Bluetooth headset switch and a measured latency.
+- CPU warm-up from derflacco (CPUboost), only if a 30 minute A and B run on the S24 shows a real gain. It would be off by default.
+- A native core rebase onto moonlight-common-c: the C23 const warnings, the enet update and the VideoDepacketizer lock.
+- A native speaker review of the translations added in 1.3.0.
+
 ## Waiting for device checks
 
 Everything below is implemented with unit tests and needs the Tab and the S24, with the debug build paired to Apollo:
