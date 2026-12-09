@@ -18,14 +18,14 @@ Add a repository there when code is taken from a new source, so it is watched fr
 
 ## How changes are found
 
-- Every Monday the "Upstream watch" workflow runs `scripts/upstream_watch.py` and updates one open issue labelled `upstream-watch` with new commits (likely fixes are flagged), releases and published security advisories since each `reviewed` commit.
+- On the 1st of every month the "Upstream watch" workflow runs `scripts/upstream_watch.py` and updates one open issue labelled `upstream-watch` with new commits (likely fixes are flagged), releases and published security advisories since each `reviewed` commit.
 - Run it locally at any time with `python scripts/upstream_watch.py` (set `GH_TOKEN` for a higher API limit).
 - Dependabot (`.github/dependabot.yml`) opens pull requests for Gradle libraries, GitHub Actions and the native submodule, and GitHub security alerts cover known vulnerable dependencies.
 
 ## When to review
 
 - Security advisories and fixes for crashes, hangs or data exposure are reviewed as soon as they appear.
-- Everything else is reviewed before every release and whenever the weekly issue lists new items.
+- Everything else is reviewed before every release and whenever the monthly issue lists new items.
 - Before tagging a release, the report must show nothing unreviewed.
 
 ## How to take a change
@@ -44,7 +44,7 @@ After a review, mark every source as reviewed:
 python scripts/upstream_watch.py --mark-reviewed
 ```
 
-Commit the updated `scripts/upstream_sources.json` with the ports, so the next report starts where this review ended. Close the weekly issue when it lists nothing new.
+Commit the updated `scripts/upstream_sources.json` with the ports, so the next report starts where this review ended. Close the issue when it lists nothing new.
 
 ## Deferred upstream changes
 

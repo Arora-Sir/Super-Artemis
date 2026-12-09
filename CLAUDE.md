@@ -5,7 +5,7 @@ Super Artemis is a fork of Artemis (ClassicOldSong/moonlight-android, branch `mo
 ## Always
 
 - Credit every person, PR, issue and commit used: `credits.json`, `Co-authored-by:` trailers with GitHub noreply addresses and `Refs:` lines (CONTRIBUTING.md).
-- Follow docs/UPSTREAM.md: before every release and whenever the weekly "Upstream watch" issue lists new items, review upstream and fork changes for security fixes, bug fixes and features, port what fits with credit, then run `python scripts/upstream_watch.py --mark-reviewed`.
+- Follow docs/UPSTREAM.md: before every release and whenever the monthly "Upstream watch" issue lists new items, review upstream and fork changes for security fixes, bug fixes and features, port what fits with credit, then run `python scripts/upstream_watch.py --mark-reviewed`.
 - Keep `Game.java` and `StreamSettings.java` as wiring only. New behaviour goes in its own package (`actions/`, `menu/`, `customkeys/`, `gestures/`, `session/`, `backup/`, `about/`, `theme/`).
 - Keep each upstream file's line ending style (docs/BUGS.md, BUG-008) and change only what a feature needs.
 - Update docs/CONTEXT.md, CHANGELOG.md (Unreleased) and, when structure or a workaround changes, docs/ARCHITECTURE.md and docs/BUGS.md in the same change.
