@@ -53,6 +53,8 @@ To stream your microphone to a Windows 11 or 10 host:
 4. **Restart ApolloService**:
    Restart the service or restart your PC. When Super Artemis connects with microphone streaming enabled, Apollo will negotiate the channel and forward audio into the Steam Streaming Microphone endpoint.
 
+Keep the host on a network you trust, such as your home Wi-Fi or Tailscale. Do not forward its ports to the internet, and update Apollo when a new release is published.
+
 ### Microphones from two or more devices at once
 
 The host build above hears only one device at a time (BUG-062). A patched build mixes all of them. It is not published yet, so these steps apply to a machine that has the patch kit. docs/APOLLO_MIC.md records the design and what was tested.
