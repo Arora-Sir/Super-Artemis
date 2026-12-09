@@ -148,7 +148,7 @@ Tackle open bugs strictly one by one in priority order. For each bug, do not wri
 - **Root Cause:** The GitHub app claims every github.com link but cannot render `/issues/new/choose`. The fork also had Issues turned off on GitHub, so the page returned 404 in a browser.
 - **Fix Applied:** `Links.openInBrowser` resolves the default browser and opens the page there, with a `<queries>` entry for browsable https links. Issues must be enabled on the repository.
 - **Verification:** Brave opened the page on the S24.
-- **Status:** Fixed in the app. Enabling Issues on GitHub is pending.
+- **Status:** Fixed in the app, and Issues are enabled on the repository.
 
 ## BUG-019: Collapsed settings groups still said "Advanced"
 

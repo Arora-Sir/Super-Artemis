@@ -56,7 +56,7 @@ Super Artemis is built from the work of many people. Every change that ports cod
 
 ### Taking changes from upstream and forks
 
-Follow docs/UPSTREAM.md: review the weekly "Upstream watch" issue and security advisories, keep original authorship with `git am` or `git cherry-pick` where the change applies cleanly, and add the source to `scripts/upstream_sources.json` when code comes from a new repository.
+Follow docs/UPSTREAM.md: review the monthly "Upstream watch" issue and security advisories, keep original authorship with `git am` or `git cherry-pick` where the change applies cleanly, and add the source to `scripts/upstream_sources.json` when code comes from a new repository.
 
 ## Important Rules
 

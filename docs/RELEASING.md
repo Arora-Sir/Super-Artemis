@@ -9,9 +9,9 @@ This is the step-by-step guide for signing and publishing a release. It follows 
 - The workflow creates a draft release. The owner publishes it by hand.
 - Android, Obtainium and the in-app update check only update in place when the signing key never changes. The key is the most valuable thing in this project.
 
-## Status (2026-10-29)
+## Status (2026-12-09)
 
-Steps 1 and 2 are done. The key lives in the shared toolkit at `%USERPROFILE%\.android-keystore\SuperArtemis` (alias `super-artemis`), with a Bitwarden backup. The environment `release`, its four secrets and the variable `RELEASE_CERT_SHA256` exist. Check them any time with `%USERPROFILE%\.android-keystore\0-verify-all.ps1` and `4-verify-key.ps1` (they print status only). The tag ruleset for `v*` is still optional. Sections 1 and 2 stay below as the recovery guide if the key or the secrets ever have to be recreated.
+Steps 1 and 2 are done, and releases 1.0.0 to 1.3.0 were published through this process. The key lives in the shared toolkit at `%USERPROFILE%\.android-keystore\SuperArtemis` (alias `super-artemis`), with a Bitwarden backup. The environment `release`, its four secrets and the variable `RELEASE_CERT_SHA256` exist. Check them any time with `%USERPROFILE%\.android-keystore\0-verify-all.ps1` and `4-verify-key.ps1` (they print status only). The tag ruleset for `v*` is active. Sections 1 and 2 stay below as the recovery guide if the key or the secrets ever have to be recreated.
 
 ## 1. Generate the release keystore (owner, once, already done)
 
@@ -91,7 +91,7 @@ The release build never falls back to the debug key. Third-party actions are pin
 | :--- | :--- | :--- | :--- |
 | Docs and credits | `docs-check.yml` | Every push and pull request | None |
 | Build and test | `ci.yml` | Pull request and push to `unified-main` | None |
-| Upstream watch | `upstream-watch.yml` | Weekly | None |
+| Upstream watch | `upstream-watch.yml` | Monthly, on the 1st | None |
 | Release | `build-unified.yml` | Push of a `v*` tag | Environment `release` |
 
 ## 5. Each release (owner)
@@ -125,7 +125,7 @@ The agent writes the scripts, the workflows and this guide, and runs the checks.
 Marked A for automated, E for the fleet emulators and M for a manual device check. The first block exists today. The second block is the gap list, in the order to close it.
 
 Exists:
-- A: the unit suite is green (592 tests), including `SettingsUpgradeFrom120Test`, which loads settings, profiles, custom keys and saved PCs written in the 1.2.0 format, plus `check_view_casts.py`, `check_version.py --tag`, `clean_dashes.py --check`, `render_credits.py --check` and `verify_release.py` on the built APK.
+- A: the unit suite is green (595 tests), including `SettingsUpgradeFrom120Test`, which loads settings, profiles, custom keys and saved PCs written in the 1.2.0 format, plus `check_view_casts.py`, `check_version.py --tag`, `clean_dashes.py --check`, `render_credits.py --check` and `verify_release.py` on the built APK.
 - E: `scripts/autonomous_regression_test.py` on the fleet emulators (UI sweep with a crash watch in logcat).
 - M: stream start on the LAN and over Tailscale on mobile data, a Wi-Fi to Wi-Fi switch, Wi-Fi to mobile data with the automatic resume, picture in picture on the Home gesture, a controller with a touchpad (mouse emulation stays on after a focus change), a backup then restore on a second device, one quick bar mouse action reaching the PC, and an in-place upgrade from the previous release on the phone and the tablet with settings, paired PCs and profiles kept.
 
@@ -136,3 +136,14 @@ Gaps, in order:
 4. E: surface loss and picture in picture during connect, and a dialog during a rotation.
 
 Before a version bump, check that the release is not a duplicate: `app/build.gradle` must carry a new `versionName` and a higher `versionCode` than the published release, `.github/release-notes/vX.Y.Z.md` must exist, and the `RELEASE_CERT_SHA256` variable must be set, because the certificate match is skipped when it is empty.
+
+## 10. Lessons from 1.3.0
+
+- Tag only a commit on `unified-main` whose CI is green.
+- Check the signed APK certificate against the fingerprint in the README.
+- Upgrade a real device from the previous release and open it before publishing.
+- Scan the APK and the draft release notes for personal data such as emails, private addresses and local paths.
+- Run the upstream review and mark it reviewed before tagging.
+- A stream test switches the PC screen, so run its restore script afterwards.
+- Never call an email sent before checking for a bounce.
+- Announce a published release only after the public download matches the tested APK.

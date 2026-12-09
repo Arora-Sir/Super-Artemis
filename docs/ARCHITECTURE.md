@@ -211,7 +211,7 @@ Restore: SAF OpenDocument or BackupOpenActivity (a .sabackup opened from another
 | Backups record a fingerprint of the public client certificate | The preview can tell whether added PCs work as is or need pairing again, without storing any secret |
 | The restore preview counts saved PCs and never calls them paired | `computers4.db` also holds PCs found by LAN discovery, and pair state is only known after asking each host |
 | Credits live in one JSON file | README, release notes and the app always agree, and CI catches drift |
-| Upstream changes are tracked from a reviewed commit per source, with a weekly report | Nothing slips between reviews, and the report starts exactly where the last review ended |
+| Upstream changes are tracked from a reviewed commit per source, with a monthly report | Nothing slips between reviews, and the report starts exactly where the last review ended |
 | Backups are encrypted with a password, never hashed | A hash cannot be reversed, so it cannot protect a file that must be restored. Encryption with a password-derived key does, and the header is authenticated so a weaker iteration count cannot be swapped in |
 | Restore asks per part and keeps settings the device cannot use | A tablet backup restored on a phone must not set a resolution the phone cannot show, so those settings keep the local value unless ticked |
 | A gesture tap is claimed at the first finger lift | The touch modes track only two fingers, so lifts that reach them turn every 3-finger tap into a right click |

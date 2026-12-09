@@ -161,12 +161,12 @@ The repository also has the script as `scripts/host/SuperArtemisLock.ahk`.
 
 ## Keeping up with upstream
 
-Follow UPSTREAM.md. The weekly "Upstream watch" issue lists new commits, releases and security advisories from every project the fork builds on, and `python scripts/upstream_watch.py` produces the same report locally.
+Follow UPSTREAM.md. The monthly "Upstream watch" issue lists new commits, releases and security advisories from every project the fork builds on, and `python scripts/upstream_watch.py` produces the same report locally.
 
 ## Tests
 
 - Unit tests: `./gradlew testNonRoot_gameDebugUnitTest`
-- Five upstream tests fail on untouched upstream code too (see BUGS.md, BUG-009). Any failure beyond those five is a regression.
+- The suite has 595 tests at 1.3.0 and all pass. The five tests that failed on untouched upstream code are fixed (see BUGS.md, BUG-009), so any failure is a regression.
 
 ## Release builds and signing
 

@@ -5,7 +5,7 @@ Describe the change and why it is needed in one or two short paragraphs.
 ## Checklist
 
 - [ ] Tested on a device (name the device and Android version below)
-- [ ] `./gradlew testNonRoot_gameDebugUnitTest` shows no failures beyond the five known upstream ones (docs/BUGS.md, BUG-009)
+- [ ] `./gradlew testNonRoot_gameDebugUnitTest` shows no failures (BUG-009 fixed the five failures inherited from upstream)
 - [ ] Docs updated where behaviour changed (CHANGELOG.md Unreleased, and docs/ARCHITECTURE.md, docs/BUGS.md or docs/CONTEXT.md if relevant)
 - [ ] `python scripts/clean_dashes.py --check` passes for changed docs
 
