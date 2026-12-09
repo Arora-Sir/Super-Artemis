@@ -50,7 +50,7 @@ public final class SessionResumer {
     // NOTE: The lists can come back to the front while the lock screen is still up, and unlocking then gives them no new resume, so the PC list stayed (Tab log, 2026-10-26).
     // NOTE: One receiver waits for the unlock and screen on broadcasts, tries again once the device is in use, and goes away with the activity.
     // NOTE: The unlock broadcast itself proves the lock screen is gone, because the keyguard flag can still read locked for a moment after it is sent (Tab, 2026-12-09).
-    // NOTE: Without a secure lock the unlock broadcast may never come, so the screen on broadcast starts a short poll of the same check (Tab log, 2026-12-09).
+    // NOTE: The unlock broadcast may never come (it did not on the Tab, and the reason is not known), so the screen on broadcast starts a short poll of the same check (Tab log, 2026-12-09).
     private static void armUnlockRetry(Activity activity) {
         if (activity.isFinishing() || activity.isDestroyed()) {
             return;

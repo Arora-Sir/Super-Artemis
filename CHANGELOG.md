@@ -6,7 +6,7 @@ All notable changes to Super Artemis are listed here. The format follows [Keep a
 
 ### Fixed
 
-- A stream that ended with the screen off now reconnects at unlock on tablets without a secure lock. The screen on broadcast could arrive while the lock screen still read locked, and no unlock broadcast followed, so the wait never ended. It now checks again for 10 seconds after the screen turns on (BUG-051, BUG-054).
+- A stream that ended with the screen off now reconnects when the screen turns on again. The screen on broadcast could arrive while the lock screen still read locked, and no unlock broadcast followed on the Tab, so the wait never ended. It now checks again for 10 seconds after the screen turns on (BUG-051, BUG-054).
 - The Ukrainian label for the native resolution no longer reads like "Custom".
 
 ## [1.3.0] - 2026-12-09
