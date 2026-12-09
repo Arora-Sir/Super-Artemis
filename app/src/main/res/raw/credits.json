@@ -193,7 +193,11 @@
     {
       "feature": "Brand icons for the developer links, from Primer Octicons (MIT), Bootstrap Icons (MIT) and Simple Icons (CC0)",
       "role": "assets",
-      "people": [],
+      "people": [
+        { "handle": "primer", "name": "Primer" },
+        { "handle": "twbs", "name": "Bootstrap" },
+        { "handle": "simple-icons", "name": "Simple Icons" }
+      ],
       "links": [
         { "label": "primer/octicons", "url": "https://github.com/primer/octicons" },
         { "label": "twbs/icons", "url": "https://github.com/twbs/icons" },

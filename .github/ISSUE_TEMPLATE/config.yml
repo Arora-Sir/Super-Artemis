@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/Arora-Sir/Super-Artemis/security/policy
+    about: Do not open a public issue for a vulnerability. The security policy says how to report it by email.

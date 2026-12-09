@@ -7,13 +7,17 @@ import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.os.Bundle;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.SeekBar;
 
 
 // NOTE: A saturation and value square above a hue bar. A finger or a mouse drags a round marker on either, and the color is reported on every move.
 // NOTE: Both areas are drawn from gradients with no bitmap, so there is no pixel buffer to refill while a finger drags.
+// NOTE: A screen reader sees the view as a hue slider with increase and decrease actions. Saturation and value are reachable through the hex field.
 public class HsvPickerView extends View {
     public interface OnColorChanged {
         void onColorChanged(int color, boolean fromUser);
@@ -23,6 +27,7 @@ public class HsvPickerView extends View {
     private static final float BAR_DP = 32;
     private static final float GAP_DP = 14;
     private static final float CORNER_DP = 12;
+    static final float HUE_STEP = 10f;
 
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -51,7 +56,51 @@ public class HsvPickerView extends View {
         ring.setStyle(Paint.Style.STROKE);
         ring.setStrokeWidth(3 * density);
         setFocusable(true);
-        setContentDescription(context.getString(com.limelight.R.string.color_picker_area));
+        describeHue();
+    }
+
+    private void describeHue() {
+        setContentDescription(getContext().getString(com.limelight.R.string.color_picker_area) + ", "
+                + getContext().getString(com.limelight.R.string.color_picker_hue, Math.round(hue)));
+    }
+
+    @Override
+    public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+        super.onInitializeAccessibilityNodeInfo(info);
+        info.setClassName(SeekBar.class.getName());
+        info.setRangeInfo(AccessibilityNodeInfo.RangeInfo.obtain(
+                AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_INT, 0, 360, Math.round(hue)));
+        if (hue < 360f) {
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD);
+        }
+        if (hue > 0f) {
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD);
+        }
+    }
+
+    @Override
+    public boolean performAccessibilityAction(int action, Bundle arguments) {
+        if (action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) {
+            return stepHue(HUE_STEP);
+        }
+        if (action == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD) {
+            return stepHue(-HUE_STEP);
+        }
+        return super.performAccessibilityAction(action, arguments);
+    }
+
+    private boolean stepHue(float delta) {
+        float next = clamp((hue + delta) / 360f) * 360f;
+        if (next == hue) {
+            return false;
+        }
+        hue = next;
+        describeHue();
+        invalidate();
+        if (listener != null) {
+            listener.onColorChanged(getColor(), true);
+        }
+        return true;
     }
 
     public void setOnColorChanged(OnColorChanged listener) {
@@ -70,6 +119,7 @@ public class HsvPickerView extends View {
         }
         saturation = hsv[1];
         value = hsv[2];
+        describeHue();
         invalidate();
     }
 
@@ -160,6 +210,7 @@ public class HsvPickerView extends View {
     private void update(float x, float y) {
         if (draggingBar) {
             hue = clamp((x - bar.left) / bar.width()) * 360f;
+            describeHue();
         }
         else if (draggingSquare) {
             saturation = clamp((x - square.left) / square.width());

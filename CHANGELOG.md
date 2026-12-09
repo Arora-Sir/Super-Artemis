@@ -7,8 +7,14 @@ All notable changes to Super Artemis are listed here. The format follows [Keep a
 ### Added
 
 - Mouse actions for the quick action bars, the Advanced Menu, gestures and special keys: left, right and middle click, the back and forward mouse buttons, and scroll up and down. A special key can run them as an App action step, so Ctrl+Click is a hold, a click action and a release. The Middle mouse click gesture option keeps working as before. The new action names are translated into the 21 app languages.
+- TalkBack users can change the hue in the custom color picker. The picker reports a hue range with increase and decrease actions in 10 degree steps. The new hue label is in English only for now.
+- A security policy (SECURITY.md) for reporting problems privately, linked from the issue chooser.
+- `scripts/check_translations.py` reports the strings each translation is missing.
 
 ### Changed
+
+- The brand icons in Settings > About > Credits and in the README are credited to Primer, Bootstrap and Simple Icons.
+- The README is up to date on icon and shortcut counts, gestures, quick bars, colors, reconnect and mouse actions.
 
 - The Add step chips in the special key editor sit in two even rows on tablets and wide windows (4 and 3, stretched to the row width), so App action no longer wraps alone onto a second line. Compact phone windows show the same chips in an even two column grid (2, 2, 2 and 1) instead of a ragged flowing row, so the chips line up and App action keeps the width of the others.
 

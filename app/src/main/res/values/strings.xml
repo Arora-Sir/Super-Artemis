@@ -526,6 +526,7 @@ For automatic update alerts without this, follow the app with Obtainium instead.
     <string name="color_picker_use">Use color</string>
     <string name="color_picker_reset">Reset</string>
     <string name="color_picker_area">Color area, drag to choose a color</string>
+    <string name="color_picker_hue">Hue %1$d degrees</string>
     <string name="color_picker_preview_black">On black</string>
     <string name="color_picker_preview_card">On a card</string>
     <string name="color_picker_contrast">Contrast %1$s to 1 on a dark card</string>

@@ -1,6 +1,6 @@
 # Lock key: findings and options
 
-This page records why the Lock key does not lock a Windows PC, what was proven on the owner's hardware, and the options for fixing it. It asks for a decision at the end.
+This page records why the Lock key does not lock a Windows PC, what was proven on the owner's hardware, and the options that were considered. Options B and C shipped on 2026-10-29, so no decision is open.
 
 ## What was proven
 
@@ -30,18 +30,15 @@ The owner already runs a fleet of AutoHotkey v2 scripts started by `StartupScrip
 
 The three layer plan: the app explains the problem (the help row and the one time hint), an Apollo server command named Lock runs from the Lock key with nothing to install (option B, built in `hosthelp/LockKeyAction.java`), and the help dialog lists both options as numbered steps with a Copy button each, and an AutoHotkey line is the answer for any other host (option C).
 
-## Recommendation
+## Decisions
 
-1. Keep option C as the generic path for users on plain Sunshine, since it is already built.
-2. Document option A as the first choice for Apollo users, because it needs nothing installed. It is one line in `SETUP.md` and one sentence in the help dialog.
-3. Build option B only if the owner wants the Lock key itself to work on Apollo with no AutoHotkey. It is a small change.
-4. Offer option D as an extra tip, never as a default.
+All three questions are settled in the shipped code:
 
-## Decisions for the owner
+1. The help dialog lists the Apollo server command and the AutoHotkey script as two numbered options.
+2. Option B is built. The Lock key runs the first server command whose name contains "lock" and not "unlock".
+3. Without such a command the Lock key still sends Win+L, and a one time hint says where the fix is.
 
-1. Should the Lock help dialog lead with option A for Apollo hosts and show the AutoHotkey script second?
-2. Should I build option B, the smart Lock key that uses a server command named Lock?
-3. Should the Lock key stay Win+L when no server command exists, as it is today?
+Option A needs no AutoHotkey on Apollo hosts and option C covers other hosts. Option D stays an optional tip and is never a default.
 
 ## Sources
 

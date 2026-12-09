@@ -22,22 +22,26 @@ Artemis already improves a lot on Moonlight. These are the things you lose if yo
 | Quick Menu you reorder, in list, grid or compact style with a live preview | No | Fixed menu | Yes |
 | Quick-action bars anywhere on screen, as grids, in switchable sets | No | No | Yes |
 | Special keys you hide, reorder and give icons | No | No | Yes |
-| Record your own key shortcuts on the built-in keyboard, with 75 icons | No | JSON file only | Yes |
+| Record your own key shortcuts on the built-in keyboard, with 238 icons | No | JSON file only | Yes |
 | Special keys as step flows: shortcuts, typed text in any language, waits, holds and repeats | No | No | Yes |
-| 24 everyday Windows shortcuts ready in More keys | No | No | Yes |
-| Choose what 3, 4 and 5-finger taps, double taps, holds and swipes do | No | Fixed taps | Yes |
+| 27 everyday keys and Windows shortcuts ready in More keys | No | No | Yes |
+| Choose what taps, double taps, holds and swipes with up to 5 fingers do | No | Fixed taps | Yes |
 | Gestures that also work in pan and zoom and the other touch modes | No | No | Yes |
 | Windows touchpad swipes (task view, desktops, app switch) in one tap | No | No | Yes |
+| Hotkeys on a keyboard connected to the phone that run your own keys or flows | No | No | Yes |
+| Lock key that locks the PC through an Apollo server command | No | Partial | Yes |
 | Held keys released when the built-in keyboard closes | No | No | Yes |
 | When you leave: disconnect, keep in Recents and resume, or picture-in-picture on any app switch | Partial | Partial | Yes |
 | Connect to the last PC when the app starts | No | No | Yes |
 | Network drop grace period for short Wi-Fi drops | No | No | Yes |
+| Reconnects by itself after a network drop | No | No | Yes |
 | Frame pacing setting honoured, frame-dropping drain loop removed | Yes | No | Yes |
 | Encrypted backup file you save or share, with selective restore | No | No | Yes |
 | Restore on another device with warnings for what it cannot use | No | No | Yes |
 | Crash report and diagnostic log you can share without root, Shizuku or a PC | No | No | Yes |
 | Settings search that stays on top and understands everyday words | No | No | Yes |
-| Rounded centered dialogs and Material You with color schemes | No | No | Yes |
+| Reorder settings profiles and pick the one new profiles start from | No | No | Yes |
+| Rounded dialogs, Material You color schemes and Pure black with adjustable surface lift | No | No | Yes |
 | Installs next to Artemis and Moonlight | Yes | Yes | Yes |
 
 Everything else from Artemis stays: custom virtual buttons, custom resolutions and bitrates, mouse modes, gamepad skins, external display mode, Apollo virtual display, server commands and clipboard sync.
@@ -73,19 +77,24 @@ Everything else from Artemis stays: custom virtual buttons, custom resolutions a
 | :--- | :--- |
 | Quick Menu editor | Choose the actions and special keys, drag to reorder, hide actions you never use from the Advanced Menu, and pick list, grid or compact with a live preview. |
 | Sections | Actions and session controls are separate, and Disconnect and Quit sit in their own red section. |
-| Quick-action bars | Any number of bars, each at one of nine positions with a nudge, as a grid of 1 to 20 rows and columns. Bars live in named sets (game, desktop and so on) that you switch from the Quick Menu, and each settings profile keeps its own sets. Toggles show when they are on and the bars fade when idle. Edit them from the Quick Menu during a stream. |
+| Quick-action bars | Any number of bars, each at one of nine positions with a nudge, as a grid of 1 to 20 rows and columns. Bars live in named sets (game, desktop and so on) that you switch from the Quick Menu, and each settings profile keeps its own sets. Toggles show when they are on. Edit them from the Quick Menu during a stream. |
+| Bar styles | Dock rail (the default), Round buttons or Tap to expand, a small handle that opens the bar. |
+| Idle bars | By default the bars dim to 40 percent after 3 seconds. Change the times and opacity, or hide them completely and leave an edge tab. A Show or Hide Quick Bars action turns them off and on. |
+| Mouse actions | Left, right, middle, back and forward clicks and scroll up and down as buttons on bars and menus, as gestures and as special key steps. |
 | Floating menu button | Opens the Quick Menu even with the Back menu turned off. |
 | Settings from a stream | Settings in the Quick Menu (or on a bar or gesture) opens Settings and reconnects to the same app when you close it, with the new settings. |
 | Profile copies | Duplicate a settings profile, or copy all of its settings into another profile, from the copy button in Profiles. |
+| Profile order and template | Drag profiles into any order, and mark one as the start for new profiles. |
 
 ### Keys and keyboard
 
 | Feature | What it does |
 | :--- | :--- |
 | Special keys | Hide, reorder and give icons to the built-in keys, or reset them. |
-| Recorded keys | Tap a combination on the built-in keyboard or a physical one, name it and pick one of 75 icons. Sticky keys stay pressed until tapped again. |
+| Recorded keys | Tap a combination on the built-in keyboard or a physical one, name it and pick one of 238 icons. Sticky keys stay pressed until tapped again. |
 | Keys everywhere | Recorded keys work in Send special keys, quick-action bars and gestures. |
 | Phone hotkeys | Give a key or flow a hotkey such as Ctrl + Alt + 1. During a stream that combo on a keyboard connected to the phone runs it instead of reaching the PC, with an option to send it to the PC as well. |
+| Lock key | Windows ignores a Win + L sent by a stream. When Apollo has a server command named Lock, the Lock key runs it. The app also explains an AutoHotkey fix for other hosts. |
 | F13 to F24 | The recorder offers F13 to F24, free keys for PC hotkeys in AHK, OBS or Discord. |
 | Release on close | Keys held on the built-in keyboard are released when it closes. |
 | Keyboard fixes | Print Screen, the Samsung keyboard screenshot key and vendor keyboards with unusual key codes. |
@@ -94,9 +103,9 @@ Everything else from Artemis stays: custom virtual buttons, custom resolutions a
 
 | Feature | What it does |
 | :--- | :--- |
-| Taps and double taps | Choose what 3, 4 and 5-finger taps and double taps do, or set Nothing so the touch reaches the PC. A gesture tap never also clicks on the PC. |
-| Holds | Hold 3, 4 or 5 fingers still for 0.5, 1 or 2 seconds to run another action. |
-| Swipes | Up, down, left and right with 3 and 4 fingers, mapped to an action or a key combination. |
+| Taps and double taps | Choose what taps with 2 to 5 fingers and double taps with 1 to 5 fingers do, or set Nothing so the touch reaches the PC. A gesture tap never also clicks on the PC. |
+| Holds | Hold 1 to 5 fingers still for 0.5, 1 or 2 seconds to run another action. |
+| Swipes | Up, down, left and right with 2, 3 or 4 fingers, mapped to an action or a key combination. |
 | Windows preset | One tap maps the swipes to the Windows touchpad gestures. |
 | Every touch mode | Gestures work in multi-touch, trackpad, mouse and pan and zoom, so a 3-finger double tap can always leave pan and zoom. |
 
@@ -107,6 +116,7 @@ Everything else from Artemis stays: custom virtual buttons, custom resolutions a
 | When you leave the stream | Disconnect, resume the same app when you come back within 30 minutes, or keep it playing in picture-in-picture. |
 | Connect on app start | Opening the app from the launcher starts your last stream. |
 | Network drop grace period | Keeps the session alive through short Wi-Fi drops. |
+| Automatic reconnect | After a longer drop a card shows the progress, with Cancel and Reconnect now. The stream starts again once the network is back and the PC answers, for up to five minutes. On by default. |
 | Smoother video | Frame pacing works again, the frame-dropping drain loop is gone, the refresh rate is tracked, and native core fixes recover faster from packet loss. |
 
 ### Backup and restore
@@ -128,8 +138,10 @@ Everything else from Artemis stays: custom virtual buttons, custom resolutions a
 | Settings search | A search bar that stays on top, finds settings by everyday words and jumps straight to the result. |
 | Clear sections | Settings grouped by what you want to do, with a section list on tablets. |
 | Modern dialogs | Rounded, centered dialogs with switches, rounded text fields and layouts that fit phones and tablets. |
-| Material You | The default style on Android 12 and later, in your wallpaper colors or a color scheme (Blue, Teal, Green, Purple, Orange, Rose, Mono), chosen from live previews. Classic stays one tap away. Older Android versions use Classic. |
-| About | Support development (UPI QR and PayPal), developer links and in-app credits for every contributor. |
+| Material You | The default style on Android 12 and later, in your wallpaper colors, a color scheme (Blue, Teal, Green, Purple, Orange, Rose, Amber, Mono) or a custom color, chosen from live previews. Classic stays one tap away. Older Android versions use Classic. |
+| Pure black | A black background for OLED screens in either style, with ten levels of surface lift for cards and fields. |
+| Languages | English plus 21 translations. |
+| About | Support development (GitHub Sponsors, UPI QR and PayPal), developer links and in-app credits for every contributor. |
 
 ## Get started
 
@@ -146,7 +158,7 @@ Every release APK is signed with one key. Its certificate SHA-256 is `AB:25:F8:8
 
 | Goal | What to set |
 | :--- | :--- |
-| Microphone | Requires the [mic-enabled Apollo build](https://github.com/logabell/apollo-microphone/releases/tag/v2026.3.18-mic.1) (`v2026.3.18-mic.1`) or Apollo with [PR #1428](https://github.com/ClassicOldSong/Apollo/pull/1428), plus the Steam Streaming Microphone driver. In `sunshine.conf` set `stream_mic = enabled` and `mic_backend = steam_streaming_microphone`. See [docs/SETUP.md](docs/SETUP.md) for details. |
+| Microphone | Requires the [mic-enabled Apollo build](https://github.com/logabell/apollo-microphone/releases/tag/v2026.3.18-mic.1) (`v2026.3.18-mic.1`) or Apollo with [PR #1428](https://github.com/ClassicOldSong/Apollo/pull/1428), plus the Steam Streaming Microphone driver. In `sunshine.conf` set `stream_mic = enabled` and `mic_backend = steam_streaming_microphone`. A stock mic-enabled host hears one device at a time, so stream from one device when you use the microphone. See [docs/SETUP.md](docs/SETUP.md) for details. |
 | Network drop grace period | Set Apollo's ping timeout at least as long as the grace period chosen in the app, or the host ends the session first. |
 | Actions on connect and disconnect | Apollo's per-client Do and Undo commands run on every session start and stop. [docs/SETUP.md](docs/SETUP.md) has examples for mouse speed and for making Steam Streaming Microphone the default PC microphone only while you stream. |
 
@@ -181,7 +193,7 @@ The APK lands in `app/build/outputs/apk/nonRoot_game/debug/`. [docs/SETUP.md](do
 Super Artemis is free, open source and has no ads. If it makes your streaming better:
 
 - Star this repository. It helps other people find it.
-- Support development in the app (Settings > About > Support development), with [PayPal](https://paypal.me/arorasir) or by UPI (`mohit1998arora@yescred`).
+- Support development in the app (Settings > About > Support development), on [GitHub Sponsors](https://github.com/sponsors/Arora-Sir), with [PayPal](https://paypal.me/arorasir) or by UPI (`mohit1998arora@yescred`).
 
 ## Credits and thanks
 
@@ -228,7 +240,7 @@ Super Artemis stands on the work of these people and projects. The table is gene
 | Microphone redirection in Moonlight V+ | [@qiin2333](https://github.com/qiin2333) | Prior art | [qiin2333/moonlight-vplus#20](https://github.com/qiin2333/moonlight-vplus/pull/20) |
 | Settings search | [@ByteHamster](https://github.com/ByteHamster) | Library | [ByteHamster/SearchPreference](https://github.com/ByteHamster/SearchPreference) |
 | Menu and action icons (Material Symbols, Apache License 2.0) | Google | Assets | [google/material-design-icons](https://github.com/google/material-design-icons) |
-| Brand icons for the developer links, from Primer Octicons (MIT), Bootstrap Icons (MIT) and Simple Icons (CC0) | Google | Assets | [primer/octicons](https://github.com/primer/octicons), [twbs/icons](https://github.com/twbs/icons), [simple-icons/simple-icons](https://github.com/simple-icons/simple-icons) |
+| Brand icons for the developer links, from Primer Octicons (MIT), Bootstrap Icons (MIT) and Simple Icons (CC0) | [@primer](https://github.com/primer), [@twbs](https://github.com/twbs), [@simple-icons](https://github.com/simple-icons) | Assets | [primer/octicons](https://github.com/primer/octicons), [twbs/icons](https://github.com/twbs/icons), [simple-icons/simple-icons](https://github.com/simple-icons/simple-icons) |
 | A profile that new profiles start from | [@MikalaiKryvusha](https://github.com/MikalaiKryvusha) | Idea | [Super-Artemis issue 5](https://github.com/Arora-Sir/Super-Artemis/issues/5) |
 | Large touch targets for menu tiles | [@Rafael-CN](https://github.com/Rafael-CN) | Idea | [Rafael-CN/VibeArtemis@600a068](https://github.com/Rafael-CN/VibeArtemis/commit/600a068a6cfff40ea6dcf3e50737df3bd652b105) |
 | Middle mouse click as a gesture action | [@wefcdse](https://github.com/wefcdse) | Idea | [ClassicOldSong/moonlight-android#409](https://github.com/ClassicOldSong/moonlight-android/pull/409), [ClassicOldSong/moonlight-android@16d218341](https://github.com/ClassicOldSong/moonlight-android/commit/16d218341663c5ce1e61e742a96e695ba39db523) |
@@ -246,6 +258,6 @@ Super Artemis stands on the work of these people and projects. The table is gene
 
 ## License
 
-Super Artemis is licensed under the GNU General Public License v3, like Artemis and Moonlight. See LICENSE.txt. The privacy policy is in PRIVACY.md.
+Super Artemis is licensed under the GNU General Public License v3, like Artemis and Moonlight. See LICENSE.txt. The privacy policy is in PRIVACY.md and the security policy in SECURITY.md.
 
 Moonlight was created by [Cameron Gutman](https://github.com/cgutman), [Diego Waxemberg](https://github.com/dwaxemberg), [Aaron Neyer](https://github.com/Aaronneyer) and [Andrew Hennessy](https://github.com/yetanothername), and Artemis and Apollo by [ClassicOldSong](https://github.com/ClassicOldSong). Super Artemis is an independent fork and is not affiliated with those projects.
