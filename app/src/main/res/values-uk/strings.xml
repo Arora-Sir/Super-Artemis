@@ -281,4 +281,7 @@
     <string name="perf_overlay_hostprocessinglatency">Затримка обробки хостом мін./макс./середня: %1$.1f/%2$.1f/%3$.1f мс</string>
     <string name="title_enable_commit_text">Увімкнути commit-text ввід (свайп/голос)</string>
     <string name="summary_enable_commit_text">Пересилати багато-символьний текст з екранних клавіатур (жестове введення, підказки, голосовий ввід). Може порушити ігри, що покладаються на посимвольне введення.</string>
+    <string name="conn_retrying">ПК відповідає повільно. Повторна спроба (%1$d з %2$d)…</string>
+    <string name="conn_error_no_answer">ПК доступний, але його служба трансляції не відповіла вчасно (спроб: %1$d). Імовірно, ПК дуже завантажений.\n\nЗакрийте важкі програми на ПК і натисніть Повторити.</string>
+    <string name="conn_error_retry">Повторити</string>
 </resources>

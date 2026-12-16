@@ -180,4 +180,7 @@
     <string name="audioconf_51surround">Sunet Surround 5.1</string>
     <string name="audioconf_71surround">Sunet Surround 7.1</string>
     <string name="videoformat_hevcalways">Folosește HEVC mereu (se poate bloca)</string>
+    <string name="conn_retrying">PC-ul răspunde greu. Se încearcă din nou (%1$d din %2$d)…</string>
+    <string name="conn_error_no_answer">PC-ul poate fi contactat, dar serviciul de streaming nu a răspuns la timp (încercări: %1$d). Probabil PC-ul este foarte ocupat.\n\nÎnchideți programele grele de pe PC, apoi atingeți Reîncercați.</string>
+    <string name="conn_error_retry">Reîncercați</string>
 </resources>

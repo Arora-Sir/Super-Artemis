@@ -205,4 +205,7 @@
     <string name="error_code_prefix">Kode galat:</string>
     <string name="title_enable_commit_text">Aktifkan input commit-text (geser/suara)</string>
     <string name="summary_enable_commit_text">Meneruskan teks multi-karakter dari papan ketik lunak (gestur geser, prediksi, dikte suara). Mungkin menyebabkan masalah pada gim yang bergantung pada input per tombol.</string>
+    <string name="conn_retrying">PC Anda lambat merespons. Mencoba lagi (%1$d dari %2$d)…</string>
+    <string name="conn_error_no_answer">PC Anda dapat dijangkau, tetapi layanan streamingnya tidak merespons tepat waktu (percobaan: %1$d). PC kemungkinan sangat sibuk.\n\nTutup program berat di PC, lalu ketuk Coba lagi.</string>
+    <string name="conn_error_retry">Coba lagi</string>
 </resources>

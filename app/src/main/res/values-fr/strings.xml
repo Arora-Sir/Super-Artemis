@@ -600,4 +600,7 @@
     <string name="section_resolution_standard">Résolutions standard</string>
     <string name="section_resolution_native">Affichage natif</string>
     <string name="section_resolution_custom">Résolution personnalisée</string>
+    <string name="conn_retrying">Votre PC tarde à répondre. Nouvel essai (%1$d sur %2$d)…</string>
+    <string name="conn_error_no_answer">Votre PC est joignable, mais son service de streaming n\'a pas répondu à temps (essais : %1$d). Le PC est probablement très occupé.\n\nFermez les programmes lourds sur le PC, puis touchez Réessayer.</string>
+    <string name="conn_error_retry">Réessayer</string>
 </resources>

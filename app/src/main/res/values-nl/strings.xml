@@ -218,4 +218,7 @@
     <string name="videoformat_hevcalways">Gebruik HEVC altijd (mogelijkheid tot crashes)</string>
     <string name="title_enable_commit_text">Commit-tekstinvoer inschakelen (veeg/stem)</string>
     <string name="summary_enable_commit_text">Stuurt meerteksts invoer van softwaretoetsenborden (veegtypen, voorspellingen, spraakdicteren) door naar de pc. Kan problemen geven bij games die per-toetsinvoer vereisen.</string>
+    <string name="conn_retrying">Je pc reageert traag. Nieuwe poging (%1$d van %2$d)…</string>
+    <string name="conn_error_no_answer">Je pc is bereikbaar, maar de streamingdienst reageerde niet op tijd (pogingen: %1$d). De pc is waarschijnlijk erg druk.\n\nSluit zware programma\'s op de pc en tik op Opnieuw.</string>
+    <string name="conn_error_retry">Opnieuw</string>
 </resources>

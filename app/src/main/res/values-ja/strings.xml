@@ -183,4 +183,7 @@
     <string name="section_resolution_standard">標準解像度</string>
     <string name="section_resolution_native">ネイティブ画面</string>
     <string name="section_resolution_custom">カスタム解像度</string>
+    <string name="conn_retrying">PCの応答が遅れています。再試行中（%1$d/%2$d）…</string>
+    <string name="conn_error_no_answer">PCには接続できますが、ストリーミングサービスが時間内に応答しませんでした（試行回数: %1$d）。PCの負荷が非常に高い可能性があります。\n\nPCで重いプログラムを終了してから、再試行をタップしてください。</string>
+    <string name="conn_error_retry">再試行</string>
 </resources>

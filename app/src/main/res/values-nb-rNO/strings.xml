@@ -202,4 +202,7 @@
     <string name="perf_overlay_streamdetails">Videostrøm: %1$s %2$.2f BPS</string>
     <string name="title_enable_commit_text">Aktiver commit-tekst-input (sveip/stemme)</string>
     <string name="summary_enable_commit_text">Sender tekst med flere tegn fra skjermtastaturet (gesture-skriving, forslag, stemmediktat). Kan skape problemer i spill som krever tast-for-tast-inndata.</string>
+    <string name="conn_retrying">PC-en svarer tregt. Prøver igjen (%1$d av %2$d)…</string>
+    <string name="conn_error_no_answer">PC-en kan nås, men strømmetjenesten svarte ikke i tide (forsøk: %1$d). PC-en er sannsynligvis svært opptatt.\n\nLukk tunge programmer på PC-en, og trykk deretter Prøv igjen.</string>
+    <string name="conn_error_retry">Prøv igjen</string>
 </resources>

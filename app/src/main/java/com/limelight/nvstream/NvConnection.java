@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.URI;
 import java.nio.ByteBuffer;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
@@ -25,6 +26,7 @@ import java.util.Objects;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
@@ -42,6 +44,7 @@ import com.limelight.nvstream.http.NvHTTP;
 import com.limelight.nvstream.http.PairingManager;
 import com.limelight.nvstream.input.MouseButtonPacket;
 import com.limelight.nvstream.jni.MoonBridge;
+import com.limelight.session.StartAttempts;
 
 public class NvConnection {
     // Context parameters
@@ -49,6 +52,10 @@ public class NvConnection {
     private String uniqueId;
     private ConnectionContext context;
     private static Semaphore connectionAllowed = new Semaphore(1);
+    private static final int DEFAULT_RTSP_PORT = 48010;
+    private static final int PORT_PROBE_TIMEOUT_MS = 1500;
+    private final StartAttempts attempts = new StartAttempts();
+    private final AtomicBoolean holdsPermit = new AtomicBoolean();
     private final boolean isMonkey;
     private final Context appContext;
 
@@ -90,6 +97,8 @@ public class NvConnection {
     }
 
     public void stop() {
+        attempts.cancel();
+
         // Interrupt any pending connection. This is thread-safe.
         MoonBridge.interruptConnection();
 
@@ -101,7 +110,45 @@ public class NvConnection {
         }
 
         // Now a pending connection can be processed
-        connectionAllowed.release();
+        releaseConnectionPermit();
+    }
+
+    // Ends further start tries, used when the user leaves before the stream is up
+    public void cancelStart() {
+        attempts.cancel();
+    }
+
+    public StartAttempts startAttempts() {
+        return attempts;
+    }
+
+    // NOTE: True when the PC accepts a TCP connection on the streaming setup port, which tells a busy PC apart from a blocked port. It does network I/O.
+    public boolean isStreamPortOpen() {
+        int port = DEFAULT_RTSP_PORT;
+        if (context.rtspSessionUrl != null) {
+            try {
+                int fromUrl = URI.create(context.rtspSessionUrl).getPort();
+                if (fromUrl > 0) {
+                    port = fromUrl;
+                }
+            }
+            catch (IllegalArgumentException e) {
+                LimeLog.warning("Unreadable session URL, probing the default port");
+            }
+        }
+        try (Socket s = new Socket()) {
+            s.connect(new InetSocketAddress(context.serverAddress.address, port), PORT_PROBE_TIMEOUT_MS);
+            return true;
+        }
+        catch (IOException e) {
+            return false;
+        }
+    }
+
+    private void releaseConnectionPermit() {
+        if (holdsPermit.getAndSet(false)) {
+            connectionAllowed.release();
+        }
     }
 
     private InetAddress resolveServerAddress() throws IOException {
@@ -392,79 +439,116 @@ public class NvConnection {
                 context.connListener = connectionListener;
                 context.videoCapabilities = videoDecoderRenderer.getCapabilities();
 
-                String appName = context.streamConfig.getApp().getAppName();
+                final String appName = context.streamConfig.getApp().getAppName();
 
                 context.connListener.stageStarting(appName);
 
-                int tryCount = 0;
-
-                do {
-                    boolean retry = false;
-                    try {
-                        if (!startApp()) {
-                            retry = context.connListener.stageFailed(appName, 0, 0);
-                            if (!retry) {
-                                return;
-                            }
-                        }
-                        context.connListener.stageComplete(appName);
-                    } catch (HostHttpResponseException e) {
-                        e.printStackTrace();
-                        context.connListener.displayMessage(e.getMessage());
-                        retry = context.connListener.stageFailed(appName, 0, e.getErrorCode());
-                        if (!retry) {
-                            return;
-                        }
-                    } catch (XmlPullParserException | IOException e) {
-                        e.printStackTrace();
-                        context.connListener.displayMessage(e.getMessage());
-                        retry = context.connListener.stageFailed(appName, MoonBridge.ML_PORT_FLAG_TCP_47984 | MoonBridge.ML_PORT_FLAG_TCP_47989, tryCount < 2 ? 0 : -408);
-                        if (!retry) {
-                            return;
-                        }
+                attempts.run(new StartAttempts.Start() {
+                    @Override
+                    public boolean prepare() {
+                        return prepareApp(appName);
                     }
 
-                    if (!retry) break;
-                    tryCount += 1;
-
-                    try {
-                        sleep(2000);
-                    } catch (InterruptedException e) {
-                        throw new RuntimeException(e);
+                    @Override
+                    public int connect() {
+                        return connectStream(appName, audioRenderer, videoDecoderRenderer, connectionListener);
                     }
-                } while (tryCount < 5);
 
-                if (tryCount >= 5) {
-                    context.connListener.stageFailed(appName, 0, -408);
-                    return;
-                }
+                    @Override
+                    public void renewKey() {
+                        context.riKey = generateRiAesKey();
+                        context.riKeyId = generateRiKeyId();
+                    }
 
-                ByteBuffer ib = ByteBuffer.allocate(16);
-                ib.putInt(context.riKeyId);
-
-                // Acquire the connection semaphore to ensure we only have one
-                // connection going at once.
-                try {
-                    connectionAllowed.acquire();
-                } catch (InterruptedException e) {
-                    context.connListener.displayMessage(e.getMessage());
-                    context.connListener.stageFailed(appName, 0, 0);
-                    return;
-                }
-
-                // Moonlight-core is not thread-safe with respect to connection start and stop, so
-                // we must not invoke that functionality in parallel.
-                int ret = startBridgeConnection(context, ib.array(),
-                        audioRenderer, videoDecoderRenderer, connectionListener);
-                if (ret != 0) {
-                    // LiStartConnection() failed, so the caller is not expected
-                    // to stop the connection themselves. We need to release their
-                    // semaphore count for them.
-                    connectionAllowed.release();
-                    return;
-                }
+                    @Override
+                    public void stop() {
+                        NvConnection.this.stop();
+                    }
+                });
             }
         }).start();
+    }
+
+    // Asks the PC to launch or resume the app, retrying while it unlocks or starts
+    private boolean prepareApp(String appName) {
+        int tryCount = 0;
+
+        do {
+            boolean retry = false;
+            try {
+                if (!startApp()) {
+                    retry = context.connListener.stageFailed(appName, 0, 0);
+                    if (!retry) {
+                        return false;
+                    }
+                }
+                context.connListener.stageComplete(appName);
+            } catch (HostHttpResponseException e) {
+                e.printStackTrace();
+                context.connListener.displayMessage(e.getMessage());
+                retry = context.connListener.stageFailed(appName, 0, e.getErrorCode());
+                if (!retry) {
+                    return false;
+                }
+            } catch (XmlPullParserException | IOException e) {
+                e.printStackTrace();
+                context.connListener.displayMessage(e.getMessage());
+                retry = context.connListener.stageFailed(appName, MoonBridge.ML_PORT_FLAG_TCP_47984 | MoonBridge.ML_PORT_FLAG_TCP_47989, tryCount < 2 ? 0 : -408);
+                if (!retry) {
+                    return false;
+                }
+            }
+
+            if (!retry) break;
+            tryCount += 1;
+
+            try {
+                sleep(2000);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        } while (tryCount < 5);
+
+        if (tryCount >= 5) {
+            context.connListener.stageFailed(appName, 0, -408);
+            return false;
+        }
+        return true;
+    }
+
+    // One native connection start, 0 on success
+    private int connectStream(String appName, AudioRenderer audioRenderer,
+                              VideoDecoderRenderer videoDecoderRenderer,
+                              NvConnectionListener connectionListener) {
+        ByteBuffer ib = ByteBuffer.allocate(16);
+        ib.putInt(context.riKeyId);
+
+        // Acquire the connection semaphore to ensure we only have one
+        // connection going at once.
+        try {
+            connectionAllowed.acquire();
+        } catch (InterruptedException e) {
+            context.connListener.displayMessage(e.getMessage());
+            context.connListener.stageFailed(appName, 0, 0);
+            return -1;
+        }
+        holdsPermit.set(true);
+
+        int ret;
+        // Moonlight-core is not thread-safe with respect to connection start and stop, so
+        // we must not invoke that functionality in parallel.
+        synchronized (MoonBridge.class) {
+            // A stop() that ran between tries has already had its turn, so nothing new may start
+            ret = attempts.isCancelled() ? -1 : startBridgeConnection(context, ib.array(),
+                    audioRenderer, videoDecoderRenderer, connectionListener);
+        }
+        if (ret != 0) {
+            // LiStartConnection() failed, so the caller is not expected
+            // to stop the connection themselves. We need to release their
+            // semaphore count for them.
+            releaseConnectionPermit();
+        }
+        return ret;
     }
 
     static int startBridgeConnection(ConnectionContext context, byte[] riAesIv,

@@ -309,4 +309,7 @@
     <string name="section_resolution_standard">Standardauflösungen</string>
     <string name="section_resolution_native">Natives Display</string>
     <string name="section_resolution_custom">Benutzerdefinierte Auflösung</string>
+    <string name="conn_retrying">Dein PC antwortet langsam. Neuer Versuch (%1$d von %2$d)…</string>
+    <string name="conn_error_no_answer">Dein PC ist erreichbar, aber sein Streaming-Dienst hat nicht rechtzeitig geantwortet (Versuche: %1$d). Der PC ist wahrscheinlich stark ausgelastet.\n\nSchließe rechenintensive Programme auf dem PC und tippe dann auf Wiederholen.</string>
+    <string name="conn_error_retry">Wiederholen</string>
 </resources>

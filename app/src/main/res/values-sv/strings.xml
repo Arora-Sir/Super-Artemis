@@ -270,4 +270,7 @@
     <string name="title_analog_scrolling">Använd en analog spak för att bläddra</string>
     <string name="title_enable_commit_text">Aktivera commit-textinmatning (svep/röst)</string>
     <string name="summary_enable_commit_text">Vidarebefordra text i flera tecken från mjuka tangentbord (gestinmatning, förslag, röstdiktering). Kan störa spel som kräver tangent för tangent.</string>
+    <string name="conn_retrying">Datorn svarar långsamt. Försöker igen (%1$d av %2$d)…</string>
+    <string name="conn_error_no_answer">Datorn går att nå, men dess strömningstjänst svarade inte i tid (försök: %1$d). Datorn är troligen hårt belastad.\n\nStäng tunga program på datorn och tryck sedan på Försök igen.</string>
+    <string name="conn_error_retry">Försök igen</string>
 </resources>

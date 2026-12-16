@@ -1424,4 +1424,7 @@ For automatic update alerts without this, follow the app with Obtainium instead.
     <string name="surface_lift_sample_highest">Selected item</string>
     <string name="lock_key_sent">Lock sent to the PC</string>
     <string name="lock_key_hint">Windows ignores Win+L from a stream. Add a Lock command in Apollo, or see Settings, Host, Lock key does nothing?</string>
+    <string name="conn_retrying">Your PC is slow to answer. Trying again (%1$d of %2$d)…</string>
+    <string name="conn_error_no_answer">Your PC is reachable, but its streaming service did not reply in time (tries: %1$d). The PC is probably very busy.\n\nClose heavy programs on the PC, then tap Retry.</string>
+    <string name="conn_error_retry">Retry</string>
 </resources>

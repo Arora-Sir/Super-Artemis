@@ -4,8 +4,19 @@ All notable changes to Super Artemis are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- A connection error box now has a Retry button that starts the same stream again.
+
+### Changed
+
+- When the PC accepts the connection but does not answer the stream setup in time, the app now tries again up to three times and keeps the spinner up with the try count, instead of stopping at the first failure.
+- When the PC still answers on its streaming port, the error now says that the streaming service did not reply in time and that the PC is probably busy. It no longer suggests checking the firewall or ports in that case. The new text is translated into the 21 app languages.
+
 ### Fixed
 
+- A PC that was short of CPU no longer makes the first connection fail while it is still working on it (BUG-083).
+- Leaving while a stream was still starting no longer lets it come up in the background (BUG-084).
 - A stream that ended with the screen off now reconnects when the screen turns on again. The screen on broadcast could arrive while the lock screen still read locked, and no unlock broadcast followed on the Tab, so the wait never ended. It now checks again for 10 seconds after the screen turns on (BUG-051, BUG-054).
 - The Ukrainian label for the native resolution no longer reads like "Custom".
 

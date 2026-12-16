@@ -289,4 +289,7 @@
     <string name="section_resolution_standard">Risoluzioni standard</string>
     <string name="section_resolution_native">Schermo nativo</string>
     <string name="section_resolution_custom">Risoluzione personalizzata</string>
+    <string name="conn_retrying">Il PC risponde lentamente. Nuovo tentativo (%1$d di %2$d)…</string>
+    <string name="conn_error_no_answer">Il PC è raggiungibile, ma il suo servizio di streaming non ha risposto in tempo (tentativi: %1$d). Il PC è probabilmente molto occupato.\n\nChiudi i programmi pesanti sul PC, poi tocca Riprova.</string>
+    <string name="conn_error_retry">Riprova</string>
 </resources>

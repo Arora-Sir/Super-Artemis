@@ -242,4 +242,7 @@
     <string name="pacing_latency">Preferovat nejnižší zpoždění</string>
     <string name="title_enable_commit_text">Povolit vstup commit-textu (swipe/hlas)</string>
     <string name="summary_enable_commit_text">Předává vícestránkový text z softwarových klávesnic (psaní gesty, návrhy, diktování). Může narušit hry, které vyžadují jednotlivé stisky kláves.</string>
+    <string name="conn_retrying">Počítač odpovídá pomalu. Další pokus (%1$d z %2$d)…</string>
+    <string name="conn_error_no_answer">Počítač je dostupný, ale jeho streamovací služba neodpověděla včas (pokusy: %1$d). Počítač je pravděpodobně velmi vytížený.\n\nZavřete na počítači náročné programy a klepněte na Zkusit znovu.</string>
+    <string name="conn_error_retry">Zkusit znovu</string>
 </resources>

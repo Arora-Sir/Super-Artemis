@@ -646,4 +646,7 @@
     <!-- New Strings -->
     <string name="title_enable_commit_text">Bật nhập commit-text (vuốt/giọng nói)</string>
     <string name="summary_enable_commit_text">Chuyển tiếp văn bản nhiều ký tự từ bàn phím ảo (gõ vuốt, gợi ý, nhập giọng nói). Có thể gây lỗi với trò chơi yêu cầu nhập từng phím.</string>
+    <string name="conn_retrying">PC phản hồi chậm. Đang thử lại (%1$d/%2$d)…</string>
+    <string name="conn_error_no_answer">Vẫn kết nối được tới PC, nhưng dịch vụ truyền phát không phản hồi kịp (số lần thử: %1$d). Có thể PC đang rất bận.\n\nHãy đóng các chương trình nặng trên PC rồi nhấn Thử lại.</string>
+    <string name="conn_error_retry">Thử lại</string>
 </resources>

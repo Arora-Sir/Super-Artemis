@@ -800,4 +800,7 @@
     <string name="section_resolution_standard">標準解析度</string>
     <string name="section_resolution_native">原生顯示</string>
     <string name="section_resolution_custom">自訂解析度</string>
+    <string name="conn_retrying">電腦回應緩慢，正在重試（%1$d/%2$d）…</string>
+    <string name="conn_error_no_answer">可以連線到電腦，但其串流服務未及時回應（嘗試次數：%1$d）。電腦可能非常忙碌。\n\n請關閉電腦上耗用資源的程式，然後輕觸重試。</string>
+    <string name="conn_error_retry">重試</string>
 </resources>

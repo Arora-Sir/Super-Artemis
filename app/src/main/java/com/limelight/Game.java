@@ -59,6 +59,8 @@ import com.limelight.utils.MouseModeOption;
 import com.limelight.utils.PanZoomHandler;
 import com.limelight.session.NetworkResumer;
 import com.limelight.session.ResumePlan;
+import com.limelight.session.StartAttempts;
+import com.limelight.session.StartMessages;
 import com.limelight.ui.NetworkStatusCard;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
@@ -1869,7 +1871,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         super.onDestroy();
 
-        instance = null;
+        // A retried start creates the new screen before this one is destroyed
+        if (instance == this) {
+            instance = null;
+        }
         timerHandler.removeCallbacksAndMessages(null);
 
         if (prefConfig.enableFullExDisplay) handleDisplayRemoved();
@@ -2131,6 +2136,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 ResumeStore.markLeft(this, System.currentTimeMillis());
             }
             markResumeIfScreenWentOff();
+
+            // A start still waiting for the PC must not try again once the screen is gone
+            conn.cancelStart();
 
             int videoFormat = decoderRenderer.getActiveVideoFormat();
 
@@ -3899,7 +3907,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             @Override
             public void run() {
                 if (spinner != null) {
-                    spinner.setMessage(getResources().getString(R.string.conn_starting) + " " + stage);
+                    // During another try the spinner keeps saying why it is still waiting
+                    spinner.setMessage(conn.startAttempts().attempt() > 1
+                            ? StartMessages.retrying(getResources(), conn.startAttempts())
+                            : getResources().getString(R.string.conn_starting) + " " + stage);
                 }
             }
         });
@@ -4108,9 +4119,25 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public boolean stageFailed(final String stage, final int portFlags, final int errorCode) {
+        // NOTE: A busy PC still accepts the connection on its streaming port. A blocked or closed port does not, and another try would only delay its error.
+        final boolean pcIsBusy = !conn.startAttempts().isCancelled()
+                && StartAttempts.isHostNotAnswering(stage, errorCode) && conn.isStreamPortOpen();
+
+        // A busy PC is tried again before any error is shown, and the spinner stays up meanwhile
+        if (pcIsBusy && conn.startAttempts().requestRetry(stage, errorCode)) {
+            LimeLog.warning(stage + " failed: " + errorCode + ", trying again");
+            runOnUiThread(() -> {
+                if (spinner != null) {
+                    spinner.setMessage(StartMessages.retrying(getResources(), conn.startAttempts()));
+                }
+            });
+            return true;
+        }
+
         // Perform a connection test if the failure could be due to a blocked port
         // This does network I/O, so don't do it on the main thread.
-        final int portTestResult = MoonBridge.testClientConnectivity(ServerHelper.CONNECTION_TEST_SERVER, 443, portFlags);
+        final int portTestResult = pcIsBusy ? MoonBridge.ML_TEST_RESULT_INCONCLUSIVE
+                : MoonBridge.testClientConnectivity(ServerHelper.CONNECTION_TEST_SERVER, 443, portFlags);
 
         if (errorCode == 0 && portFlags != 0 && (portTestResult == MoonBridge.ML_TEST_RESULT_INCONCLUSIVE || portTestResult == 0)) {
             spinner.setMessage(getResources().getString(R.string.unlocking_or_starting));
@@ -4151,7 +4178,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         }
                     }
 
-                    if (portFlags != 0) {
+                    if (pcIsBusy) {
+                        dialogText = StartMessages.noAnswer(getResources(), conn.startAttempts(), stage, errorCode);
+                    }
+                    else if (portFlags != 0) {
                         dialogText += "\n\n" + getResources().getString(R.string.check_ports_msg) + "\n" +
                                 MoonBridge.stringifyPortFlags(portFlags, "\n");
                     }
@@ -4160,13 +4190,27 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         dialogText += "\n\n" + getResources().getString(R.string.nettest_text_blocked);
                     }
 
-                    Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_error_title), dialogText, true);
+                    // Another try cannot fix a permission the PC refuses
+                    if (errorCode == 403) {
+                        Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_error_title), dialogText, true);
+                    }
+                    else {
+                        Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_error_title), dialogText,
+                                Game.this::finish, getString(R.string.conn_error_retry), Game.this::retryStart);
+                    }
                     finishSecondScreen();
                 }
             }
         });
 
         return false;
+    }
+
+    // NOTE: Starts the same stream again with the same launch data. Finishing first makes the singleTask mode create a new screen instead of handing the intent to this one.
+    private void retryStart() {
+        Intent again = new Intent(getIntent());
+        finish();
+        startActivity(again);
     }
 
     private void finishSecondScreen() {
