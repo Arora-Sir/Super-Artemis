@@ -79,8 +79,8 @@ public class NetworkStatusCardTest {
 
     @Test
     public void reachingTheHostNamesThePcAndFallsBackToAGenericName() {
-        card.showReachingHost("Predator");
-        assertEquals(context.getString(R.string.network_resume_reaching_host, "Predator"), text(R.id.networkStatusDetail));
+        card.showReachingHost("Desktop");
+        assertEquals(context.getString(R.string.network_resume_reaching_host, "Desktop"), text(R.id.networkStatusDetail));
 
         card.showReachingHost(null);
         assertEquals(context.getString(R.string.network_resume_reaching_host, context.getString(R.string.network_resume_pc_fallback)),

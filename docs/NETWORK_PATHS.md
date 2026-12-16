@@ -13,7 +13,7 @@ Consequences:
 - Wake-on-LAN cannot reach a sleeping PC from outside the LAN. A shortcut launch of an offline PC repeats the attempt up to 10 times before it shows the offline dialog.
 - A hostname or MagicDNS name typed as the manual address only resolves while the VPN provides DNS.
 
-## Measured case: 2026-11-21 22:45, Tab S10 Ultra to Predator-Helios-300
+## Measured case: 2026-11-21 22:45, Tab S10 Ultra to the test PC
 
 Timeline from the tablet log, the Apollo log and the PC's Tailscale status:
 

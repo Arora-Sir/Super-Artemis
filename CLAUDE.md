@@ -14,4 +14,5 @@ Super Artemis is a fork of Artemis (ClassicOldSong/moonlight-android, branch `mo
 - Docs use no em dashes, en dashes or double hyphens. Run `python scripts/clean_dashes.py --check` on changed docs.
 - The unit suite must show no failures (595 tests at 1.3.0). The five failures inherited from upstream are fixed (docs/BUGS.md, BUG-009).
 - Never stage or commit local diagnostic logs, device screenshots, personal media, device test backups, or local working notes (`docs/logs/`, `docs/images/`, `bugs/`, `logs/`, `*.log`, `backup.tar`, `ui.xml`, `HANDOFF.md`, `PROJECT_TRACKER.md`). Keep all local test assets strictly gitignored to guarantee zero personal data or debug noise reaches the public repository.
+- Run `python scripts/public_scan.py` before every push and fix every finding. The pre-push hook runs it too. Private words that must stay local go in `.public-scan-words`.
 - Never commit or push without showing the diff, message and branch and getting an explicit yes.

@@ -7,6 +7,7 @@ All notable changes to Super Artemis are listed here. The format follows [Keep a
 ### Added
 
 - A connection error box now has a Retry button that starts the same stream again.
+- `scripts/public_scan.py` checks what a push would publish for personal data, and the pre-push hook runs it.
 
 ### Changed
 

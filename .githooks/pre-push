@@ -11,4 +11,24 @@ if [ "$ALLOW_AUTONOMOUS_GIT" != "1" ]; then
   echo ""
   exit 1
 fi
-exit 0
+
+# Stop a push that would publish personal data. Git passes one line per ref on standard input.
+REVS=""
+while read -r local_ref local_sha remote_ref remote_sha; do
+    # A deleted ref has a hash of zeros only and publishes nothing
+    case "$local_sha" in *[!0]*) REVS="$REVS $local_sha" ;; esac
+done
+[ -z "$REVS" ] && exit 0
+
+# On Windows, python3 can be the Microsoft Store stub that only prints an install hint, so take the first interpreter that runs
+for candidate in python3 python py; do
+    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c "import sys" >/dev/null 2>&1; then
+        # REVS is left unquoted on purpose, each hash is its own argument
+        "$candidate" "$(git rev-parse --show-toplevel)/scripts/public_scan.py" $REVS && exit 0
+        echo "" >&2
+        echo "BLOCKED: fix the findings above, or mark a line that is safe on purpose with: public-scan: allow" >&2
+        exit 1
+    fi
+done
+echo "BLOCKED: Python is needed to scan this push for personal data." >&2
+exit 1

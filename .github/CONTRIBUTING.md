@@ -20,6 +20,7 @@ Thank you for your interest in contributing to this project! We welcome contribu
 3. Make your changes
 4. Test your changes thoroughly
 5. Commit your changes with clear, descriptive messages
+   Enable the repository hooks once with `git config core.hooksPath .githooks`. Before a push they run `scripts/public_scan.py`, which stops email addresses, IP addresses, device serials, keys and local paths from being published.
 6. Push your branch to your fork
 7. Create a pull request
 

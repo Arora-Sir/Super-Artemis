@@ -58,6 +58,7 @@ FUTURE_WORK.md
 PROJECT_TRACKER.md
 *.local.md
 .claude/
+.public-scan-words
 
 # local diagnostic logs, device dumps, and traces
 *.log
