@@ -45,7 +45,13 @@ jobs:
           # NOTE: The runner image already has the Android SDK. The setup-android action ran `sdkmanager tools`, which the current command line tools no longer have, and failed the job.
           SDKMANAGER=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
           yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" --install "ndk;${NDK_VERSION}"
+          # NOTE: A download can arrive broken, which once failed a run before any test ran, so try three times from a clean state
+          for attempt in 1 2 3; do
+            "$SDKMANAGER" --install "ndk;${NDK_VERSION}" && break
+            [ "$attempt" = 3 ] && exit 1
+            rm -rf "$ANDROID_HOME/ndk/${NDK_VERSION}" "$ANDROID_HOME/.temp" "$ANDROID_HOME/.downloadIntermediates"
+            sleep 15
+          done
 
       - name: View cast scan
         run: python scripts/check_view_casts.py

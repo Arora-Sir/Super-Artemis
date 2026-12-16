@@ -804,13 +804,21 @@ The test JVM ran with Gradle's default 512 MB heap. Robolectric with this many l
 - **Symptom:** Starting a stream showed "Failed to start RTSP handshake (error 110)" with a firewall hint, twice in a row, and the third try connected. Seen on a Galaxy Tab S10 Ultra on 2026-12-16.
 - **Cause:** The PC answered the first setup messages at once and then took about 45 seconds to finish starting the stream, because it was out of CPU from other work (100% load, about 90 threads waiting). The app waits 15 seconds for each setup reply, so it gave up while the PC was still working, and a second try made during that time could not be answered.
 - **Fix Applied:** `session/StartAttempts` tries the handshake again up to three times, 2 seconds apart, with a new session key and a new resume request each time. It does this only when the PC did not answer (errors 110, 111, 104 and a closed connection) and its streaming port still accepts a TCP connection, which tells a busy PC apart from a blocked or closed port. A blocked port fails on the first try with the port list, and a refusal from the PC is never repeated. The final error offers Retry.
-- **Verification:** `StartAttemptsTest` and `StartMessagesTest`. On an Android 13 emulator on 2026-12-16, against a test host that accepts the launch and then never answers: four tries with a new key each, then the busy PC error; Retry starts again; Back stops the tries; a connection closed without reply behaves the same; a closed port fails on the first try with the port list. On a Galaxy Tab S10 Ultra the same build made a normal start on the first try, and again on 2026-12-17 after the PC's host software was updated. The retry path has not been seen on a physical device.
-- **Status:** Fixed. The retry path is checked on an emulator only.
+- **Verification:** `StartAttemptsTest` and `StartMessagesTest`. On an Android 13 emulator on 2026-12-16, against a test host that accepts the launch and then never answers: four tries with a new key each, then the busy PC error; Retry starts again; Back stops the tries; a connection closed without reply behaves the same; a closed port fails on the first try with the port list. On a Galaxy Tab S10 Ultra the same build made a normal start on the first try, and again on 2026-12-17 after the PC's host software was updated. On the same tablet on 2026-12-17, against that test host, four tries ran 2 seconds after each 15 second wait with a new key each, the spinner showed the try count, the busy PC error offered Retry, and Retry started again.
+- **Status:** Fixed.
 
 ## BUG-084: Leaving during a start did not stop the stream
 
 - **Symptom:** Found while reading the code for BUG-083. Pressing Back while the spinner was showing closed the screen but left the start running.
 - **Cause:** `Game.stopConnection` only stops a connection marked as connecting or connected, and nothing sets the connecting mark.
 - **Fix Applied:** `Game.onStop` cancels the start tries, and a stream that comes up after that is stopped at once.
-- **Verification:** `StartAttemptsTest.aStreamThatCameUpAfterLeavingIsStopped`. On an emulator, Back during a start ran no further try.
-- **Status:** Fixed in code, device check pending.
+- **Verification:** `StartAttemptsTest.aStreamThatCameUpAfterLeavingIsStopped`. On an emulator and on a Galaxy Tab S10 Ultra (2026-12-17), Back during a start ran no further try.
+- **Status:** Fixed.
+
+## BUG-085: A CI run failed before any test on a broken NDK download
+
+- **Symptom:** The Build and test run for `f9d0f3a5` on 2026-12-17 failed in the NDK install step with "Error reading Zip content", and every later step was skipped.
+- **Cause:** The runner received a broken NDK archive. The same commit passed when the job ran again.
+- **Fix Applied:** `ci.yml` and `build-unified.yml` try the NDK install three times, removing the partial files between tries.
+- **Verification:** The loop text run under `bash -e` with a fake installer goes on after zero, one or two failures and stops the run after three.
+- **Status:** Fixed. A retried install has not happened on a runner yet.
