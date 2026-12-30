@@ -2,10 +2,12 @@ package com.limelight.ui;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import android.app.AlertDialog;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -51,12 +53,72 @@ public class ChoiceListTest {
         assertEquals(View.INVISIBLE, first.findViewById(R.id.sa_choice_check).getVisibility());
         assertEquals(View.VISIBLE, second.findViewById(R.id.sa_choice_check).getVisibility());
 
+        assertFalse(first.isSelected());
+        assertTrue(second.isSelected());
+        android.graphics.drawable.RippleDrawable background =
+                (android.graphics.drawable.RippleDrawable) second.getBackground();
+        assertTrue(background.getNumberOfLayers() > 1);
+
         second.performClick();
         ShadowLooper.idleMainLooper();
         assertEquals(1, picked.size());
         assertEquals("second", picked.get(0));
         assertFalse(openWhenPicked[0]);
         assertFalse(dialog[0].isShowing());
+    }
+
+    @Test
+    public void openingAListScrollsTheCurrentChoiceIntoView() {
+        AppCompatActivity activity = Robolectric.buildActivity(AppCompatActivity.class).setup().get();
+        activity.setTheme(R.style.AppTheme);
+        ChoiceList choices = new ChoiceList(ThemedDialogs.builder(activity), 0, "Choices",
+                R.string.game_menu_cancel);
+        for (int i = 0; i < 30; i++) {
+            choices.add(0, "Choice " + i, i == 24, () -> { });
+        }
+        choices.show();
+        ScrollView scroll = (ScrollView) choices.list().getParent();
+        scroll.measure(View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(220, View.MeasureSpec.EXACTLY));
+        scroll.layout(0, 0, 320, 220);
+        ShadowLooper.idleMainLooper();
+
+        int top = choices.list().getChildAt(24).getTop() - scroll.getScrollY();
+        assertTrue(top >= 0 && top < scroll.getHeight());
+    }
+
+    @Test
+    public void searchStaysOutsideTheScrollAndFiltersExistingRows() {
+        AppCompatActivity activity = Robolectric.buildActivity(AppCompatActivity.class).setup().get();
+        activity.setTheme(R.style.AppTheme);
+        ChoiceList choices = new ChoiceList(ThemedDialogs.builder(activity), 0, "Choices",
+                R.string.game_menu_cancel).enableSearch();
+        choices.add(0, "Open menu", false, () -> { });
+        choices.add(0, "Send clipboard", true, () -> { });
+        AlertDialog dialog = choices.show();
+        ShadowLooper.idleMainLooper();
+
+        ArrayList<View> buttons = new ArrayList<>();
+        dialog.getWindow().getDecorView().findViewsWithText(buttons, activity.getString(R.string.find_search_row),
+                View.FIND_VIEWS_WITH_TEXT | View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+        assertEquals(1, buttons.size());
+        assertEquals(2, choices.list().getChildCount());
+        buttons.get(0).performClick();
+        assertEquals(dialog, org.robolectric.shadows.ShadowDialog.getLatestDialog());
+
+        android.widget.EditText field = dialog.findViewById(R.id.find_field_host)
+                .findViewWithTag("inline_search_field");
+        field.setText("clip");
+        assertEquals(View.GONE, choices.list().getChildAt(0).getVisibility());
+        assertEquals(View.VISIBLE, choices.list().getChildAt(1).getVisibility());
+        assertTrue(choices.list().getChildAt(1).isSelected());
+
+        dialog.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,
+                android.view.KeyEvent.KEYCODE_BACK));
+        dialog.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP,
+                android.view.KeyEvent.KEYCODE_BACK));
+        assertTrue(dialog.isShowing());
+        assertEquals(View.VISIBLE, choices.list().getChildAt(0).getVisibility());
     }
 
     // NOTE: A chip grid holds short choices in one wrapping block. The chosen chip is selected, and a tap closes the dialog before its action runs.

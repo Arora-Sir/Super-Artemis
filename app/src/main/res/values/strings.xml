@@ -762,6 +762,10 @@ For automatic update alerts without this, follow the app with Obtainium instead.
     <string name="key_row_edit">Edit this key or flow</string>
     <string name="key_edit_failed">This key could not be edited</string>
     <string name="game_menu_editor_save">Save</string>
+    <string name="editor_undo">Undo</string>
+    <string name="editor_discard_changes">Discard changes?</string>
+    <string name="editor_keep_editing">Keep editing</string>
+    <string name="editor_discard">Discard</string>
     <string name="game_menu_editor_reset">Reset</string>
     <string name="game_menu_editor_drag">Drag to reorder</string>
     <string name="game_menu_item_zoom">Pan/Zoom</string>
@@ -986,7 +990,8 @@ For automatic update alerts without this, follow the app with Obtainium instead.
     <string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
     <string name="game_menu_send_keys_shift_tab">Shift + Tab (Steam Overlay)</string>
     <string name="game_menu_send_keys_alt_enter">Alt + Enter</string>
-    <string name="game_menu_send_keys_win_shift_left">Win + shift + left (Move app between Desktops)</string>
+    <string name="game_menu_send_keys_win_shift_left">Win + Shift + ← (Move window to left monitor)</string>
+    <string name="game_menu_send_keys_win_shift_right">Win + Shift + → (Move window to right monitor)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl+Alt+Shift+Q (PC Exit Streaming)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl+Alt+Shift+F1 (Switch Monitor)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl+Alt+Shift+F12 (Switch Monitor)</string>
@@ -1378,6 +1383,10 @@ For automatic update alerts without this, follow the app with Obtainium instead.
     <string name="more_key_win_v">Win + V (Clipboard history)</string>
     <string name="more_key_win_shift_s">Win + Shift + S (Snip)</string>
     <string name="more_key_alt_tab">Alt + Tab</string>
+    <string name="more_key_alt_shift_tab">Alt + Shift + Tab (Previous window)</string>
+    <string name="more_key_win_tab">Win + Tab (Task view)</string>
+    <string name="more_key_desktop_left">Ctrl + Win + ← (Previous desktop)</string>
+    <string name="more_key_desktop_right">Ctrl + Win + → (Next desktop)</string>
     <string name="more_key_ctrl_shift_esc">Ctrl + Shift + Esc (Task Manager)</string>
     <string name="more_key_ctrl_w">Ctrl + W (Close tab)</string>
     <string name="more_key_ctrl_t">Ctrl + T (New tab)</string>

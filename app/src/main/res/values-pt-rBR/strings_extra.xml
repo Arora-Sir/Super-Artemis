@@ -638,7 +638,8 @@ Para receber alertas automáticos de atualização sem isso, acompanhe o app com
     <string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
     <string name="game_menu_send_keys_shift_tab">Shift + Tab (Steam Overlay)</string>
     <string name="game_menu_send_keys_alt_enter">Alt + Enter</string>
-    <string name="game_menu_send_keys_win_shift_left">Win + shift + esquerda (mover app entre áreas de trabalho)</string>
+    <string name="game_menu_send_keys_win_shift_left">Win + Shift + ← (Mover janela para o monitor esquerdo)</string>
+    <string name="game_menu_send_keys_win_shift_right">Win + Shift + → (Mover janela para o monitor direito)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl+Alt+Shift+Q (encerrar streaming no PC)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl+Alt+Shift+F1 (trocar monitor)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl+Alt+Shift+F12 (trocar monitor)</string>
@@ -1006,6 +1007,10 @@ Para receber alertas automáticos de atualização sem isso, acompanhe o app com
     <string name="more_key_win_v">Win + V (histórico da área de transferência)</string>
     <string name="more_key_win_shift_s">Win + Shift + S (recorte)</string>
     <string name="more_key_alt_tab">Alt + Tab</string>
+    <string name="more_key_alt_shift_tab">Alt + Shift + Tab (janela anterior)</string>
+    <string name="more_key_win_tab">Win + Tab (visão de tarefas)</string>
+    <string name="more_key_desktop_left">Ctrl + Win + ← (área de trabalho anterior)</string>
+    <string name="more_key_desktop_right">Ctrl + Win + → (próxima área de trabalho)</string>
     <string name="more_key_ctrl_shift_esc">Ctrl + Shift + Esc (Gerenciador de Tarefas)</string>
     <string name="more_key_ctrl_w">Ctrl + W (fechar aba)</string>
     <string name="more_key_ctrl_t">Ctrl + T (nova aba)</string>
@@ -1121,4 +1126,8 @@ Para receber alertas automáticos de atualização sem isso, acompanhe o app com
     <string name="profile_manager_template_name">%1$s (base para novos perfis)</string>
     <string name="profile_manager_template_is_set">Os novos perfis agora partem de %1$s</string>
     <string name="profile_manager_template_cleared">Os novos perfis voltam a partir das configurações atuais</string>
+    <string name="editor_undo">Desfazer</string>
+    <string name="editor_discard_changes">Descartar alterações?</string>
+    <string name="editor_keep_editing">Continuar editando</string>
+    <string name="editor_discard">Descartar</string>
 </resources>

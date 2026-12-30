@@ -707,7 +707,8 @@ Pentru alerte automate de actualizare fără aceasta, urmărește aplicația cu 
     <string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
     <string name="game_menu_send_keys_shift_tab">Shift + Tab (Steam Overlay)</string>
     <string name="game_menu_send_keys_alt_enter">Alt + Enter</string>
-    <string name="game_menu_send_keys_win_shift_left">Win + shift + stânga (mută aplicația între desktopuri)</string>
+    <string name="game_menu_send_keys_win_shift_left">Win + Shift + ← (Mută fereastra pe monitorul din stânga)</string>
+    <string name="game_menu_send_keys_win_shift_right">Win + Shift + → (Mută fereastra pe monitorul din dreapta)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl+Alt+Shift+Q (ieșire din transmisie pe PC)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl+Alt+Shift+F1 (schimbă monitorul)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl+Alt+Shift+F12 (schimbă monitorul)</string>
@@ -1083,6 +1084,10 @@ Pentru alerte automate de actualizare fără aceasta, urmărește aplicația cu 
     <string name="more_key_win_v">Win + V (istoric clipboard)</string>
     <string name="more_key_win_shift_s">Win + Shift + S (decupare)</string>
     <string name="more_key_alt_tab">Alt + Tab</string>
+    <string name="more_key_alt_shift_tab">Alt + Shift + Tab (fereastra anterioară)</string>
+    <string name="more_key_win_tab">Win + Tab (vizualizare activități)</string>
+    <string name="more_key_desktop_left">Ctrl + Win + ← (desktopul anterior)</string>
+    <string name="more_key_desktop_right">Ctrl + Win + → (desktopul următor)</string>
     <string name="more_key_ctrl_shift_esc">Ctrl + Shift + Esc (Task Manager)</string>
     <string name="more_key_ctrl_w">Ctrl + W (închide fila)</string>
     <string name="more_key_ctrl_t">Ctrl + T (filă nouă)</string>
@@ -1198,4 +1203,8 @@ Pentru alerte automate de actualizare fără aceasta, urmărește aplicația cu 
     <string name="profile_manager_template_name">%1$s (punct de pornire pentru profilurile noi)</string>
     <string name="profile_manager_template_is_set">Profilurile noi pornesc acum de la %1$s</string>
     <string name="profile_manager_template_cleared">Profilurile noi pornesc din nou de la setările curente</string>
+    <string name="editor_undo">Anulează acțiunea</string>
+    <string name="editor_discard_changes">Renunțați la modificări?</string>
+    <string name="editor_keep_editing">Continuă editarea</string>
+    <string name="editor_discard">Renunță</string>
 </resources>

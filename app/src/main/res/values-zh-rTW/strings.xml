@@ -400,7 +400,8 @@
 	<string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
 	<string name="game_menu_send_keys_shift_tab">Shift + Tab (Steam Overlay)</string>
 	<string name="game_menu_send_keys_alt_enter">Alt + Enter</string>
-	<string name="game_menu_send_keys_win_shift_left">Win + Shift + 左鍵（在顯示器間移動應用程式）</string>
+	<string name="game_menu_send_keys_win_shift_left">Win + Shift + ← (將視窗移到左側顯示器)</string>
+	<string name="game_menu_send_keys_win_shift_right">Win + Shift + → (將視窗移到右側顯示器)</string>
 	<string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl + Alt + Shift + Q（電腦結束串流）</string>
 	<string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl + Alt + Shift + F1（切換顯示器）</string>
 	<string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl + Alt + Shift + F12（切換顯示器）</string>

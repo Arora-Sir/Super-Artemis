@@ -99,10 +99,18 @@ public class NsdManagerDiscoveryAgent extends MdnsDiscoveryAgent {
 
                     LimeLog.info("NSD: Machine appeared: " + nsdServiceInfo.getServiceName());
 
+                    // A second callback for one name would replace the first in the map and never be unregistered
+                    if (serviceCallbacks.containsKey(nsdServiceInfo.getServiceName())) {
+                        return;
+                    }
+
                     NsdManager.ServiceInfoCallback serviceInfoCallback = new NsdManager.ServiceInfoCallback() {
                         @Override
                         public void onServiceInfoCallbackRegistrationFailed(int errorCode) {
                             LimeLog.severe("NSD: Service info callback registration failed: " + errorCode);
+                            synchronized (listenerLock) {
+                                serviceCallbacks.remove(nsdServiceInfo.getServiceName(), this);
+                            }
                             listener.notifyDiscoveryFailure(new RuntimeException("onServiceInfoCallbackRegistrationFailed(): " + errorCode));
                         }
 
@@ -141,7 +149,7 @@ public class NsdManagerDiscoveryAgent extends MdnsDiscoveryAgent {
 
                     NsdManager.ServiceInfoCallback serviceInfoCallback = serviceCallbacks.remove(nsdServiceInfo.getServiceName());
                     if (serviceInfoCallback != null) {
-                        nsdManager.unregisterServiceInfoCallback(serviceInfoCallback);
+                        unregisterQuietly(serviceInfoCallback);
                     }
                 }
             }
@@ -151,6 +159,16 @@ public class NsdManagerDiscoveryAgent extends MdnsDiscoveryAgent {
     public NsdManagerDiscoveryAgent(Context context, MdnsDiscoveryListener listener) {
         super(listener);
         this.nsdManager = context.getSystemService(NsdManager.class);
+    }
+
+    // NsdManager throws for a callback it never registered or already dropped
+    private void unregisterQuietly(NsdManager.ServiceInfoCallback callback) {
+        try {
+            nsdManager.unregisterServiceInfoCallback(callback);
+        }
+        catch (IllegalArgumentException e) {
+            LimeLog.warning("NSD: Callback was not registered: " + e.getMessage());
+        }
     }
 
     @Override
@@ -186,7 +204,7 @@ public class NsdManagerDiscoveryAgent extends MdnsDiscoveryAgent {
 
             // Unregister all service info callbacks
             for (NsdManager.ServiceInfoCallback callback : serviceCallbacks.values()) {
-                nsdManager.unregisterServiceInfoCallback(callback);
+                unregisterQuietly(callback);
             }
             serviceCallbacks.clear();
         }

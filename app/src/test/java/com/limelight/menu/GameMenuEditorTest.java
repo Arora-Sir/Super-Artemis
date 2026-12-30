@@ -227,20 +227,30 @@ public class GameMenuEditorTest {
     }
 
     @Test
-    public void editorRevertsSectionOrderOnReset() {
+    public void editorSavesDefaultSectionOrderOnlyAfterConfirmingReset() {
         AppCompatActivity activity = Robolectric.buildActivity(AppCompatActivity.class).create().get();
         activity.setTheme(R.style.AppTheme_MaterialYou);
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         prefs.edit().clear().commit();
-        GameMenuLayout.setSectionOrder(prefs, Arrays.asList(
-                GameMenuLayout.SECTION_SESSION, GameMenuLayout.SECTION_MENU, GameMenuLayout.SECTION_ACTIONS));
+        List<String> initialOrder = Arrays.asList(
+                GameMenuLayout.SECTION_SESSION, GameMenuLayout.SECTION_MENU, GameMenuLayout.SECTION_ACTIONS);
+        GameMenuLayout.setSectionOrder(prefs, initialOrder);
 
         final boolean[] changed = {false};
         GameMenuEditor.show(activity, prefs, () -> changed[0] = true);
         ShadowLooper.idleMainLooper();
         android.app.AlertDialog dialog = (android.app.AlertDialog) ShadowDialog.getLatestDialog();
 
-        dialog.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).performClick();
+        java.util.ArrayList<android.view.View> reset = new java.util.ArrayList<>();
+        dialog.getWindow().getDecorView().findViewsWithText(reset, activity.getString(R.string.game_menu_editor_reset),
+                android.view.View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+        assertEquals(1, reset.size());
+        reset.get(0).performClick();
+        ShadowLooper.idleMainLooper();
+        assertFalse(changed[0]);
+        assertEquals(initialOrder, GameMenuLayout.getSectionOrder(prefs));
+
+        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
         ShadowLooper.idleMainLooper();
         assertTrue(changed[0]);
         assertEquals(GameMenuLayout.DEFAULT_SECTION_ORDER, GameMenuLayout.getSectionOrder(prefs));

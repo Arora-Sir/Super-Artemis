@@ -965,7 +965,8 @@
     <string name="game_menu_send_keys_win">Win (Meta)</string>
     <string name="game_menu_send_keys_win_g">Win + G (Xbox Game Bar)</string>
     <string name="game_menu_send_keys_shift_tab">Shift + Tab (панель Steam)</string>
-    <string name="game_menu_send_keys_win_shift_left">Win + shift + left (Переместить приложение между рабочими столами)</string>
+    <string name="game_menu_send_keys_win_shift_left">Win + Shift + ← (Переместить окно на левый монитор)</string>
+    <string name="game_menu_send_keys_win_shift_right">Win + Shift + → (Переместить окно на правый монитор)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl+Alt+Shift+Q (выход из стрима на ПК)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl+Alt+Shift+F1 (смена монитора)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl+Alt+Shift+F12 (смена монитора)</string>

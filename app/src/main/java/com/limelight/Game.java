@@ -1847,11 +1847,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // that case here too.
         if (isInMultiWindowMode) {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            decoderRenderer.notifyVideoBackground();
+            if (decoderRenderer != null) {
+                decoderRenderer.notifyVideoBackground();
+            }
         }
         else {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            decoderRenderer.notifyVideoForeground();
+            if (decoderRenderer != null) {
+                decoderRenderer.notifyVideoForeground();
+            }
         }
 
         // Correct the system UI visibility flags
@@ -2136,6 +2140,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 ResumeStore.markLeft(this, System.currentTimeMillis());
             }
             markResumeIfScreenWentOff();
+            if (PipGuard.shouldResumeAfterWaitStopped(networkResumer != null || launchResumeWhenVisible, isFinishing(),
+                    BackgroundPolicy.resumesWhenReopened(PreferenceManager.getDefaultSharedPreferences(this)))) {
+                ResumeStore.markLeft(this, System.currentTimeMillis());
+            }
 
             // A start still waiting for the PC must not try again once the screen is gone
             conn.cancelStart();
@@ -2227,7 +2235,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private void setInputGrabState(boolean grab) {
         // Grab/ungrab the mouse cursor
-        if (grab) {
+        if (grab && !isFinishing() && !isDestroyed()) {
             inputCaptureProvider.enableCapture();
 
             // Enabling capture may hide the cursor again, so
@@ -4571,6 +4579,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
             @Override
             public void onGiveUp() {
+                networkResumer = null;
                 networkCard.hideNow();
                 getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 showConnectionTerminatedDialog(endedErrorCode, endedPortTestResult, endedPortFlags, true);
@@ -4685,6 +4694,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                 connected = true;
                 connecting = false;
+
+                // The screen may have been closed before this ran
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
                 updatePipAutoEnter();
 
                 // Hide the mouse cursor now after a short delay.

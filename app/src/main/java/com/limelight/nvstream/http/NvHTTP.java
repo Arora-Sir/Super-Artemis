@@ -3,13 +3,13 @@ package com.limelight.nvstream.http;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.Proxy;
 import java.net.Socket;
+import java.net.UnknownHostException;
 import java.security.KeyManagementException;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
@@ -27,6 +27,7 @@ import java.util.ListIterator;
 import java.util.Stack;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
@@ -71,6 +72,9 @@ public class NvHTTP {
     public static final int SHORT_CONNECTION_TIMEOUT = 3000;
     public static final int LONG_CONNECTION_TIMEOUT = 5000;
     public static final int READ_TIMEOUT = 7000;
+    static final int MAX_HTTP_RESPONSE_BYTES = 16 * 1024 * 1024;
+    static final int MAX_SERVERINFO_RESPONSE_BYTES = 256 * 1024;
+    private static final int MAX_XML_DEPTH = 64;
 
     // Print URL and content to logcat on debug builds
     private static boolean verbose = BuildConfig.DEBUG;
@@ -179,6 +183,9 @@ public class NvHTTP {
                 .hostnameVerifier(hv)
                 .readTimeout(READ_TIMEOUT, TimeUnit.MILLISECONDS)
                 .connectTimeout(LONG_CONNECTION_TIMEOUT, TimeUnit.MILLISECONDS)
+                // NOTE: Ported from moonlight-stream/moonlight-android@65abc3b8b: a host never needs a redirect.
+                .followRedirects(false)
+                .followSslRedirects(false)
                 .proxy(Proxy.NO_PROXY)
                 .build();
 
@@ -238,33 +245,64 @@ public class NvHTTP {
         this.pm = new PairingManager(this, cryptoProvider);
     }
 
-    static String getXmlString(Reader r, String tagname, boolean throwIfMissing) throws XmlPullParserException, IOException {
-        XmlPullParserFactory factory = XmlPullParserFactory.newInstance();
-        factory.setNamespaceAware(true);
-        XmlPullParser xpp = factory.newPullParser();
+    // NOTE: Ported from moonlight-stream/moonlight-android@6f5349aee: a host reply is untrusted input.
+    // NOTE: The whole document must have one terminated <root> with a status code, and nesting is capped.
+    // NOTE: A parser or number error is reported as XmlPullParserException, which every caller already handles.
+    private static List<String> readTagValues(Reader r, String tagname) throws XmlPullParserException, IOException {
+        List<String> values = new ArrayList<>();
+        Stack<String> currentTag = new Stack<>();
+        boolean sawRoot = false;
+        boolean rootTerminated = false;
 
-        xpp.setInput(r);
-        int eventType = xpp.getEventType();
-        Stack<String> currentTag = new Stack<String>();
-        
-        while (eventType != XmlPullParser.END_DOCUMENT) {
-            switch (eventType) {
-            case (XmlPullParser.START_TAG):
-                if (xpp.getName().equals("root")) {
-                    verifyResponseStatus(xpp);
+        try {
+            XmlPullParserFactory factory = XmlPullParserFactory.newInstance();
+            factory.setNamespaceAware(true);
+            XmlPullParser xpp = factory.newPullParser();
+            xpp.setInput(r);
+
+            int eventType = xpp.getEventType();
+            while (eventType != XmlPullParser.END_DOCUMENT) {
+                switch (eventType) {
+                case (XmlPullParser.START_TAG):
+                    if (currentTag.size() >= MAX_XML_DEPTH) {
+                        throw new XmlPullParserException("Malformed XML: Maximum nesting depth exceeded");
+                    }
+                    if (currentTag.isEmpty()) {
+                        if (sawRoot || !"root".equals(xpp.getName())) {
+                            throw new XmlPullParserException("Malformed XML: Unexpected root element: " + xpp.getName());
+                        }
+                        verifyResponseStatus(xpp);
+                        sawRoot = true;
+                    }
+                    currentTag.push(xpp.getName());
+                    break;
+                case (XmlPullParser.END_TAG):
+                    currentTag.pop();
+                    rootTerminated = currentTag.isEmpty();
+                    break;
+                case (XmlPullParser.TEXT):
+                    if (!currentTag.isEmpty() && currentTag.peek().equals(tagname)) {
+                        values.add(xpp.getText());
+                    }
+                    break;
                 }
-                currentTag.push(xpp.getName());
-                break;
-            case (XmlPullParser.END_TAG):
-                currentTag.pop();
-                break;
-            case (XmlPullParser.TEXT):
-                if (currentTag.peek().equals(tagname)) {
-                    return xpp.getText();
-                }
-                break;
+                eventType = xpp.next();
             }
-            eventType = xpp.next();
+        } catch (RuntimeException e) {
+            throw new XmlPullParserException("Malformed XML: " + e.getMessage());
+        }
+
+        if (!rootTerminated) {
+            throw new XmlPullParserException("Malformed XML: Root tag was not terminated");
+        }
+
+        return values;
+    }
+
+    static String getXmlString(Reader r, String tagname, boolean throwIfMissing) throws XmlPullParserException, IOException {
+        List<String> values = readTagValues(r, tagname);
+        if (!values.isEmpty()) {
+            return values.get(0);
         }
 
         if (throwIfMissing) {
@@ -283,32 +321,7 @@ public class NvHTTP {
     }
 
     static List<String> getXmlArray(Reader r, String tagname, boolean throwIfMissing) throws XmlPullParserException, IOException {
-        XmlPullParserFactory factory = XmlPullParserFactory.newInstance();
-        factory.setNamespaceAware(true);
-        XmlPullParser xpp = factory.newPullParser();
-
-        xpp.setInput(r);
-        int eventType = xpp.getEventType();
-        Stack<String> currentTag = new Stack<>();
-
-        List<String> array = new ArrayList<>();
-
-        while (eventType != XmlPullParser.END_DOCUMENT) {
-            switch (eventType) {
-            case (XmlPullParser.START_TAG):
-                currentTag.push(xpp.getName());
-                break;
-            case (XmlPullParser.END_TAG):
-                currentTag.pop();
-                break;
-            case (XmlPullParser.TEXT):
-                if (currentTag.peek().equals(tagname)) {
-                    array.add(xpp.getText());
-                }
-                break;
-            }
-            eventType = xpp.next();
-        }
+        List<String> array = readTagValues(r, tagname);
 
         if (throwIfMissing && array.isEmpty()) {
             throw new XmlPullParserException("Missing mandatory field in host response: "+tagname);
@@ -339,7 +352,22 @@ public class NvHTTP {
         }
     }
     
+    // NOTE: Ported from moonlight-stream/moonlight-android@4a73faff3: a plain HTTP answer is not proof of pairing.
+    private static class ServerInfoResponse {
+        final String xml;
+        final boolean overHttps;
+
+        ServerInfoResponse(String xml, boolean overHttps) {
+            this.xml = xml;
+            this.overHttps = overHttps;
+        }
+    }
+
     public String getServerInfo(boolean likelyOnline) throws IOException, XmlPullParserException {
+        return getServerInfoResponse(likelyOnline).xml;
+    }
+
+    private ServerInfoResponse getServerInfoResponse(boolean likelyOnline) throws IOException, XmlPullParserException {
         String resp;
 
         // If we believe the PC is online, give it a little extra time to respond
@@ -375,19 +403,64 @@ public class NvHTTP {
             catch (HostHttpResponseException e) {
                 if (e.getErrorCode() == 401) {
                     // Cert validation error - fall back to HTTP
-                    return openHttpConnectionToString(client, baseUrlHttp, "serverinfo");
+                    return new ServerInfoResponse(openHttpConnectionToString(client, baseUrlHttp, "serverinfo"), false);
                 }
 
                 // If it's not a cert validation error, throw it
                 throw e;
             }
 
-            return resp;
+            return new ServerInfoResponse(resp, true);
         }
         else {
             // No pinned cert, so use HTTP
-            return openHttpConnectionToString(client, baseUrlHttp, "serverinfo");
+            return new ServerInfoResponse(openHttpConnectionToString(client, baseUrlHttp, "serverinfo"), false);
         }
+    }
+
+    private static final Pattern IPV4_LITERAL_PATTERN = Pattern.compile(
+            "((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)");
+
+    // NOTE: Ported from moonlight-stream/moonlight-android@fe34100a4: host text is used as an address only when it is an IP literal.
+    // NOTE: The syntax is checked before InetAddress.getByName(), so a host reply can never start a DNS lookup.
+    static String parseHostIpLiteral(String ipStr) {
+        if (ipStr == null || ipStr.isEmpty() || ipStr.indexOf('%') != -1 ||
+                ipStr.indexOf('[') != -1 || ipStr.indexOf(']') != -1) {
+            return null;
+        }
+
+        String canonicalHost;
+        if (ipStr.indexOf(':') != -1) {
+            try {
+                canonicalHost = new HttpUrl.Builder().scheme("http").host(ipStr).build().host();
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
+        }
+        else if (IPV4_LITERAL_PATTERN.matcher(ipStr).matches()) {
+            canonicalHost = ipStr;
+        }
+        else {
+            return null;
+        }
+
+        InetAddress addr;
+        try {
+            addr = InetAddress.getByName(canonicalHost);
+        } catch (UnknownHostException e) {
+            return null;
+        }
+
+        if (addr.isLoopbackAddress() || addr.isMulticastAddress() || addr.isAnyLocalAddress() ||
+                "255.255.255.255".equals(addr.getHostAddress())) {
+            return null;
+        }
+
+        return addr.getHostAddress();
+    }
+
+    private static boolean isValidPort(int port) {
+        return port > 0 && port <= 65535;
     }
 
     private static ComputerDetails.AddressTuple makeTuple(String address, int port) {
@@ -402,7 +475,7 @@ public class NvHTTP {
         ComputerDetails details = new ComputerDetails();
 
         details.name = getXmlString(serverInfo, "hostname", false);
-        if (details.name == null || details.name.isEmpty()) {
+        if (details.name == null || details.name.trim().isEmpty()) {
             details.name = "UNKNOWN";
         }
 
@@ -423,11 +496,11 @@ public class NvHTTP {
         details.macAddress = getXmlString(serverInfo, "mac", false);
 
         // FIXME: Do we want to use the current port?
-        details.localAddress = makeTuple(getXmlString(serverInfo, "LocalIP", false), baseUrlHttp.port());
+        details.localAddress = makeTuple(parseHostIpLiteral(getXmlString(serverInfo, "LocalIP", false)), baseUrlHttp.port());
 
         // This is missing on on recent GFE versions, but it's present on Sunshine
         details.externalPort = getExternalPort(serverInfo);
-        details.remoteAddress = makeTuple(getXmlString(serverInfo, "ExternalIP", false), details.externalPort);
+        details.remoteAddress = makeTuple(parseHostIpLiteral(getXmlString(serverInfo, "ExternalIP", false)), details.externalPort);
 
         details.vDisplaySupported = getServerSupportsVDisplay(serverInfo);
         if (details.vDisplaySupported) {
@@ -454,7 +527,12 @@ public class NvHTTP {
     }
 
     public ComputerDetails getComputerDetails(boolean likelyOnline) throws IOException, XmlPullParserException {
-        return getComputerDetails(getServerInfo(likelyOnline));
+        ServerInfoResponse resp = getServerInfoResponse(likelyOnline);
+        ComputerDetails details = getComputerDetails(resp.xml);
+        if (!resp.overHttps) {
+            details.pairState = PairState.NOT_PAIRED;
+        }
+        return details;
     }
 
     // This hack is Android-specific but we do it on all platforms
@@ -513,6 +591,18 @@ public class NvHTTP {
         }
     }
 
+    // NOTE: Ported from moonlight-stream/moonlight-android@2566159a2: a host reply over the cap is refused before it fills memory.
+    static String readBoundedString(ResponseBody body) throws IOException {
+        return readBoundedString(body, MAX_HTTP_RESPONSE_BYTES);
+    }
+
+    static String readBoundedString(ResponseBody body, int maxBytes) throws IOException {
+        if (body.source().request(maxBytes + 1L)) {
+            throw new IOException("HTTP response body too large");
+        }
+        return body.string();
+    }
+
     private String openHttpConnectionToString(OkHttpClient client, HttpUrl baseUrl, String path) throws IOException {
         return openHttpConnectionToString(client, baseUrl, path, null, null);
     }
@@ -522,10 +612,9 @@ public class NvHTTP {
     }
 
     private String openHttpConnectionToString(OkHttpClient client, HttpUrl baseUrl, String path, String query, RequestBody requestBody) throws IOException {
-        try {
-            ResponseBody resp = openHttpConnection(client, baseUrl, path, query, requestBody);
-            String respString = resp.string();
-            resp.close();
+        try (ResponseBody resp = openHttpConnection(client, baseUrl, path, query, requestBody)) {
+            // The poll asks for serverinfo all the time, so it gets a much smaller cap
+            String respString = readBoundedString(resp, path.equals("serverinfo") ? MAX_SERVERINFO_RESPONSE_BYTES : MAX_HTTP_RESPONSE_BYTES);
 
             if (verbose && !path.equals("serverinfo")) {
                 LimeLog.info(getCompleteUrl(baseUrl, path, query)+" -> "+respString);
@@ -570,7 +659,8 @@ public class NvHTTP {
     }
 
     public PairingManager.PairState getPairState() throws IOException, XmlPullParserException {
-        return getPairState(getServerInfo(true));
+        ServerInfoResponse resp = getServerInfoResponse(true);
+        return resp.overHttps ? getPairState(resp.xml) : PairState.NOT_PAIRED;
     }
 
     public PairingManager.PairState getPairState(String serverInfo) throws IOException, XmlPullParserException {
@@ -579,11 +669,19 @@ public class NvHTTP {
                 PairState.PAIRED : PairState.NOT_PAIRED;
     }
     
+    private static long parseHostNumber(String value, String field) throws XmlPullParserException {
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            throw new XmlPullParserException("Malformed " + field + " field: " + value);
+        }
+    }
+
     public long getMaxLumaPixelsH264(String serverInfo) throws XmlPullParserException, IOException {
         // MaxLumaPixelsH264 wasn't present on old GFE versions
         String str = getXmlString(serverInfo, "MaxLumaPixelsH264", false);
         if (str != null) {
-            return Long.parseLong(str);
+            return parseHostNumber(str, "MaxLumaPixelsH264");
         } else {
             return 0;
         }
@@ -593,7 +691,7 @@ public class NvHTTP {
         // MaxLumaPixelsHEVC wasn't present on old GFE versions
         String str = getXmlString(serverInfo, "MaxLumaPixelsHEVC", false);
         if (str != null) {
-            return Long.parseLong(str);
+            return parseHostNumber(str, "MaxLumaPixelsHEVC");
         } else {
             return 0;
         }
@@ -611,7 +709,7 @@ public class NvHTTP {
         // ServerCodecModeSupport wasn't present on old GFE versions
         String str = getXmlString(serverInfo, "ServerCodecModeSupport", false);
         if (str != null) {
-            return Long.parseLong(str);
+            return parseHostNumber(str, "ServerCodecModeSupport");
         } else {
             return 0;
         }
@@ -642,7 +740,7 @@ public class NvHTTP {
         // has the semantics that its name would indicate. To contain the effects of this change as much
         // as possible, we'll force the current game to zero if the server isn't in a streaming session.
         if (getXmlString(serverInfo, "state", true).endsWith("_SERVER_BUSY")) {
-            return Integer.parseInt(getXmlString(serverInfo, "currentgame", true));
+            return (int) parseHostNumber(getXmlString(serverInfo, "currentgame", true), "currentgame");
         }
         else {
             return 0;
@@ -651,8 +749,9 @@ public class NvHTTP {
 
     public int getHttpsPort(String serverInfo) {
         try {
-            return Integer.parseInt(getXmlString(serverInfo, "HttpsPort", true));
-        } catch (XmlPullParserException e) {
+            int port = Integer.parseInt(getXmlString(serverInfo, "HttpsPort", true));
+            return isValidPort(port) ? port : DEFAULT_HTTPS_PORT;
+        } catch (XmlPullParserException | NumberFormatException e) {
             e.printStackTrace();
             return DEFAULT_HTTPS_PORT;
         } catch (IOException e) {
@@ -665,8 +764,9 @@ public class NvHTTP {
         // This is an extension which is not present in GFE. It is present for Sunshine to be able
         // to support dynamic HTTP WAN ports without requiring the user to manually enter the port.
         try {
-            return Integer.parseInt(getXmlString(serverInfo, "ExternalPort", true));
-        } catch (XmlPullParserException e) {
+            int port = Integer.parseInt(getXmlString(serverInfo, "ExternalPort", true));
+            return isValidPort(port) ? port : baseUrlHttp.port();
+        } catch (XmlPullParserException | NumberFormatException e) {
             // Expected on non-Sunshine servers
             return baseUrlHttp.port();
         } catch (IOException e) {
@@ -715,6 +815,14 @@ public class NvHTTP {
     }
     
     public static LinkedList<NvApp> getAppListByReader(Reader r) throws XmlPullParserException, IOException {
+        try {
+            return parseAppList(r);
+        } catch (RuntimeException e) {
+            throw new XmlPullParserException("Malformed XML: " + e.getMessage());
+        }
+    }
+
+    private static LinkedList<NvApp> parseAppList(Reader r) throws XmlPullParserException, IOException {
         XmlPullParserFactory factory = XmlPullParserFactory.newInstance();
         factory.setNamespaceAware(true);
         XmlPullParser xpp = factory.newPullParser();
@@ -785,15 +893,7 @@ public class NvHTTP {
     }
     
     public LinkedList<NvApp> getAppList() throws HostHttpResponseException, IOException, XmlPullParserException {
-        if (verbose) {
-            // Use the raw function so the app list is printed
-            return getAppListByReader(new StringReader(getAppListRaw()));
-        }
-        else {
-            try (final ResponseBody resp = openHttpConnection(httpClientLongConnectTimeout, getHttpsUrl(true), "applist", null, null)) {
-                return getAppListByReader(new InputStreamReader(resp.byteStream()));
-            }
-        }
+        return getAppListByReader(new StringReader(getAppListRaw()));
     }
 
     String executePairingCommand(String additionalArguments, boolean enableReadTimeout) throws HostHttpResponseException, IOException {
@@ -830,7 +930,7 @@ public class NvHTTP {
         }
         int[] ret = new int[serverVersionSplit.length];
         for (int i = 0; i < ret.length; i++) {
-            ret[i] = Integer.parseInt(serverVersionSplit[i]);
+            ret[i] = (int) parseHostNumber(serverVersionSplit[i], "appversion");
         }
         return ret;
     }

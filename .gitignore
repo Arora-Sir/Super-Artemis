@@ -59,6 +59,9 @@ PROJECT_TRACKER.md
 *.local.md
 .claude/
 .public-scan-words
+BATCH_TRIAGE_REPORT.md
+# reply drafts for GitHub issues, posted by hand
+comments/
 
 # local diagnostic logs, device dumps, and traces
 *.log

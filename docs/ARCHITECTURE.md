@@ -242,3 +242,20 @@ Restore: SAF OpenDocument or BackupOpenActivity (a .sabackup opened from another
 | Short choices share a chip grid | `ChoiceList.addChips` puts several short choices in one grid of equal cells (used for the standard resolutions, `chipColumns` picks a column count that fills every line), registered with the Find panel like rows, so a picker with many short options stays short on a phone. |
 | One home for each setting that has an editor | The quick bar style, the idle dim and hide dialog and the Quick Menu section order live in the editors (`QuickBarEditor`, `GameMenuEditor`), which are reached from Settings and from the stream menu, so there is no second Settings row for the same thing. The preference keys stay, so backups and profiles are unchanged, and the matching stream actions still exist for buttons and gestures. |
 | Idle stages wait while a finger is down | `QuickActionBar.onStreamTouchAction` is fed every down, up and cancel of a finger or trackpad touch from `Game`. While `touching` is set no dim or hide runs, and the clock restarts on the lift. |
+
+## Choice lists and editor drafts
+
+`ui/ChoiceList` renders the current choice with a tick and a rounded highlight. After layout, it scrolls the first current row into view. `ui/InlineSearch` keeps the toolbar above the scrolling list and uses `ui/KeySearch` for text or Windows key matching. Filters preserve the underlying items and their selection state.
+
+`ui/EditorDraft` tracks editor snapshots and Undo. Cancel, Back and an outside tap go through the same discard check. Gesture and menu settings each use one preference write on Save. The special keys manager saves the custom keys, built-in icon overrides, order and hidden IDs together. A newly hidden key stays dimmed in its original position until Save. Quick-action bar drafts keep the existing profile and style storage paths.
+
+### Destructive control audit
+
+| Control | Before writing |
+| --- | --- |
+| On-screen keyboard Clear All | Shows a Yes and No confirmation. The change hides keys in the layout. |
+| Keyboard and gamepad layout reset | The settings confirmation must return a positive result before clearing the saved layout. |
+| Delete a profile or copy settings over one | The profile list shows a confirmation for deletion and for overwriting a target profile. |
+| Delete a PC | The PC menu shows a named confirmation before removing the saved host. |
+| Restore a backup | The preview shows the selected sections and requires Apply. |
+| Quick setups | The preset preview shows the changes and requires Apply. The current affected settings are saved in a profile for recovery. |

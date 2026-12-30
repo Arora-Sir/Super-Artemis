@@ -722,6 +722,10 @@
     <string name="more_key_win_v">Win + V (Lịch sử bộ nhớ tạm)</string>
     <string name="more_key_win_shift_s">Win + Shift + S (Cắt ảnh màn hình)</string>
     <string name="more_key_alt_tab">Alt + Tab</string>
+    <string name="more_key_alt_shift_tab">Alt + Shift + Tab (Cửa sổ trước)</string>
+    <string name="more_key_win_tab">Win + Tab (Dạng xem tác vụ)</string>
+    <string name="more_key_desktop_left">Ctrl + Win + ← (Màn hình nền trước)</string>
+    <string name="more_key_desktop_right">Ctrl + Win + → (Màn hình nền tiếp theo)</string>
     <string name="more_key_ctrl_shift_esc">Ctrl + Shift + Esc (Trình quản lý tác vụ)</string>
     <string name="more_key_ctrl_w">Ctrl + W (Đóng tab)</string>
     <string name="more_key_ctrl_t">Ctrl + T (Tab mới)</string>
@@ -807,4 +811,8 @@
     <string name="profile_manager_template_name">%1$s (điểm bắt đầu cho hồ sơ mới)</string>
     <string name="profile_manager_template_is_set">Hồ sơ mới giờ bắt đầu từ %1$s</string>
     <string name="profile_manager_template_cleared">Hồ sơ mới lại bắt đầu từ cài đặt hiện tại</string>
+    <string name="editor_undo">Hoàn tác</string>
+    <string name="editor_discard_changes">Bỏ các thay đổi?</string>
+    <string name="editor_keep_editing">Tiếp tục chỉnh sửa</string>
+    <string name="editor_discard">Bỏ</string>
 </resources>

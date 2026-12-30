@@ -372,7 +372,8 @@
     <string name="game_menu_send_keys_win_g">Win + G (打开Xbox Game Bar)</string>
     <string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
     <string name="game_menu_send_keys_shift_tab">Shift + Tab (打开Steam Overlay)</string>
-    <string name="game_menu_send_keys_win_shift_left">Win + shift + left (在桌面间移动窗口)</string>
+    <string name="game_menu_send_keys_win_shift_left">Win + Shift + ← (将窗口移到左侧显示器)</string>
+    <string name="game_menu_send_keys_win_shift_right">Win + Shift + → (将窗口移到右侧显示器)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl+Alt+Shift+Q (PC退出串流)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl+Alt+Shift+F1 (切换显示器)</string>
 

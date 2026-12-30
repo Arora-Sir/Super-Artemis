@@ -410,7 +410,8 @@
     <string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
     <string name="game_menu_send_keys_shift_tab">Shift + Tab (překryv Steam)</string>
     <string name="game_menu_send_keys_alt_enter">Alt + Enter</string>
-    <string name="game_menu_send_keys_win_shift_left">Win + Shift + vlevo (přesun aplikace mezi plochami)</string>
+    <string name="game_menu_send_keys_win_shift_left">Win + Shift + ← (Přesunout okno na levý monitor)</string>
+    <string name="game_menu_send_keys_win_shift_right">Win + Shift + → (Přesunout okno na pravý monitor)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl+Alt+Shift+Q (ukončení streamu na PC)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl+Alt+Shift+F1 (přepnutí monitoru)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl+Alt+Shift+F12 (přepnutí monitoru)</string>
@@ -786,6 +787,10 @@
     <string name="more_key_win_v">Win + V (historie schránky)</string>
     <string name="more_key_win_shift_s">Win + Shift + S (výstřižek)</string>
     <string name="more_key_alt_tab">Alt + Tab</string>
+    <string name="more_key_alt_shift_tab">Alt + Shift + Tab (předchozí okno)</string>
+    <string name="more_key_win_tab">Win + Tab (zobrazení úloh)</string>
+    <string name="more_key_desktop_left">Ctrl + Win + ← (předchozí plocha)</string>
+    <string name="more_key_desktop_right">Ctrl + Win + → (další plocha)</string>
     <string name="more_key_ctrl_shift_esc">Ctrl + Shift + Esc (Správce úloh)</string>
     <string name="more_key_ctrl_w">Ctrl + W (zavřít kartu)</string>
     <string name="more_key_ctrl_t">Ctrl + T (nová karta)</string>
@@ -1142,4 +1147,8 @@ Pro automatická upozornění na aktualizace bez toho místo toho sledujte aplik
     <string name="profile_manager_template_name">%1$s (výchozí bod pro nové profily)</string>
     <string name="profile_manager_template_is_set">Nové profily nyní vycházejí z profilu %1$s</string>
     <string name="profile_manager_template_cleared">Nové profily opět vycházejí z aktuálního nastavení</string>
+    <string name="editor_undo">Zpět</string>
+    <string name="editor_discard_changes">Zahodit změny?</string>
+    <string name="editor_keep_editing">Pokračovat v úpravách</string>
+    <string name="editor_discard">Zahodit</string>
 </resources>

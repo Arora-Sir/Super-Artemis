@@ -101,4 +101,10 @@ public final class PipGuard {
     public static boolean shouldResumeAfterScreenOff(boolean connected, boolean interactive, boolean finishing, boolean resumePolicy) {
         return connected && !interactive && !finishing && resumePolicy;
     }
+
+    // NOTE: A screen off or a switch away while the stream waits for the network ends the wait, so coming back reconnects instead.
+    // NOTE: Cancel on the reconnect card finishes the screen first, so it is never marked.
+    public static boolean shouldResumeAfterWaitStopped(boolean waiting, boolean finishing, boolean resumePolicy) {
+        return waiting && !finishing && resumePolicy;
+    }
 }

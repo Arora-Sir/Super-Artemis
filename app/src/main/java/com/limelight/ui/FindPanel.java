@@ -59,21 +59,7 @@ public final class FindPanel {
 
     // Left and right modifiers count as the same key, so a search for Ctrl finds a shortcut that uses either side
     static int normalize(int vk) {
-        switch (vk) {
-            case 0xA0:
-            case 0xA1:
-                return 0x10;
-            case 0xA2:
-            case 0xA3:
-                return 0x11;
-            case 0xA4:
-            case 0xA5:
-                return 0x12;
-            case 0x5C:
-                return 0x5B;
-            default:
-                return vk;
-        }
+        return KeySearch.normalize(vk);
     }
 
     // NOTE: The button that opens the panel, drawn like the Add key or flow button so every action button of the editors feels the same.
@@ -100,61 +86,20 @@ public final class FindPanel {
     // NOTE: The key labels of the built-in layout show two characters on a symbol key, the key and its shifted twin, so one tap would read as two keys.
     // NOTE: A symbol key is named by the one character it types without Shift, and every other key keeps its label from the layout.
     static String symbolName(int vk) {
-        switch (vk) {
-            case 0xBA:
-                return ";";
-            case 0xBB:
-                return "=";
-            case 0xBC:
-                return ",";
-            case 0xBD:
-                return "-";
-            case 0xBE:
-                return ".";
-            case 0xBF:
-                return "/";
-            case 0xC0:
-                return "`";
-            case 0xDB:
-                return "[";
-            case 0xDC:
-                return "\\";
-            case 0xDD:
-                return "]";
-            case 0xDE:
-                return "'";
-            default:
-                return null;
-        }
-    }
-
-    private static String keyName(int vk, KeyNames names) {
-        String symbol = symbolName(vk);
-        if (symbol != null) {
-            return symbol;
-        }
-        return names != null ? names.label(vk) : String.valueOf(vk);
+        return KeySearch.symbolName(vk);
     }
 
     // True when the item sends every key that was pressed
     static boolean usesAll(Item item, List<Integer> pressed) {
-        if (item.keys == null) {
-            return false;
-        }
-        List<Integer> own = new ArrayList<>();
-        for (int vk : item.keys) {
-            own.add(normalize(vk));
-        }
-        return own.containsAll(pressed);
+        return KeySearch.usesAll(item.keys, pressed);
     }
 
     // The items to list for what was typed or pressed
     static List<Item> filter(List<Item> items, boolean pressMode, String query, List<Integer> pressed) {
         List<Item> out = new ArrayList<>();
         for (Item item : items) {
-            boolean match = pressMode
-                    ? item.keys != null && (pressed.isEmpty() || usesAll(item, pressed))
-                    : SearchField.matches(item.label, query) || SearchField.matches(String.valueOf(item.subtitle), query) && !TextUtils.isEmpty(item.subtitle);
+            boolean match = KeySearch.matches(item.label, item.subtitle, item.keys, query,
+                    pressMode ? pressed : null);
             if (match) {
                 out.add(item);
             }
@@ -329,7 +274,7 @@ public final class FindPanel {
         int key = normalize(vk);
         if (!pressed.contains(key)) {
             pressed.add(key);
-            pressedNames.add(keyName(vk, names));
+            pressedNames.add(KeySearch.keyName(vk, names));
         }
         refresh();
     }

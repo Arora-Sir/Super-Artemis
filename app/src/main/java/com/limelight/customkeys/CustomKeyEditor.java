@@ -27,6 +27,7 @@ import com.limelight.R;
 import com.limelight.actions.StreamAction;
 import com.limelight.menu.GameMenuLayout;
 import com.limelight.ui.Dialogs;
+import com.limelight.ui.EditorDraft;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -182,6 +183,28 @@ public final class CustomKeyEditor {
     }
 
     // Pass null to create a new key, which gets a fresh ID when saved
+    private static final class DraftState {
+        final CustomKey key;
+        final boolean nameEdited;
+        final String encoded;
+
+        DraftState(CustomKey key, boolean nameEdited) {
+            this.key = key;
+            this.nameEdited = nameEdited;
+            this.encoded = CustomKeyStore.toJson(java.util.Collections.singletonList(key));
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof DraftState && encoded.equals(((DraftState) other).encoded);
+        }
+
+        @Override
+        public int hashCode() {
+            return encoded.hashCode();
+        }
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     public static void show(Context context, CustomKey existing, OnSaved onSaved) {
         final KeyNames names = new KeyNames(context);
@@ -211,7 +234,9 @@ public final class CustomKeyEditor {
         final Hotkey[] hotkey = {existing != null ? existing.hotkey : null};
         CompoundButton hotkeyToPc = body.findViewById(R.id.custom_key_hotkey_to_pc);
         hotkeyToPc.setChecked(hotkey[0] != null && hotkey[0].toPc);
-        bindHotkeyRow(context, body, names, existing != null ? existing.id : null, hotkey);
+        final Runnable[] changed = {() -> { }};
+        Runnable showHotkey = bindHotkeyRow(context, body, names, existing != null ? existing.id : null,
+                hotkey, () -> changed[0].run());
 
         if (existing != null) {
             if (nameEdited[0]) {
@@ -235,6 +260,7 @@ public final class CustomKeyEditor {
                     Hotkey chosen = hotkey[0] != null ? hotkey[0].withToPc(hotkeyToPc.isChecked()) : null;
                     onSaved.onSaved(CustomKey.withSteps(id, name, sticky.isChecked(), icon[0], steps).withHotkey(chosen));
                 })
+                .setNeutralButton(R.string.editor_undo, null)
                 .setNegativeButton(R.string.game_menu_cancel, null)
                 .create();
 
@@ -285,6 +311,7 @@ public final class CustomKeyEditor {
             nameField.setHint(suggested.isEmpty() ? context.getString(R.string.custom_key_name_hint) : suggested);
             settingName[0] = false;
             updateSave(dialog, steps, nameField.getText(), recorder, recording);
+            changed[0].run();
         };
 
         nameField.addTextChangedListener(new TextWatcher() {
@@ -300,6 +327,7 @@ public final class CustomKeyEditor {
             public void afterTextChanged(Editable s) {
                 if (!settingName[0]) {
                     nameEdited[0] = true;
+                    changed[0].run();
                 }
                 updateSave(dialog, steps, s, recorder, recording);
             }
@@ -403,10 +431,10 @@ public final class CustomKeyEditor {
         }
         layOutStepChips(context, addStepRows, stepChips);
 
-        IconPicker.attach(iconGrid, body.findViewById(R.id.custom_key_icon_search), icon);
+        IconPicker.attach(iconGrid, body.findViewById(R.id.custom_key_icon_search), icon, () -> changed[0].run());
 
         // Physical keyboards record while the key box has focus, so typing the name still works
-        dialog.setOnKeyListener((d, keyCode, event) -> {
+        android.content.DialogInterface.OnKeyListener recordKeys = (d, keyCode, event) -> {
             if (recorder.getVisibility() != View.VISIBLE || !combo.hasFocus() || keyCode == KeyEvent.KEYCODE_BACK) {
                 return false;
             }
@@ -414,7 +442,7 @@ public final class CustomKeyEditor {
                 record.accept(names.virtualKeyFor(keyCode));
             }
             return true;
-        });
+        };
 
         dialog.show();
         // The recorder keyboard needs room, so the editor uses the wide dialog size
@@ -424,11 +452,53 @@ public final class CustomKeyEditor {
             startRecording.accept(KeyStep.Type.COMBO);
         }
         refresh[0].run();
+
+        EditorDraft<DraftState> draft = new EditorDraft<>(() -> {
+            Hotkey chosen = hotkey[0] == null ? null : hotkey[0].withToPc(hotkeyToPc.isChecked());
+            CustomKey key = CustomKey.withSteps(null, nameField.getText().toString(), sticky.isChecked(), icon[0], steps)
+                    .withHotkey(chosen);
+            return new DraftState(key, nameEdited[0]);
+        }, state -> {
+            settingName[0] = true;
+            steps.clear();
+            steps.addAll(state.key.steps);
+            nameEdited[0] = state.nameEdited;
+            nameField.setText(state.key.name);
+            sticky.setChecked(state.key.sticky);
+            icon[0] = state.key.icon;
+            hotkey[0] = state.key.hotkey;
+            hotkeyToPc.setChecked(hotkey[0] != null && hotkey[0].toPc);
+            recording.clear();
+            recorder.setVisibility(View.GONE);
+            showHotkey.run();
+            iconGrid.getAdapter().notifyDataSetChanged();
+            refresh[0].run();
+        });
+        changed[0] = () -> {
+            if (!settingName[0]) {
+                draft.changed();
+            }
+        };
+        sticky.setOnCheckedChangeListener((button, checked) -> {
+            if (button.isEnabled()) {
+                changed[0].run();
+            }
+        });
+        hotkeyToPc.setOnCheckedChangeListener((button, checked) -> changed[0].run());
+        draft.includePendingChanges(() -> {
+            if (recorder.getVisibility() != View.VISIBLE) {
+                return false;
+            }
+            int index = recordingIndex[0];
+            return index < 0 || index >= steps.size() ? !recording.isEmpty() : !recording.equals(steps.get(index).keys);
+        });
+        draft.bind(dialog, null, recordKeys);
     }
 
     // NOTE: The hotkey row shows the current hotkey, Set listens for one combo from a connected keyboard and Clear removes it.
     // NOTE: A hotkey another key already uses is refused, and a shortcut the PC uses all the time is kept with a warning under the row.
-    private static void bindHotkeyRow(Context context, View body, KeyNames names, String ownId, Hotkey[] hotkey) {
+    private static Runnable bindHotkeyRow(Context context, View body, KeyNames names, String ownId,
+                                          Hotkey[] hotkey, Runnable onChanged) {
         TextView value = body.findViewById(R.id.custom_key_hotkey_value);
         TextView note = body.findViewById(R.id.custom_key_hotkey_note);
         android.widget.Button clear = body.findViewById(R.id.custom_key_hotkey_clear);
@@ -444,6 +514,7 @@ public final class CustomKeyEditor {
         clear.setOnClickListener(v -> {
             hotkey[0] = null;
             show.run();
+            onChanged.run();
         });
         body.findViewById(R.id.custom_key_hotkey_set).setOnClickListener(v -> {
             AlertDialog.Builder builder = new AlertDialog.Builder(context);
@@ -470,12 +541,14 @@ public final class CustomKeyEditor {
                 }
                 hotkey[0] = picked;
                 show.run();
+                onChanged.run();
                 listen.dismiss();
                 return true;
             });
             listen.show();
             Dialogs.fitWidth(listen, Dialogs.WIDTH_STANDARD_DP);
         });
+        return show;
     }
 
     // NOTE: Save stays off while the recorder holds keys not yet confirmed with Done, so they are never lost or saved half way.
@@ -537,7 +610,8 @@ public final class CustomKeyEditor {
         if (type == KeyStep.Type.ACTION) {
             List<StreamAction> actions = GameMenuLayout.configurableActions();
             com.limelight.ui.ChoiceList choices = new com.limelight.ui.ChoiceList(new AlertDialog.Builder(context), R.drawable.ic_ck_bolt,
-                    context.getString(R.string.step_action_title), R.string.game_menu_cancel);
+                    context.getString(R.string.step_action_title), R.string.game_menu_cancel)
+                    .enableSearch();
             for (StreamAction action : actions) {
                 choices.add(action.iconRes, context.getString(action.nameRes), current != null && action.id.equals(current.text),
                         () -> result.accept(KeyStep.action(action.id)));

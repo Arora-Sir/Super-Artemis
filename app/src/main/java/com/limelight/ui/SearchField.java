@@ -19,12 +19,24 @@ public final class SearchField {
     }
 
     public static EditText create(Context context, Consumer<String> onQuery) {
+        return create(context, onQuery, null);
+    }
+
+    static EditText create(Context context, Consumer<String> onQuery, Runnable onBack) {
         EditText field = new EditText(context) {
             // NOTE: Back first hides the keyboard, and the field gives up focus then, so anything hidden while typing comes back.
             @Override
             public boolean onKeyPreIme(int keyCode, android.view.KeyEvent event) {
-                if (keyCode == android.view.KeyEvent.KEYCODE_BACK && event.getAction() == android.view.KeyEvent.ACTION_UP && hasFocus()) {
-                    clearFocus();
+                if (keyCode == android.view.KeyEvent.KEYCODE_BACK && hasFocus()) {
+                    if (onBack != null) {
+                        if (event.getAction() == android.view.KeyEvent.ACTION_UP) {
+                            onBack.run();
+                        }
+                        return true;
+                    }
+                    if (event.getAction() == android.view.KeyEvent.ACTION_UP) {
+                        clearFocus();
+                    }
                 }
                 return super.onKeyPreIme(keyCode, event);
             }

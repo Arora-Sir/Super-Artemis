@@ -11,6 +11,7 @@ import androidx.preference.PreferenceManager;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.limelight.actions.StreamActionRegistry;
+import com.limelight.customkeys.BuiltInKeys;
 import com.limelight.shadows.ShadowMoonBridge;
 
 import org.junit.Before;
@@ -36,6 +37,74 @@ public class GesturesTest {
         Context context = ApplicationProvider.getApplicationContext();
         prefs = PreferenceManager.getDefaultSharedPreferences(context);
         prefs.edit().clear().commit();
+    }
+
+    @Test
+    public void rawPresetBindingUsesTheMatchingKeysPickerLabel() {
+        Context context = ApplicationProvider.getApplicationContext();
+        GestureBindingStore.applyWindowsPreset(prefs);
+        GestureBindingStore.Slot slot = new GestureBindingStore.Slot(4, GestureBindingStore.Kind.SWIPE_LEFT);
+        String saved = GestureBindingStore.get(prefs, slot);
+        com.limelight.customkeys.CustomKey key = new com.limelight.customkeys.CustomKey(
+                "desktop_right", "Next desktop", false, "keyboard", Arrays.asList(0xA2, 0x5B, 0x27));
+        List<GestureEditor.Option> choices = GestureEditor.options(context, Collections.singletonList(key));
+
+        GestureEditor.Option selected = GestureEditor.optionFor(choices, saved, context);
+
+        assertEquals(GestureBindingStore.customKeyBinding(key.id), selected.binding);
+        assertEquals(com.limelight.customkeys.KeyLabels.pickerLabel(context, key), selected.label);
+        assertEquals(saved, GestureBindingStore.get(prefs, slot));
+    }
+
+    @Test
+    public void presetAndUndoAreDraftChangesUntilSave() {
+        androidx.appcompat.app.AppCompatActivity activity = org.robolectric.Robolectric
+                .buildActivity(androidx.appcompat.app.AppCompatActivity.class).setup().get();
+        activity.setTheme(com.limelight.R.style.AppTheme_MaterialYou);
+        GestureBindingStore.Slot slot = new GestureBindingStore.Slot(4, GestureBindingStore.Kind.SWIPE_LEFT);
+        GestureEditor.show(activity, prefs);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        android.app.AlertDialog editor = (android.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        ArrayList<android.view.View> presetViews = new ArrayList<>();
+        editor.getWindow().getDecorView().findViewsWithText(presetViews,
+                activity.getString(com.limelight.R.string.gesture_windows_preset),
+                android.view.View.FIND_VIEWS_WITH_TEXT);
+        android.view.View preset = presetViews.get(0);
+        while (!preset.hasOnClickListeners()) {
+            preset = (android.view.View) preset.getParent();
+        }
+
+        preset.performClick();
+        assertEquals(GestureBindingStore.NONE, GestureBindingStore.get(prefs, slot));
+        assertTrue(editor.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).isEnabled());
+        editor.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).performClick();
+        assertFalse(editor.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).isEnabled());
+        preset.performClick();
+        editor.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+
+        assertEquals(GestureBindingStore.combo(0xA2, 0x5B, 0x27), GestureBindingStore.get(prefs, slot));
+    }
+
+    @Test
+    public void movingWindowsBetweenMonitorsHasBothDirections() {
+        Context context = ApplicationProvider.getApplicationContext();
+        BuiltInKeys.Def left = BuiltInKeys.find(BuiltInKeys.PREFIX + "win_shift_left");
+        BuiltInKeys.Def right = BuiltInKeys.find(BuiltInKeys.PREFIX + "win_shift_right");
+        assertEquals(Arrays.asList(0x5B, 0xA0, 0x25), left.keys);
+        org.junit.Assert.assertNotNull(right);
+        assertEquals(Arrays.asList(0x5B, 0xA0, 0x27), right.keys);
+        assertTrue(context.getString(left.nameRes).contains("monitor"));
+        assertTrue(context.getString(right.nameRes).contains("monitor"));
+    }
+
+    @Test
+    public void aNamedShortcutDoesNotRepeatItsKeysInThePicker() {
+        Context context = ApplicationProvider.getApplicationContext();
+        com.limelight.customkeys.CustomKey key = new com.limelight.customkeys.CustomKey(
+                "custom-task-view", "Win + Tab (Recent Apps)", false, "keyboard", Arrays.asList(0x5B, 0x09));
+        String label = com.limelight.customkeys.KeyLabels.pickerLabel(context, key);
+        assertEquals(context.getString(com.limelight.R.string.quick_bar_custom_key, key.name), label);
     }
 
     private static GestureBindingStore.Slot tap(int fingers) {
@@ -120,11 +189,30 @@ public class GesturesTest {
         GestureBindingStore.applyWindowsPreset(prefs);
         String up = GestureBindingStore.get(prefs, new GestureBindingStore.Slot(3, GestureBindingStore.Kind.SWIPE_UP));
         assertEquals(Arrays.asList(0x5B, 0x09), GestureBindingStore.comboKeys(up));
+        // As on a Windows touchpad, a swipe to the left shows the desktop on the right
+        String left = GestureBindingStore.get(prefs, new GestureBindingStore.Slot(4, GestureBindingStore.Kind.SWIPE_LEFT));
+        assertEquals(Arrays.asList(0xA2, 0x5B, 0x27), GestureBindingStore.comboKeys(left));
         String right = GestureBindingStore.get(prefs, new GestureBindingStore.Slot(4, GestureBindingStore.Kind.SWIPE_RIGHT));
-        assertEquals(Arrays.asList(0xA2, 0x5B, 0x27), GestureBindingStore.comboKeys(right));
+        assertEquals(Arrays.asList(0xA2, 0x5B, 0x25), GestureBindingStore.comboKeys(right));
         assertTrue(GestureBindingStore.hasSwipe(prefs, 4));
         // Taps keep their own bindings
         assertEquals(StreamActionRegistry.ID_TOGGLE_KEYBOARD, GestureBindingStore.get(prefs, tap(3)));
+    }
+
+    @Test
+    public void everyPresetShortcutIsAlsoABuiltInKeyThatCanBePicked() {
+        GestureBindingStore.applyWindowsPreset(prefs);
+        for (GestureBindingStore.Slot slot : GestureBindingStore.SLOTS) {
+            List<Integer> combo = slot.kind.isSwipe() ? GestureBindingStore.comboKeys(GestureBindingStore.get(prefs, slot)) : null;
+            if (combo == null) {
+                continue;
+            }
+            boolean builtIn = false;
+            for (BuiltInKeys.Def def : BuiltInKeys.ALL) {
+                builtIn |= def.keys.equals(combo);
+            }
+            assertTrue("no built-in key sends " + combo, builtIn);
+        }
     }
 
     @Test

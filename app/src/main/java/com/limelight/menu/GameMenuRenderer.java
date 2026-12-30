@@ -2,6 +2,10 @@ package com.limelight.menu;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.TextUtils;
+import android.text.style.RelativeSizeSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,6 +13,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.widget.ImageViewCompat;
@@ -142,11 +147,15 @@ public final class GameMenuRenderer {
         static final class Holder extends RecyclerView.ViewHolder {
             final ImageView icon;
             final TextView label;
+            final int maxLines;
+            final TextUtils.TruncateAt ellipsize;
 
             Holder(View itemView) {
                 super(itemView);
                 icon = itemView.findViewById(R.id.game_menu_item_icon);
                 label = itemView.findViewById(R.id.game_menu_item_label);
+                maxLines = label.getMaxLines();
+                ellipsize = label.getEllipsize();
             }
         }
 
@@ -187,10 +196,17 @@ public final class GameMenuRenderer {
         @Override
         public void onBindViewHolder(@NonNull Holder holder, int position) {
             MenuEntry entry = entries.get(position);
-            holder.label.setText(entry.label);
             if (entry.header) {
+                holder.label.setText(entry.label);
                 return;
             }
+
+            holder.label.setMaxLines(entry.fullLabel ? Integer.MAX_VALUE : holder.maxLines);
+            holder.label.setEllipsize(entry.fullLabel ? null : holder.ellipsize);
+            holder.label.setText(entry.fullLabel ? wrapLabel(entry.label, entry.description) : entry.label);
+            String spoken = entry.description == null ? entry.label : entry.label + ", " + entry.description;
+            holder.itemView.setContentDescription(entry.fullLabel ? spoken : null);
+            TooltipCompat.setTooltipText(holder.itemView, entry.fullLabel && onClick != null ? spoken : null);
 
             if (holder.icon != null) {
                 boolean showIcon = entry.iconRes != 0 && !GameMenuLayout.STYLE_LIST.equals(style);
@@ -202,6 +218,17 @@ public final class GameMenuRenderer {
             if (onClick != null) {
                 holder.itemView.setOnClickListener(v -> onClick.onClick(entry));
             }
+        }
+
+        private static CharSequence wrapLabel(String label, String description) {
+            String shortcut = label.replace("+", "+\u200b");
+            if (description == null) {
+                return shortcut;
+            }
+            SpannableString text = new SpannableString(shortcut + "\n" + description);
+            text.setSpan(new RelativeSizeSpan(0.85f), shortcut.length() + 1, text.length(),
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            return text;
         }
 
         @Override

@@ -507,6 +507,11 @@ public class NvConnection {
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
+
+            // The user left during the wait, so the PC must not be asked to start the app again
+            if (attempts.isCancelled()) {
+                return false;
+            }
         } while (tryCount < 5);
 
         if (tryCount >= 5) {

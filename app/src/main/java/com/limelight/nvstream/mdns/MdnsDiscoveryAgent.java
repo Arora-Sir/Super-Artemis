@@ -25,17 +25,17 @@ public abstract class MdnsDiscoveryAgent {
         LimeLog.info("mDNS: "+name+" has "+v4Addrs.length+" IPv4 addresses");
         LimeLog.info("mDNS: "+name+" has "+v6Addrs.length+" IPv6 addresses");
 
+        // Ported from moonlight-stream/moonlight-android@d9b71678f: an announcement is untrusted input
+        if (port <= 0 || port > 65535) {
+            LimeLog.warning("mDNS: " + name + " announced an invalid port " + port);
+            return;
+        }
+
         Inet6Address v6GlobalAddr = getBestIpv6Address(v6Addrs);
 
         // Add a computer object for each IPv4 address reported by the PC
         for (Inet4Address v4Addr : v4Addrs) {
-            synchronized (computers) {
-                MdnsComputer computer = new MdnsComputer(name, v4Addr, v6GlobalAddr, port);
-                if (computers.add(computer)) {
-                    // This was a new entry
-                    listener.notifyComputerAdded(computer);
-                }
-            }
+            addAndNotify(new MdnsComputer(name, v4Addr, v6GlobalAddr, port));
         }
 
         // If there were no IPv4 addresses, use IPv6 for registration
@@ -43,12 +43,19 @@ public abstract class MdnsDiscoveryAgent {
             Inet6Address v6LocalAddr = getLocalAddress(v6Addrs);
 
             if (v6LocalAddr != null || v6GlobalAddr != null) {
-                MdnsComputer computer = new MdnsComputer(name, v6LocalAddr, v6GlobalAddr, port);
-                if (computers.add(computer)) {
-                    // This was a new entry
-                    listener.notifyComputerAdded(computer);
-                }
+                addAndNotify(new MdnsComputer(name, v6LocalAddr, v6GlobalAddr, port));
             }
+        }
+    }
+
+    // The listener runs outside the lock, so it can never block or deadlock the set
+    private void addAndNotify(MdnsComputer computer) {
+        boolean added;
+        synchronized (computers) {
+            added = computers.add(computer);
+        }
+        if (added) {
+            listener.notifyComputerAdded(computer);
         }
     }
 

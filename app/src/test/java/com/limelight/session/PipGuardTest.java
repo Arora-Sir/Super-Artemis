@@ -182,6 +182,15 @@ public class PipGuardTest {
     }
 
     @Test
+    public void aStoppedNetworkWaitResumesOnlyUnderAResumePolicy() {
+        assertTrue(PipGuard.shouldResumeAfterWaitStopped(true, false, true));
+        // Nothing was waiting, the user cancelled the wait, or the stream is set to end
+        assertFalse(PipGuard.shouldResumeAfterWaitStopped(false, false, true));
+        assertFalse(PipGuard.shouldResumeAfterWaitStopped(true, true, true));
+        assertFalse(PipGuard.shouldResumeAfterWaitStopped(true, false, false));
+    }
+
+    @Test
     public void theAssistantHoldLastsLongerThanTheFirstWindow() {
         assertFalse(PipGuard.assistantRecently(20_000, 10_000));
         assertTrue(PipGuard.assistantRecently(20_000, 10_000, PipGuard.ASSISTANT_HOLD_MS));

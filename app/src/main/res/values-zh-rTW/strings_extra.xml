@@ -578,6 +578,10 @@
     <string name="more_key_win_v">Win + V (剪貼簿歷程記錄)</string>
     <string name="more_key_win_shift_s">Win + Shift + S (剪取)</string>
     <string name="more_key_alt_tab">Alt + Tab</string>
+    <string name="more_key_alt_shift_tab">Alt + Shift + Tab (上一個視窗)</string>
+    <string name="more_key_win_tab">Win + Tab (工作檢視)</string>
+    <string name="more_key_desktop_left">Ctrl + Win + ← (上一個桌面)</string>
+    <string name="more_key_desktop_right">Ctrl + Win + → (下一個桌面)</string>
     <string name="more_key_ctrl_shift_esc">Ctrl + Shift + Esc (工作管理員)</string>
     <string name="more_key_ctrl_w">Ctrl + W (關閉分頁)</string>
     <string name="more_key_ctrl_t">Ctrl + T (新增分頁)</string>
@@ -684,4 +688,8 @@
     <string name="profile_manager_template_name">%1$s（新設定檔的起點）</string>
     <string name="profile_manager_template_is_set">新設定檔現在以 %1$s 為起點</string>
     <string name="profile_manager_template_cleared">新設定檔重新以目前設定為起點</string>
+    <string name="editor_undo">復原</string>
+    <string name="editor_discard_changes">要捨棄變更嗎？</string>
+    <string name="editor_keep_editing">繼續編輯</string>
+    <string name="editor_discard">捨棄</string>
 </resources>

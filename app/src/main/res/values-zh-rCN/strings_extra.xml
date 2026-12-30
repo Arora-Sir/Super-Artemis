@@ -601,6 +601,10 @@
     <string name="more_key_win_v">Win + V（剪贴板历史记录）</string>
     <string name="more_key_win_shift_s">Win + Shift + S（截图）</string>
     <string name="more_key_alt_tab">Alt + Tab</string>
+    <string name="more_key_alt_shift_tab">Alt + Shift + Tab（上一个窗口）</string>
+    <string name="more_key_win_tab">Win + Tab（任务视图）</string>
+    <string name="more_key_desktop_left">Ctrl + Win + ←（上一个桌面）</string>
+    <string name="more_key_desktop_right">Ctrl + Win + →（下一个桌面）</string>
     <string name="more_key_ctrl_shift_esc">Ctrl + Shift + Esc（任务管理器）</string>
     <string name="more_key_ctrl_w">Ctrl + W（关闭标签页）</string>
     <string name="more_key_ctrl_t">Ctrl + T（新建标签页）</string>
@@ -689,4 +693,8 @@
     <string name="profile_manager_template_name">%1$s（新配置文件的起点）</string>
     <string name="profile_manager_template_is_set">新配置文件现在以 %1$s 为起点</string>
     <string name="profile_manager_template_cleared">新配置文件重新以当前设置为起点</string>
+    <string name="editor_undo">撤消</string>
+    <string name="editor_discard_changes">要放弃更改吗？</string>
+    <string name="editor_keep_editing">继续编辑</string>
+    <string name="editor_discard">放弃</string>
 </resources>

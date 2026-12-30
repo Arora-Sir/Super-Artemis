@@ -164,13 +164,18 @@ public final class GestureBindingStore {
     // NOTE: Useful in mouse and trackpad modes. In direct touch mode Windows 11 already reads these swipes itself when they are left as Nothing.
     public static void applyWindowsPreset(SharedPreferences prefs) {
         SharedPreferences.Editor editor = prefs.edit();
-        editor.putString(new Slot(3, Kind.SWIPE_UP).prefKey(), combo(0x5B, 0x09));
-        editor.putString(new Slot(3, Kind.SWIPE_DOWN).prefKey(), combo(0x5B, 0x44));
-        editor.putString(new Slot(3, Kind.SWIPE_LEFT).prefKey(), combo(0xA4, 0xA0, 0x09));
-        editor.putString(new Slot(3, Kind.SWIPE_RIGHT).prefKey(), combo(0xA4, 0x09));
-        editor.putString(new Slot(4, Kind.SWIPE_LEFT).prefKey(), combo(0xA2, 0x5B, 0x25));
-        editor.putString(new Slot(4, Kind.SWIPE_RIGHT).prefKey(), combo(0xA2, 0x5B, 0x27));
+        applyWindowsPreset(editor::putString);
         editor.apply();
+    }
+
+    static void applyWindowsPreset(java.util.function.BiConsumer<String, String> put) {
+        put.accept(new Slot(3, Kind.SWIPE_UP).prefKey(), combo(0x5B, 0x09));
+        put.accept(new Slot(3, Kind.SWIPE_DOWN).prefKey(), combo(0x5B, 0x44));
+        put.accept(new Slot(3, Kind.SWIPE_LEFT).prefKey(), combo(0xA4, 0xA0, 0x09));
+        put.accept(new Slot(3, Kind.SWIPE_RIGHT).prefKey(), combo(0xA4, 0x09));
+        // NOTE: A Windows touchpad drags the desktops with the fingers, so a swipe to the left shows the desktop on the right.
+        put.accept(new Slot(4, Kind.SWIPE_LEFT).prefKey(), combo(0xA2, 0x5B, 0x27));
+        put.accept(new Slot(4, Kind.SWIPE_RIGHT).prefKey(), combo(0xA2, 0x5B, 0x25));
     }
 
     public static String customKeyBinding(String customKeyId) {

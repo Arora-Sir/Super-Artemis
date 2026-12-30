@@ -165,6 +165,19 @@ public final class GameMenuLayout {
         prefs.edit().putString(PREF_ADVANCED_KEYS, TextUtils.join(",", keys)).apply();
     }
 
+    static void saveEditor(SharedPreferences prefs, List<String> quick, Collection<String> hidden,
+                           Collection<String> advanced, String style, List<String> sections) {
+        List<String> advancedKeys = parse(TextUtils.join(",", advanced));
+        advancedKeys.removeIf(id -> keyId(id) == null);
+        prefs.edit()
+                .putString(PREF_QUICK_ITEMS, TextUtils.join(",", parse(TextUtils.join(",", quick))))
+                .putString(PREF_HIDDEN_ITEMS, TextUtils.join(",", parse(TextUtils.join(",", hidden), false)))
+                .putString(PREF_ADVANCED_KEYS, TextUtils.join(",", advancedKeys))
+                .putString(PREF_STYLE, normalizeStyle(style))
+                .putString(PREF_SECTION_ORDER, TextUtils.join(",", parseSectionOrder(TextUtils.join(",", sections))))
+                .apply();
+    }
+
     public static String getStyle(SharedPreferences prefs) {
         return normalizeStyle(prefs.getString(PREF_STYLE, STYLE_LIST));
     }

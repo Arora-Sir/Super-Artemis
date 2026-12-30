@@ -141,6 +141,8 @@ public final class NetworkResumer {
     }
 
     private void schedule() {
+        // A check asked for while another was in flight must not leave two timers running
+        main.removeCallbacks(check);
         main.postDelayed(check, ResumePlan.delayBeforeCheck(attempt));
     }
 

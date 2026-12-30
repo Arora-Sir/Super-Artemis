@@ -703,7 +703,8 @@ Volg de app met Obtainium voor automatische updatemeldingen zonder dit.</string>
     <string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
     <string name="game_menu_send_keys_shift_tab">Shift + Tab (Steam Overlay)</string>
     <string name="game_menu_send_keys_alt_enter">Alt + Enter</string>
-    <string name="game_menu_send_keys_win_shift_left">Win + Shift + Links (app naar ander bureaublad verplaatsen)</string>
+    <string name="game_menu_send_keys_win_shift_left">Win + Shift + ← (Venster naar linkermonitor verplaatsen)</string>
+    <string name="game_menu_send_keys_win_shift_right">Win + Shift + → (Venster naar rechtermonitor verplaatsen)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl+Alt+Shift+Q (streaming op pc afsluiten)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl+Alt+Shift+F1 (monitor wisselen)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl+Alt+Shift+F12 (monitor wisselen)</string>
@@ -1079,6 +1080,10 @@ Volg de app met Obtainium voor automatische updatemeldingen zonder dit.</string>
     <string name="more_key_win_v">Win + V (Klembordgeschiedenis)</string>
     <string name="more_key_win_shift_s">Win + Shift + S (Knipprogramma)</string>
     <string name="more_key_alt_tab">Alt + Tab</string>
+    <string name="more_key_alt_shift_tab">Alt + Shift + Tab (Vorig venster)</string>
+    <string name="more_key_win_tab">Win + Tab (Taakweergave)</string>
+    <string name="more_key_desktop_left">Ctrl + Win + ← (Vorig bureaublad)</string>
+    <string name="more_key_desktop_right">Ctrl + Win + → (Volgend bureaublad)</string>
     <string name="more_key_ctrl_shift_esc">Ctrl + Shift + Esc (Taakbeheer)</string>
     <string name="more_key_ctrl_w">Ctrl + W (Tabblad sluiten)</string>
     <string name="more_key_ctrl_t">Ctrl + T (Nieuw tabblad)</string>
@@ -1167,4 +1172,8 @@ Volg de app met Obtainium voor automatische updatemeldingen zonder dit.</string>
     <string name="profile_manager_template_name">%1$s (start voor nieuwe profielen)</string>
     <string name="profile_manager_template_is_set">Nieuwe profielen starten nu vanaf %1$s</string>
     <string name="profile_manager_template_cleared">Nieuwe profielen starten weer vanaf de huidige instellingen</string>
+    <string name="editor_undo">Ongedaan maken</string>
+    <string name="editor_discard_changes">Wijzigingen verwerpen?</string>
+    <string name="editor_keep_editing">Verder bewerken</string>
+    <string name="editor_discard">Verwerpen</string>
 </resources>

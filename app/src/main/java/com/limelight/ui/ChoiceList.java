@@ -27,26 +27,24 @@ public final class ChoiceList {
     private final Context context;
     private final LinearLayout list;
     private final LinearLayout root;
+    private final ScrollView scroll;
+    private View currentChoice;
     private final List<View> rows = new ArrayList<>();
     private final List<Entry> entries = new ArrayList<>();
     private boolean searchEnabled;
+    private InlineSearch search;
+    private Runnable addAction;
+    private TextView empty;
 
-    // What one choice is, kept so the Find panel can list it without reading the views
     private static final class Entry {
-        final int iconRes;
         final CharSequence label;
         final CharSequence subtitle;
-        final boolean checked;
         final List<Integer> keys;
-        final Runnable onPick;
 
-        Entry(int iconRes, CharSequence label, CharSequence subtitle, boolean checked, List<Integer> keys, Runnable onPick) {
-            this.iconRes = iconRes;
+        Entry(CharSequence label, CharSequence subtitle, List<Integer> keys) {
             this.label = label;
             this.subtitle = subtitle;
-            this.checked = checked;
             this.keys = keys;
-            this.onPick = onPick;
         }
     }
     private AlertDialog dialog;
@@ -58,7 +56,7 @@ public final class ChoiceList {
         list.setOrientation(LinearLayout.VERTICAL);
         int side = (int) Dialogs.dp(context, 8);
         list.setPadding(side, 0, side, side);
-        ScrollView scroll = new ScrollView(context);
+        scroll = new ScrollView(context);
         scroll.addView(list);
         root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -154,13 +152,20 @@ public final class ChoiceList {
             hint.setVisibility(View.VISIBLE);
         }
         row.findViewById(R.id.sa_choice_check).setVisibility(checked ? View.VISIBLE : View.INVISIBLE);
+        row.setSelected(checked);
+        if (checked) {
+            row.setBackgroundResource(R.drawable.bg_choice_selected);
+            if (currentChoice == null) {
+                currentChoice = row;
+            }
+        }
         row.setOnClickListener(v -> {
             dismiss();
             onPick.run();
         });
         row.setTag(label);
         rows.add(row);
-        entries.add(new Entry(iconRes, label, subtitle, checked, keys, onPick));
+        entries.add(new Entry(label, subtitle, keys));
         list.addView(row);
         return this;
     }
@@ -223,13 +228,16 @@ public final class ChoiceList {
             view.setMinHeight((int) Dialogs.dp(context, 48));
             view.setContentDescription(chip.detail != null ? chip.label + ", " + chip.detail : chip.label);
             view.setSelected(chip.checked);
+            if (chip.checked && currentChoice == null) {
+                currentChoice = view;
+            }
             view.setOnClickListener(v -> {
                 dismiss();
                 chip.onPick.run();
             });
             view.setTag(chip.label);
             rows.add(view);
-            entries.add(new Entry(0, chip.label, chip.detail, chip.checked, null, chip.onPick));
+            entries.add(new Entry(chip.label, chip.detail, null));
             LinearLayout.LayoutParams cell = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             if (i % columns != 0) {
                 cell.leftMargin = gap;
@@ -248,57 +256,96 @@ public final class ChoiceList {
         return this;
     }
 
-    // NOTE: Adds a Search row at the top of the list that opens the Find panel with every choice, found by name or by the keys pressed.
-    // NOTE: Picking a result closes both and runs that choice. The search never happens inside this dialog, where the keyboard would squeeze the list.
     public ChoiceList enableSearch() {
         searchEnabled = true;
         return this;
     }
 
-    private void addSearchRow() {
-        android.widget.Button search = FindPanel.openButton(context, R.string.find_search_row, this::openFind);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.setMargins((int) Dialogs.dp(context, 8), (int) Dialogs.dp(context, 4), (int) Dialogs.dp(context, 8), (int) Dialogs.dp(context, 8));
-        list.addView(search, 0, params);
+    public ChoiceList addAction(Runnable action) {
+        addAction = action;
+        return this;
     }
 
-    private void openFind() {
-        List<FindPanel.Item> found = new ArrayList<>();
-        List<Entry> source = new ArrayList<>();
-        CharSequence group = null;
-        for (int i = 0; i < list.getChildCount(); i++) {
-            View child = list.getChildAt(i);
-            int at = rows.indexOf(child);
-            if (at >= 0) {
-                Entry entry = entries.get(at);
-                found.add(new FindPanel.Item(String.valueOf(source.size()), entry.label, entry.iconRes, group != null ? group : entry.subtitle, entry.keys, entry.checked));
-                source.add(entry);
-            }
-            else if (CHIP_GRID_TAG.equals(child.getTag())) {
-                // The choices of a chip grid are found like rows, listed under the heading above the grid
-                LinearLayout grid = (LinearLayout) child;
-                for (int r = 0; r < grid.getChildCount(); r++) {
-                    LinearLayout line = (LinearLayout) grid.getChildAt(r);
-                    for (int c = 0; c < line.getChildCount(); c++) {
-                        int chipAt = rows.indexOf(line.getChildAt(c));
-                        if (chipAt >= 0) {
-                            Entry entry = entries.get(chipAt);
-                            found.add(new FindPanel.Item(String.valueOf(source.size()), entry.label, entry.iconRes, group != null ? group : entry.subtitle, entry.keys, entry.checked));
-                            source.add(entry);
-                        }
-                    }
-                }
-            }
-            else if (child instanceof TextView) {
-                group = ((TextView) child).getText();
+    private void installHeader() {
+        boolean hasKeys = false;
+        for (Entry entry : entries) {
+            if (entry.keys != null) {
+                hasKeys = true;
+                break;
             }
         }
-        FindPanel.show(context, found, false, item -> {
-            Entry entry = source.get(Integer.parseInt(item.id));
-            dismiss();
-            entry.onPick.run();
-            return true;
-        });
+        search = new InlineSearch(context, hasKeys, this::filterRows);
+        if (addAction != null) {
+            search.addAction(R.drawable.ic_gm_add, R.string.key_picker_add, addAction);
+        }
+        root.addView(search, 0);
+        empty = new TextView(context);
+        empty.setText(R.string.find_no_results);
+        empty.setGravity(android.view.Gravity.CENTER);
+        empty.setPadding(0, (int) Dialogs.dp(context, 16), 0, (int) Dialogs.dp(context, 16));
+        empty.setVisibility(View.GONE);
+        root.addView(empty);
+    }
+
+    private void filterRows() {
+        TextView section = null;
+        View divider = null;
+        boolean any = false;
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View child = list.getChildAt(i);
+            boolean matched;
+            int at = rows.indexOf(child);
+            if (at >= 0) {
+                matched = filterRow(child, entries.get(at), section);
+            } else if (CHIP_GRID_TAG.equals(child.getTag())) {
+                matched = filterChips((LinearLayout) child, section);
+            } else if (child instanceof TextView) {
+                section = (TextView) child;
+                section.setVisibility(View.GONE);
+                continue;
+            } else {
+                divider = child;
+                divider.setVisibility(View.GONE);
+                continue;
+            }
+            if (matched) {
+                if (section != null) {
+                    section.setVisibility(View.VISIBLE);
+                }
+                if (divider != null) {
+                    divider.setVisibility(View.VISIBLE);
+                }
+                any = true;
+            }
+        }
+        empty.setVisibility(search.isOpen() && !any ? View.VISIBLE : View.GONE);
+        scroll.scrollTo(0, 0);
+    }
+
+    private boolean filterChips(LinearLayout grid, TextView section) {
+        boolean any = false;
+        for (int r = 0; r < grid.getChildCount(); r++) {
+            LinearLayout line = (LinearLayout) grid.getChildAt(r);
+            boolean some = false;
+            for (int c = 0; c < line.getChildCount(); c++) {
+                View chip = line.getChildAt(c);
+                int at = rows.indexOf(chip);
+                if (at >= 0) {
+                    some |= filterRow(chip, entries.get(at), section);
+                }
+            }
+            line.setVisibility(some ? View.VISIBLE : View.GONE);
+            any |= some;
+        }
+        grid.setVisibility(any ? View.VISIBLE : View.GONE);
+        return any;
+    }
+
+    private boolean filterRow(View row, Entry entry, TextView section) {
+        boolean visible = search.matches(entry.label, entry.subtitle, entry.keys)
+                || (section != null && search.matches(section.getText(), null, entry.keys));
+        row.setVisibility(visible ? View.VISIBLE : View.GONE);
+        return visible;
     }
 
     public void dismiss() {
@@ -309,9 +356,27 @@ public final class ChoiceList {
 
     public AlertDialog show() {
         if (searchEnabled) {
-            addSearchRow();
+            installHeader();
+        }
+        if (currentChoice != null) {
+            scroll.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                @Override
+                public void onLayoutChange(View view, int left, int top, int right, int bottom,
+                                           int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                    scroll.removeOnLayoutChangeListener(this);
+                    android.graphics.Rect bounds = new android.graphics.Rect();
+                    currentChoice.getDrawingRect(bounds);
+                    scroll.offsetDescendantRectToMyCoords(currentChoice, bounds);
+                    if (bounds.bottom > scroll.getHeight()) {
+                        scroll.scrollTo(0, bounds.top);
+                    }
+                }
+            });
         }
         dialog = Dialogs.show(builder, Dialogs.WIDTH_STANDARD_DP);
+        if (search != null) {
+            search.attach(dialog);
+        }
         return dialog;
     }
 }

@@ -138,10 +138,15 @@ public final class FlowRunner {
                     sink.keyDown(codes[i], KeyTiming.downModifier(codes[i], modifiers));
                     modifiers |= KeyboardTranslator.getModifier(codes[i]);
                 }
-                sleeper.sleep(KeyTiming.holdMs(codes));
-                for (int i = codes.length - 1; i >= 0; i--) {
-                    modifiers &= (byte) ~KeyboardTranslator.getModifier(codes[i]);
-                    sink.keyUp(codes[i], modifiers);
+                try {
+                    sleeper.sleep(KeyTiming.holdMs(codes));
+                }
+                finally {
+                    // A cancel interrupts the hold, and the PC must still see the keys come up
+                    for (int i = codes.length - 1; i >= 0; i--) {
+                        modifiers &= (byte) ~KeyboardTranslator.getModifier(codes[i]);
+                        sink.keyUp(codes[i], modifiers);
+                    }
                 }
                 break;
             }

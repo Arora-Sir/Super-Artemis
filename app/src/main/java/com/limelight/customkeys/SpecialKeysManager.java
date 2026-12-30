@@ -18,15 +18,17 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.limelight.R;
 import com.limelight.ui.Dialogs;
+import com.limelight.ui.EditorDraft;
+import com.limelight.ui.InlineSearch;
 import com.limelight.ui.DragReorder;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
-// NOTE: Manages every special key in one list: the built-in keys (hide, change icon) and the user's own keys (edit, delete), all reorderable.
-// NOTE: Hidden built-in keys wait in their own section to be shown again. Every change is saved at once, so back simply closes the dialog.
-// NOTE: Used from Settings and from the in-stream Send special keys menu, so keys can be changed without leaving a stream.
+// Manages the built-in and custom keys without updating the stored lists until Save.
 public final class SpecialKeysManager {
     private SpecialKeysManager() {
     }
@@ -34,84 +36,211 @@ public final class SpecialKeysManager {
     public static void show(Context context, Runnable onClosed) {
         try {
             CustomKeyStore.load(context);
-        }
-        catch (CustomKeyStore.FormatException e) {
+        } catch (CustomKeyStore.FormatException e) {
             showUnreadable(context, onClosed);
             return;
         }
+        new Session(context).show(onClosed);
+    }
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(context);
-        Context dialogContext = builder.getContext();
-        final KeyNames names = new KeyNames(context);
-        final List<CustomKey> visible = new ArrayList<>();
-        final List<CustomKey> hidden = new ArrayList<>();
+    private static final class Snapshot {
+        final List<CustomKey> visible;
+        final List<CustomKey> previousHidden;
+        final Set<String> hidden;
 
-        RecyclerView list = new RecyclerView(dialogContext);
-        list.setLayoutManager(new LinearLayoutManager(dialogContext));
-        int side = (int) Dialogs.dp(dialogContext, 12);
-        list.setPadding(side, 0, side, side);
-        list.setClipToPadding(false);
-        list.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                (int) (context.getResources().getDisplayMetrics().heightPixels * 0.5f)));
+        Snapshot(List<CustomKey> visible, List<CustomKey> previousHidden, Set<String> hidden) {
+            this.visible = new ArrayList<>(visible);
+            this.previousHidden = new ArrayList<>(previousHidden);
+            this.hidden = new LinkedHashSet<>(hidden);
+        }
 
-        final Adapter adapter = new Adapter(context, names, visible, hidden);
-        final Runnable reload = () -> {
+        private List<CustomKey> all() {
+            List<CustomKey> keys = new ArrayList<>(visible);
+            keys.addAll(previousHidden);
+            return keys;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (!(other instanceof Snapshot)) {
+                return false;
+            }
+            Snapshot snapshot = (Snapshot) other;
+            return visible.size() == snapshot.visible.size() && hidden.equals(snapshot.hidden)
+                    && CustomKeyStore.toJson(all()).equals(CustomKeyStore.toJson(snapshot.all()));
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * visible.size() + hidden.hashCode();
+        }
+    }
+
+    private static final class Session {
+        final Context context;
+        final KeyNames names;
+        final List<CustomKey> visible;
+        final List<CustomKey> previousHidden;
+        final Set<String> hidden = new LinkedHashSet<>();
+        final EditorDraft<Snapshot> draft;
+        final List<CustomKey> shown = new ArrayList<>();
+        final List<CustomKey> shownPreviouslyHidden = new ArrayList<>();
+        RecyclerView list;
+        Adapter adapter;
+        InlineSearch search;
+        ItemTouchHelper touchHelper;
+
+        Session(Context context) {
+            this.context = context;
+            names = new KeyNames(context);
+            visible = SpecialKeys.visible(context);
+            previousHidden = SpecialKeys.hiddenBuiltIns(context);
+            for (CustomKey key : previousHidden) {
+                hidden.add(key.id);
+            }
+            draft = new EditorDraft<>(this::snapshot, this::restore);
+        }
+
+        Snapshot snapshot() {
+            return new Snapshot(visible, previousHidden, hidden);
+        }
+
+        void restore(Snapshot snapshot) {
             visible.clear();
-            visible.addAll(SpecialKeys.visible(context));
+            visible.addAll(snapshot.visible);
+            previousHidden.clear();
+            previousHidden.addAll(snapshot.previousHidden);
             hidden.clear();
-            hidden.addAll(SpecialKeys.hiddenBuiltIns(context));
-            adapter.notifyDataSetChanged();
-        };
-        adapter.reload = reload;
-        reload.run();
-        list.setAdapter(adapter);
+            hidden.addAll(snapshot.hidden);
+            refresh();
+        }
 
-        final ItemTouchHelper[] touchHelper = new ItemTouchHelper[1];
-        adapter.dragStarter = holder -> touchHelper[0].startDrag(holder);
-        // Only shown keys can be reordered, the hidden section stays put. The order is saved once per drag instead of on every step.
-        touchHelper[0] = DragReorder.attach(list, true, position -> position < visible.size(), (from, to) -> {
-            DragReorder.moveItem(visible, from, to);
-            adapter.notifyItemMoved(from, to);
-            return true;
-        }, () -> SpecialKeys.saveOrder(context, visible));
+        void show(Runnable onClosed) {
+            AlertDialog.Builder builder = new AlertDialog.Builder(context);
+            Context themed = builder.getContext();
+            list = new RecyclerView(themed);
+            list.setLayoutManager(new LinearLayoutManager(themed));
+            int side = (int) Dialogs.dp(themed, 12);
+            list.setPadding(side, 0, side, side);
+            list.setClipToPadding(false);
+            list.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    (int) (context.getResources().getDisplayMetrics().heightPixels * 0.5f)));
 
-        builder.setCustomTitle(Dialogs.header(dialogContext, R.drawable.ic_sa_keyboard,
-                        context.getString(R.string.custom_keys_title), context.getString(R.string.special_keys_hint)))
-                .setView(list)
-                .setPositiveButton(R.string.custom_key_add, null)
-                .setNeutralButton(R.string.special_keys_reset, null)
-                .setOnDismissListener(d -> {
-                    if (onClosed != null) {
-                        onClosed.run();
-                    }
-                });
-        AlertDialog dialog = Dialogs.show(builder, Dialogs.WIDTH_STANDARD_DP);
-        // Adding and resetting open on top, so the manager stays open instead of closing like a normal dialog button
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> CustomKeyEditor.show(context, null, key -> {
-            CustomKey saved;
-            try {
-                saved = CustomKeyStore.upsert(context, key);
-            }
-            catch (CustomKeyStore.FormatException e) {
-                return;
-            }
-            reload.run();
-            // The new key is the last one, which is far below the visible part of a long list
-            for (int i = 0; i < visible.size(); i++) {
-                if (visible.get(i).id.equals(saved.id)) {
-                    list.scrollToPosition(i);
-                    break;
+            adapter = new Adapter(this);
+            list.setAdapter(adapter);
+            search = new InlineSearch(themed, true, this::refresh);
+            search.addAction(R.drawable.ic_gm_add, R.string.custom_key_add,
+                    () -> CustomKeyEditor.show(context, null, this::add));
+            search.addAction(R.drawable.ic_sa_restart_alt, R.string.special_keys_reset, this::resetBuiltIns);
+            refresh();
+            touchHelper = DragReorder.attach(list, true,
+                    position -> !search.isOpen() && position < visible.size(),
+                    (from, to) -> {
+                        DragReorder.moveItem(visible, from, to);
+                        DragReorder.moveItem(shown, from, to);
+                        adapter.notifyItemMoved(from, to);
+                        return true;
+                    }, draft::changed);
+
+            builder.setCustomTitle(Dialogs.header(themed, R.drawable.ic_sa_keyboard,
+                            context.getString(R.string.custom_keys_title), context.getString(R.string.special_keys_hint)))
+                    .setView(search.withContent(list))
+                    .setPositiveButton(R.string.game_menu_editor_save, (dialog, which) -> {
+                        Snapshot saved = snapshot();
+                        SpecialKeys.saveDraft(context, saved.all(), saved.hidden);
+                    })
+                    .setNeutralButton(R.string.editor_undo, null)
+                    .setNegativeButton(R.string.game_menu_cancel, null)
+                    .setOnDismissListener(dialog -> {
+                        if (onClosed != null) {
+                            onClosed.run();
+                        }
+                    });
+            draft.bind(Dialogs.show(builder, Dialogs.WIDTH_STANDARD_DP), search);
+        }
+
+        void refresh() {
+            shown.clear();
+            shownPreviouslyHidden.clear();
+            for (CustomKey key : visible) {
+                if (search.matches(key.name, names.describe(key.keys), key.keys)) {
+                    shown.add(key);
                 }
             }
-        }));
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> new AlertDialog.Builder(context)
-                .setMessage(R.string.special_keys_reset_confirm)
-                .setPositiveButton(R.string.special_keys_reset, (d, which) -> {
-                    SpecialKeys.resetBuiltIns(context);
-                    reload.run();
-                })
-                .setNegativeButton(R.string.game_menu_cancel, null)
-                .show());
+            for (CustomKey key : previousHidden) {
+                if (search.matches(key.name, names.describe(key.keys), key.keys)
+                        || search.matches(key.name, context.getString(R.string.special_keys_hidden_header), key.keys)) {
+                    shownPreviouslyHidden.add(key);
+                }
+            }
+            adapter.notifyDataSetChanged();
+        }
+
+        void changed() {
+            draft.changed();
+            refresh();
+        }
+
+        void toggleHidden(CustomKey key) {
+            if (!hidden.remove(key.id)) {
+                hidden.add(key.id);
+            }
+            changed();
+        }
+
+        void edit(CustomKey key) {
+            if (BuiltInKeys.isBuiltIn(key.id)) {
+                BuiltInKeys.Def def = BuiltInKeys.find(key.id);
+                IconPicker.showForBuiltIn(context, key, icon -> {
+                    CustomKey edited = new CustomKey(key.id, key.name, false, icon == null ? def.icon : icon, key.keys);
+                    replace(key, edited);
+                });
+            } else {
+                CustomKeyEditor.show(context, key, edited -> replace(key, edited));
+            }
+        }
+
+        void replace(CustomKey key, CustomKey edited) {
+            List<CustomKey> owner = previousHidden.contains(key) ? previousHidden : visible;
+            int position = owner.indexOf(key);
+            if (position >= 0) {
+                owner.set(position, edited);
+                changed();
+            }
+        }
+
+        void add(CustomKey key) {
+            List<CustomKey> custom = customKeys();
+            CustomKey added = CustomKeyStore.upsert(custom, key);
+            visible.add(added);
+            search.close();
+            changed();
+            list.scrollToPosition(visible.size() - 1);
+        }
+
+        List<CustomKey> customKeys() {
+            List<CustomKey> custom = new ArrayList<>();
+            for (CustomKey key : visible) {
+                if (!BuiltInKeys.isBuiltIn(key.id)) {
+                    custom.add(key);
+                }
+            }
+            return custom;
+        }
+
+        void resetBuiltIns() {
+            List<CustomKey> custom = customKeys();
+            visible.clear();
+            previousHidden.clear();
+            hidden.clear();
+            List<CustomKey> more = new ArrayList<>();
+            for (BuiltInKeys.Def def : BuiltInKeys.ALL) {
+                (def.more ? more : visible).add(SpecialKeys.builtIn(context, def, Collections.emptyMap()));
+            }
+            visible.addAll(custom);
+            visible.addAll(more);
+            changed();
+        }
     }
 
     private static void showUnreadable(Context context, Runnable onClosed) {
@@ -130,27 +259,14 @@ public final class SpecialKeysManager {
                 .show();
     }
 
-    private interface DragStarter {
-        void startDrag(RecyclerView.ViewHolder holder);
-    }
-
-    // Shown keys first, then a "Hidden built-in keys" label and the hidden keys
     private static final class Adapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         private static final int TYPE_KEY = 0;
         private static final int TYPE_HEADER = 1;
 
-        private final Context context;
-        private final KeyNames names;
-        private final List<CustomKey> visible;
-        private final List<CustomKey> hidden;
-        DragStarter dragStarter;
-        Runnable reload;
+        private final Session session;
 
-        Adapter(Context context, KeyNames names, List<CustomKey> visible, List<CustomKey> hidden) {
-            this.context = context;
-            this.names = names;
-            this.visible = visible;
-            this.hidden = hidden;
+        Adapter(Session session) {
+            this.session = session;
         }
 
         static final class KeyHolder extends RecyclerView.ViewHolder {
@@ -172,7 +288,7 @@ public final class SpecialKeysManager {
 
         @Override
         public int getItemViewType(int position) {
-            return position == visible.size() && !hidden.isEmpty() ? TYPE_HEADER : TYPE_KEY;
+            return position == session.shown.size() && !session.shownPreviouslyHidden.isEmpty() ? TYPE_HEADER : TYPE_KEY;
         }
 
         @NonNull
@@ -195,64 +311,39 @@ public final class SpecialKeysManager {
                 return;
             }
             KeyHolder holder = (KeyHolder) viewHolder;
-            boolean isHidden = position > visible.size();
-            CustomKey key = isHidden ? hidden.get(position - visible.size() - 1) : visible.get(position);
+            boolean inHiddenSection = position > session.shown.size();
+            CustomKey key = inHiddenSection
+                    ? session.shownPreviouslyHidden.get(position - session.shown.size() - 1)
+                    : session.shown.get(position);
             boolean builtIn = BuiltInKeys.isBuiltIn(key.id);
+            boolean hidden = session.hidden.contains(key.id);
+            Context context = session.context;
 
             holder.icon.setImageResource(IconCatalog.drawableFor(key.icon));
             holder.name.setText(key.name);
-            // A flow shows its steps, a shortcut shows its keys
-            String combo = key.isSingleCombo() ? names.describe(key.keys) : CustomKeyEditor.summary(context, names, key);
+            String combo = key.isSingleCombo() ? session.names.describe(key.keys)
+                    : CustomKeyEditor.summary(context, session.names, key);
             holder.combo.setText(builtIn ? context.getString(R.string.special_key_built_in, combo) : combo);
-            holder.itemView.setAlpha(isHidden ? 0.6f : 1f);
-            holder.handle.setVisibility(isHidden ? View.INVISIBLE : View.VISIBLE);
-
-            // The eye shows the key's state like the menu editor: open while it is shown, crossed while it is hidden
-            if (isHidden) {
-                holder.action.setImageResource(R.drawable.ic_sa_visibility_off);
-                holder.action.setContentDescription(context.getString(R.string.special_key_show));
-                holder.action.setOnClickListener(v -> {
-                    SpecialKeys.setHidden(context, key.id, false);
-                    reload.run();
-                });
-                holder.itemView.setOnClickListener(null);
-                holder.itemView.setClickable(false);
-                return;
-            }
+            holder.itemView.setAlpha(hidden ? 0.6f : 1f);
+            boolean canDrag = !inHiddenSection && !session.search.isOpen();
+            holder.handle.setVisibility(canDrag ? View.VISIBLE : View.INVISIBLE);
+            holder.itemView.setOnClickListener(view -> session.edit(key));
 
             if (builtIn) {
-                holder.action.setImageResource(R.drawable.ic_sa_visibility);
-                holder.action.setContentDescription(context.getString(R.string.special_key_hide));
-                holder.action.setOnClickListener(v -> {
-                    SpecialKeys.setHidden(context, key.id, true);
-                    reload.run();
-                });
-                holder.itemView.setOnClickListener(v -> KeyEditActions.edit(context, key.id, reload));
-            }
-            else {
+                holder.action.setImageResource(hidden ? R.drawable.ic_sa_visibility_off : R.drawable.ic_sa_visibility);
+                holder.action.setContentDescription(context.getString(hidden ? R.string.special_key_show : R.string.special_key_hide));
+                holder.action.setOnClickListener(view -> session.toggleHidden(key));
+            } else {
                 holder.action.setImageResource(R.drawable.ic_sa_delete);
                 holder.action.setContentDescription(context.getString(R.string.custom_key_delete));
-                holder.action.setOnClickListener(v -> new AlertDialog.Builder(context)
-                        .setCustomTitle(Dialogs.header(context, R.drawable.ic_sa_delete,
-                                context.getString(R.string.custom_key_delete_confirm, key.name), null))
-                        .setPositiveButton(R.string.custom_key_delete, (d, which) -> {
-                            List<CustomKey> custom = CustomKeyStore.loadOrEmpty(context);
-                            for (int i = 0; i < custom.size(); i++) {
-                                if (custom.get(i).id.equals(key.id)) {
-                                    custom.remove(i);
-                                    break;
-                                }
-                            }
-                            CustomKeyStore.save(context, custom);
-                            reload.run();
-                        })
-                        .setNegativeButton(R.string.game_menu_cancel, null)
-                        .show());
-                holder.itemView.setOnClickListener(v -> KeyEditActions.edit(context, key.id, reload));
+                holder.action.setOnClickListener(view -> {
+                    session.visible.remove(key);
+                    session.changed();
+                });
             }
-            holder.handle.setOnTouchListener((v, event) -> {
-                if (event.getActionMasked() == MotionEvent.ACTION_DOWN && dragStarter != null) {
-                    dragStarter.startDrag(holder);
+            holder.handle.setOnTouchListener((view, event) -> {
+                if (canDrag && event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                    session.touchHelper.startDrag(holder);
                 }
                 return false;
             });
@@ -260,7 +351,7 @@ public final class SpecialKeysManager {
 
         @Override
         public int getItemCount() {
-            return visible.size() + (hidden.isEmpty() ? 0 : hidden.size() + 1);
+            return session.shown.size() + (session.shownPreviouslyHidden.isEmpty() ? 0 : session.shownPreviouslyHidden.size() + 1);
         }
     }
 }

@@ -30,6 +30,8 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.binding.input.ControllerHandler;
 import com.limelight.nvstream.NvConnection;
+import com.limelight.ui.Dialogs;
+import com.limelight.ui.InlineSearch;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.utils.KeyConfigHelper;
 import com.limelight.utils.KeyMapper;
@@ -504,9 +506,28 @@ public class KeyBoardController {
 
             AlertDialog.Builder builder = new AlertDialog.Builder(context);
             builder.setTitle(context.getString(R.string.keyboard_select_keys));
-            builder.setMultiChoiceItems(keyNames, checkedItems, (dialog, which, isChecked) -> {
-                checkedItems[which] = isChecked;
+            Context dialogContext = builder.getContext();
+            android.widget.LinearLayout rows = new android.widget.LinearLayout(dialogContext);
+            rows.setOrientation(android.widget.LinearLayout.VERTICAL);
+            android.widget.ScrollView scroll = new android.widget.ScrollView(dialogContext);
+            scroll.addView(rows);
+            for (int i = 0; i < keyNames.length; i++) {
+                final int index = i;
+                android.widget.CheckBox checkbox = new android.widget.CheckBox(dialogContext);
+                checkbox.setText(keyNames[i]);
+                checkbox.setMinHeight((int) Dialogs.dp(dialogContext, 48));
+                checkbox.setOnCheckedChangeListener((view, checked) -> checkedItems[index] = checked);
+                rows.addView(checkbox);
+            }
+            InlineSearch[] search = new InlineSearch[1];
+            search[0] = new InlineSearch(dialogContext, false, () -> {
+                for (int i = 0; i < keyNames.length; i++) {
+                    rows.getChildAt(i).setVisibility(search[0].matches(keyNames[i], null, null)
+                            ? View.VISIBLE : View.GONE);
+                }
+                scroll.scrollTo(0, 0);
             });
+            builder.setView(search[0].withContent(scroll));
 
             builder.setPositiveButton(context.getString(R.string.keyboard_add), (dialog, which) -> {
                 DisplayMetrics screen = context.getResources().getDisplayMetrics();
@@ -691,7 +712,7 @@ public class KeyBoardController {
             });
 
             builder.setNegativeButton(context.getString(R.string.cancel), null);
-            builder.show();
+            search[0].attach(Dialogs.show(builder, Dialogs.WIDTH_STANDARD_DP));
 
         } catch (Exception e) {
             LimeLog.warning("Error loading keyboard configuration: " + e.getMessage());

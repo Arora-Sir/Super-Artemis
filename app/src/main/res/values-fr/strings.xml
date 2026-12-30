@@ -360,7 +360,8 @@
     <string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
     <string name="game_menu_send_keys_shift_tab">Shift + Tab (Overlay Steam)</string>
     <string name="game_menu_send_keys_alt_enter">Alt + Entrée</string>
-    <string name="game_menu_send_keys_win_shift_left">Win + Maj + Gauche (Déplacer l\'application entre les bureaux)</string>
+    <string name="game_menu_send_keys_win_shift_left">Win + Shift + ← (Déplacer la fenêtre vers le moniteur de gauche)</string>
+    <string name="game_menu_send_keys_win_shift_right">Win + Shift + → (Déplacer la fenêtre vers le moniteur de droite)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl+Alt+Shift+Q (PC Quitter le streaming)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl+Alt+Shift+F1 (Changer de moniteur)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl+Alt+Shift+F12 (Changer de moniteur)</string>

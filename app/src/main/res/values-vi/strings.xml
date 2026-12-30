@@ -371,7 +371,8 @@
     <string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
     <string name="game_menu_send_keys_shift_tab">Shift + Tab (Steam Overlay)</string>
     <string name="game_menu_send_keys_alt_enter">Alt + Enter</string>
-    <string name="game_menu_send_keys_win_shift_left">Win + shift + left (Di chuyển ứng dụng giữa các Màn hình)</string>
+    <string name="game_menu_send_keys_win_shift_left">Win + Shift + ← (Di chuyển cửa sổ sang màn hình bên trái)</string>
+    <string name="game_menu_send_keys_win_shift_right">Win + Shift + → (Di chuyển cửa sổ sang màn hình bên phải)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl+Alt+Shift+Q (PC Thoát Phát trực tuyến)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl+Alt+Shift+F1 (Chuyển Màn hình)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl+Alt+Shift+F12 (Chuyển Màn hình)</string>

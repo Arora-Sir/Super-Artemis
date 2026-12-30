@@ -42,7 +42,59 @@ public final class KeyLabels {
         if (BuiltInKeys.isBuiltIn(key.id)) {
             return name;
         }
-        return combo + " (" + name + ")";
+        String detail = detailForCombo(combo, name);
+        return detail == null ? combo : combo + " (" + detail + ")";
+    }
+
+    public static final class MenuLabel {
+        public final String shortcut;
+        public final String detail;
+
+        MenuLabel(String shortcut, String detail) {
+            this.shortcut = shortcut;
+            this.detail = detail;
+        }
+    }
+
+    public static MenuLabel menuLabel(Context context, CustomKey key) {
+        KeyNames names = names(context);
+        if (!key.isSingleCombo()) {
+            return new MenuLabel(displayLabel(context, names, key), null);
+        }
+        String combo = names.describe(key.keys);
+        if (combo.isEmpty()) {
+            return new MenuLabel(displayLabel(context, names, key), null);
+        }
+        String name = key.name == null ? "" : key.name.trim();
+        return new MenuLabel(combo, detailForCombo(combo, name));
+    }
+
+    private static String detailForCombo(String combo, String name) {
+        if (name.isEmpty() || sameCombo(combo, name)) {
+            return null;
+        }
+        String brackets = name.replace('（', '(').replace('）', ')');
+        int open = brackets.indexOf('(');
+        if (open > 0 && brackets.endsWith(")")) {
+            String first = name.substring(0, open).trim();
+            String second = name.substring(open + 1, name.length() - 1).trim();
+            if (sameCombo(combo, first)) {
+                return second.isEmpty() ? null : second;
+            }
+            if (sameCombo(combo, second)) {
+                return first;
+            }
+        }
+        return name;
+    }
+
+    private static boolean sameCombo(String first, String second) {
+        return normalizeCombo(first).equals(normalizeCombo(second));
+    }
+
+    private static String normalizeCombo(String text) {
+        return text.toLowerCase(Locale.ROOT).replaceAll("\\s+", "")
+                .replace("←", "left").replace("→", "right").replace("↑", "up").replace("↓", "down");
     }
 
     // What the picker lists show, so a single shortcut reads "Key: ..." and a sequence reads "Flow: ..."

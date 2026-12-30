@@ -2407,7 +2407,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         }
 
         // Report rate is restricted to <= 200 Hz without the HIGH_SAMPLING_RATE_SENSORS permission
-        reportRateHz = (short) Math.min(200, reportRateHz);
+        reportRateHz = (short) Math.min(200, reportRateHz & 0xFFFF);
 
         for (int i = 0; i < inputDeviceContexts.size() + usbDeviceContexts.size(); i++) {
             InputDeviceContext deviceContext;
@@ -3250,26 +3250,32 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             @TargetApi(Build.VERSION_CODES.S)
             @Override
             public void run() {
-                LightState lightState = new LightState.Builder().setColor(ledArgbValue).build();
+                // A controller that just disconnected makes the lights service throw
+                try {
+                    LightState lightState = new LightState.Builder().setColor(ledArgbValue).build();
 
-                // Set the RGB value for each RGB-controllable LED on the device
-                boolean hasRgbLight = false;
-                LightsRequest.Builder lightsRequestBuilder = new LightsRequest.Builder();
-                for (Light light : inputDevice.getLightsManager().getLights()) {
-                    if (light.hasRgbControl()) {
-                        lightsRequestBuilder.addLight(light, lightState);
-                        hasRgbLight = true;
+                    // Set the RGB value for each RGB-controllable LED on the device
+                    boolean hasRgbLight = false;
+                    LightsRequest.Builder lightsRequestBuilder = new LightsRequest.Builder();
+                    for (Light light : inputDevice.getLightsManager().getLights()) {
+                        if (light.hasRgbControl()) {
+                            lightsRequestBuilder.addLight(light, lightState);
+                            hasRgbLight = true;
+                        }
+                    }
+
+                    if (hasRgbLight) {
+                        // Create a new light session if one doesn't already exist
+                        if (lightsSession == null) {
+                            lightsSession = inputDevice.getLightsManager().openSession();
+                        }
+
+                        // Apply the LED changes
+                        lightsSession.requestLights(lightsRequestBuilder.build());
                     }
                 }
-
-                if (hasRgbLight) {
-                    // Create a new light session if one doesn't already exist
-                    if (lightsSession == null) {
-                        lightsSession = inputDevice.getLightsManager().openSession();
-                    }
-
-                    // Apply the LED changes
-                    lightsSession.requestLights(lightsRequestBuilder.build());
+                catch (RuntimeException e) {
+                    LimeLog.warning("Failed to set the controller light: " + e.getMessage());
                 }
             }
         };

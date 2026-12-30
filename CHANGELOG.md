@@ -6,8 +6,38 @@ All notable changes to Super Artemis are listed here. The format follows [Keep a
 
 ### Added
 
+- Win + Shift + Right moves the current window to the right monitor. The matching left shortcut now names the left monitor.
+- The special keys manager, gesture editor, menu editor, quick-action bar editor and custom key editor keep edits in a draft with Save, Undo and a discard prompt.
+
+### Changed
+
+- Long key and action lists put Search and available actions in a fixed icon header. Search filters inside the list, with press-the-keys mode where key codes are available.
+- Send special keys places Search, Add and Manage beside the title. Shortcut labels wrap at key boundaries and show descriptions below the keys.
+
+### Fixed
+
+- Gesture pickers highlight and scroll to the selected choice. Windows preset shortcuts match their named key when available and remain usable if the matching key is hidden (BUG-091).
+- A named shortcut such as Win + Tab (Recent Apps) only displays its key chord once.
+
+## [1.3.1] - 2026-12-27
+
+### Added
+
 - A connection error box now has a Retry button that starts the same stream again.
+- New special keys for the previous and next virtual desktop, Task view and the previous window, listed under More keys, so any gesture, button or bar can use them.
+- Search in the lists that had none: the Send special keys menu, the special keys manager, the menu editor, the App action step of a custom key and the on-screen keyboard's Select Keys to Add.
 - `scripts/public_scan.py` checks what a push would publish for personal data, and the pre-push hook runs it.
+
+### Security
+
+These are ports of fixes from moonlight-stream/moonlight-android, adapted to this code.
+
+- The app no longer follows redirects from a host, and it refuses host replies over 16 MB, or over 256 KB for the status reply.
+- Host replies are read more strictly. A missing or unfinished root element, deep nesting or a bad number is reported as an error instead of crashing.
+- A PC only counts as paired when it answers over HTTPS.
+- Addresses a host reports must be plain IP addresses, and ports outside 1 to 65535 are refused, also in network discovery.
+- Failed memory allocations in the native video and audio callbacks no longer crash the app.
+- The network discovery library jmDNS is updated from 3.6.2 to 3.6.5.
 
 ### Changed
 
@@ -16,9 +46,16 @@ All notable changes to Super Artemis are listed here. The format follows [Keep a
 
 ### Fixed
 
+- Use Windows touchpad swipes now switches virtual desktops in the same direction as a Windows touchpad, so a swipe to the left shows the desktop on the right (BUG-090). Tap that row again to update swipes set by an earlier version.
 - A PC that was short of CPU no longer makes the first connection fail while it is still working on it (BUG-083).
 - Leaving while a stream was still starting no longer lets it come up in the background (BUG-084).
-- A stream that ended with the screen off now reconnects when the screen turns on again. The screen on broadcast could arrive while the lock screen still read locked, and no unlock broadcast followed on the Tab, so the wait never ended. It now checks again for 10 seconds after the screen turns on (BUG-051, BUG-054).
+- A stream that ended with the screen off now reconnects when the screen turns on again. The screen on broadcast could arrive while the lock screen still read locked, and no unlock broadcast followed on the Tab, so the wait never ended. It now checks again for 10 seconds after the screen turns on (BUG-051, BUG-054). A stream that was in picture-in-picture when the screen turned off still does not come back.
+- Turning the screen off or leaving while a dropped stream waits for the network now reconnects on return, unless the stream is set to end (BUG-086).
+- Cancelling a special key during a shortcut no longer leaves its keys held on the PC (BUG-087).
+- Leaving while the app retries a launch request no longer asks the PC to start the app again (BUG-088).
+- The reconnect wait no longer runs two sets of timers after Reconnect now or a returning network.
+- The PC's internet address is now looked up when no VPN is active (BUG-089, from Moonlight Android).
+- Adding a PC by address on a different subnet is now detected correctly, deleting a PC can no longer be undone by a poll that was saving it, and crashes from a disconnecting controller's light, a closing stream screen or a split screen change are fixed (from Moonlight Android).
 - The Ukrainian label for the native resolution no longer reads like "Custom".
 
 ## [1.3.0] - 2026-12-09

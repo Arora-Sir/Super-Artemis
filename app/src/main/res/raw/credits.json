@@ -459,6 +459,34 @@
         { "label": "moonlight-stream/moonlight-common-c@eac4c469c", "url": "https://github.com/moonlight-stream/moonlight-common-c/commit/eac4c469c755dc4fcf6c4bac12e17c0d78881fb7" },
         { "label": "moonlight-stream/moonlight-common-c@a0262e78e", "url": "https://github.com/moonlight-stream/moonlight-common-c/commit/a0262e78ebe493585729820b423d6a79043e413f" }
       ]
+    },
+    {
+      "feature": "Host reply, discovery and native code hardening, the external address lookup without a VPN, a PC removal race, the subnet match for manual PCs, controller and connection crash guards, and the jmDNS update, from Moonlight Android",
+      "role": "code",
+      "people": [
+        { "handle": "cgutman" },
+        { "handle": "elestopa" }
+      ],
+      "links": [
+        { "label": "moonlight-stream/moonlight-android@65abc3b8b", "url": "https://github.com/moonlight-stream/moonlight-android/commit/65abc3b8b0e9c13d1f4111a4664b3ebbf799d501" },
+        { "label": "moonlight-stream/moonlight-android@2566159a2", "url": "https://github.com/moonlight-stream/moonlight-android/commit/2566159a2eed8fbcb3ddeaf4c1be7d56a1efbef7" },
+        { "label": "moonlight-stream/moonlight-android@6f5349aee", "url": "https://github.com/moonlight-stream/moonlight-android/commit/6f5349aeec7d46676852eeb7c7432eb40d21189d" },
+        { "label": "moonlight-stream/moonlight-android@4a73faff3", "url": "https://github.com/moonlight-stream/moonlight-android/commit/4a73faff34d4e6850c12a9a2dbf23274de2b6876" },
+        { "label": "moonlight-stream/moonlight-android@fe34100a4", "url": "https://github.com/moonlight-stream/moonlight-android/commit/fe34100a46dafa73376e1e0fb8e894e6e9e0855a" },
+        { "label": "moonlight-stream/moonlight-android@d9b71678f", "url": "https://github.com/moonlight-stream/moonlight-android/commit/d9b71678fb321e9dc578e95655abb2a256c4a734" },
+        { "label": "moonlight-stream/moonlight-android@0d255a943", "url": "https://github.com/moonlight-stream/moonlight-android/commit/0d255a94328f4eca7b91b72f50479620be83b487" },
+        { "label": "moonlight-stream/moonlight-android@e71a388ea", "url": "https://github.com/moonlight-stream/moonlight-android/commit/e71a388eadec4da9b8feb4ea957c870fad850d8d" },
+        { "label": "moonlight-stream/moonlight-android@8b600a2d0", "url": "https://github.com/moonlight-stream/moonlight-android/commit/8b600a2d0734afe37158e1ba87fc991318cadbdc" },
+        { "label": "moonlight-stream/moonlight-android@75abc7d44", "url": "https://github.com/moonlight-stream/moonlight-android/commit/75abc7d44b28646881530403cacfd74ac634f065" },
+        { "label": "moonlight-stream/moonlight-android@fe32803ce", "url": "https://github.com/moonlight-stream/moonlight-android/commit/fe32803ce08b51a2858289af1e90be213e95bafa" },
+        { "label": "moonlight-stream/moonlight-android@b2670fbc2", "url": "https://github.com/moonlight-stream/moonlight-android/commit/b2670fbc2eeef009eb05e7b962581b270276b713" },
+        { "label": "moonlight-stream/moonlight-android@51fc9c2b7", "url": "https://github.com/moonlight-stream/moonlight-android/commit/51fc9c2b7048226ef51da3d256cbdd9a5e1d064e" },
+        { "label": "moonlight-stream/moonlight-android@bb18b2a20", "url": "https://github.com/moonlight-stream/moonlight-android/commit/bb18b2a205b7a9f9d2d6fcad0afdb1e540a192a2" },
+        { "label": "moonlight-stream/moonlight-android@4a0a76b06", "url": "https://github.com/moonlight-stream/moonlight-android/commit/4a0a76b0674b391303ade5042ce786084df0d951" },
+        { "label": "moonlight-stream/moonlight-android@fc6140a99", "url": "https://github.com/moonlight-stream/moonlight-android/commit/fc6140a99b33fbffe3943731857356c35f15a26c" },
+        { "label": "moonlight-stream/moonlight-android@b24ed1684", "url": "https://github.com/moonlight-stream/moonlight-android/commit/b24ed16841d8ef2f1ab623711004bec6074ebd56" },
+        { "label": "moonlight-stream/moonlight-android@28f26d2a3", "url": "https://github.com/moonlight-stream/moonlight-android/commit/28f26d2a3fcf6c036ef68b0b7bace79f67379eec" }
+      ]
     }
   ]
 }

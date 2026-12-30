@@ -153,10 +153,12 @@ public class GameMenu implements Game.GameMenuCallbacks {
     }
 
     private void showMenuDialog(String title, List<MenuEntry> entries) {
+        showMenuDialog(title, entries, null);
+    }
+
+    private void showMenuDialog(String title, List<MenuEntry> entries, List<CustomKey> searchableKeys) {
         Context themedContext = themedContext();
         AlertDialog.Builder builder = new AlertDialog.Builder(themedContext);
-        builder.setTitle(title);
-
         // Items run by position in one RecyclerView for every style, so two items with the same label never trigger each other
         RecyclerView menuView = GameMenuRenderer.create(themedContext, GameMenuLayout.getStyle(prefs()), entry -> {
             if (currentDialog != null) {
@@ -164,7 +166,39 @@ public class GameMenu implements Game.GameMenuCallbacks {
             }
             run(entry);
         });
-        builder.setView(menuView);
+        com.limelight.ui.InlineSearch[] search = new com.limelight.ui.InlineSearch[1];
+        if (searchableKeys == null) {
+            builder.setTitle(title);
+            builder.setView(menuView);
+        } else {
+            search[0] = new com.limelight.ui.InlineSearch(themedContext, true, () -> {
+                List<MenuEntry> matches = entries;
+                if (search[0].isOpen()) {
+                    matches = new ArrayList<>();
+                    for (CustomKey key : searchableKeys) {
+                        com.limelight.customkeys.KeyLabels.MenuLabel label = com.limelight.customkeys.KeyLabels.menuLabel(themedContext, key);
+                        if (search[0].matches(label.shortcut, label.detail, key.keys)) {
+                            matches.add(keyEntry(key, () -> game.runKey(key)));
+                        }
+                    }
+                    if (matches.isEmpty()) {
+                        matches.add(MenuEntry.header(getString(R.string.find_no_results)));
+                    }
+                }
+                GameMenuRenderer.setEntries(menuView, matches);
+                menuView.scrollToPosition(0);
+            });
+            search[0].setTitle(title);
+            search[0].addAction(R.drawable.ic_gm_add, R.string.game_menu_add_custom_key, () -> {
+                hideMenu();
+                KeyPicker.createKey(themedContext, key -> showSpecialKeysMenu());
+            });
+            search[0].addAction(R.drawable.ic_gm_edit, R.string.game_menu_manage_custom_keys, () -> {
+                hideMenu();
+                SpecialKeysManager.show(themedContext, this::showSpecialKeysMenu);
+            });
+            builder.setView(search[0].withContent(menuView));
+        }
 
         builder.setOnCancelListener(dialog -> hideMenu());
 
@@ -172,6 +206,9 @@ public class GameMenu implements Game.GameMenuCallbacks {
             currentDialog.dismiss();
         }
         currentDialog = builder.show();
+        if (search[0] != null) {
+            search[0].attach(currentDialog);
+        }
 
         Window window = currentDialog.getWindow();
         // NOTE: A phone in landscape is wide but only about 380dp tall, so the default dialog width fit four columns and pushed the Menu section below the fold.
@@ -189,8 +226,10 @@ public class GameMenu implements Game.GameMenuCallbacks {
                     decorView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
 
                     new Handler(Looper.getMainLooper()).post(() -> {
-                        GameMenuRenderer.setEntries(menuView, entries);
-                        GameMenuRenderer.focusFirstItem(menuView);
+                        if (search[0] == null || !search[0].isOpen()) {
+                            GameMenuRenderer.setEntries(menuView, entries);
+                            GameMenuRenderer.focusFirstItem(menuView);
+                        }
                     });
                 }
             });
@@ -209,7 +248,8 @@ public class GameMenu implements Game.GameMenuCallbacks {
             Toast.makeText(game,getString(R.string.wrong_import_format),Toast.LENGTH_SHORT).show();
         }
         List<CustomKey> more = new ArrayList<>();
-        for (CustomKey key : SpecialKeys.visible(game)) {
+        List<CustomKey> keys = SpecialKeys.visible(game);
+        for (CustomKey key : keys) {
             if (SpecialKeys.isMoreKey(key.id)) {
                 more.add(key);
                 continue;
@@ -222,17 +262,12 @@ public class GameMenu implements Game.GameMenuCallbacks {
                     () -> showMoreKeysMenu(more)));
         }
 
-        // Recording a key opens on top of the stream, and the list reopens with the new key when it is saved
-        navigation.add(new MenuOption(getString(R.string.game_menu_add_custom_key), R.drawable.ic_gm_add, false,
-                () -> KeyPicker.createKey(themedContext(), key -> showSpecialKeysMenu())));
-        navigation.add(new MenuOption(getString(R.string.game_menu_manage_custom_keys), R.drawable.ic_gm_edit, false,
-                () -> SpecialKeysManager.show(themedContext(), this::showSpecialKeysMenu)));
         navigation.add(cancelEntry());
 
         showMenuDialog(getString(R.string.game_menu_send_keys), new MenuSections(game.getResources())
                 .add(R.string.game_menu_section_keys, options)
                 .add(R.string.game_menu_section_menu, navigation)
-                .build());
+                .build(), keys);
     }
 
     private void showMoreKeysMenu(List<CustomKey> keys) {
@@ -247,7 +282,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
         showMenuDialog(getString(R.string.special_keys_more), new MenuSections(game.getResources())
                 .add(R.string.game_menu_section_keys, options)
                 .add(R.string.game_menu_section_menu, navigation)
-                .build());
+                .build(), keys);
     }
 
     private SharedPreferences prefs() {
@@ -261,7 +296,9 @@ public class GameMenu implements Game.GameMenuCallbacks {
 
     // A special key as a menu entry, with its icon when it has one
     private MenuEntry keyEntry(CustomKey key, Runnable runnable) {
-        return new MenuOption(com.limelight.customkeys.KeyLabels.displayLabel(themedContext(), key), key.icon != null ? IconCatalog.drawableFor(key.icon) : 0, false, runnable);
+        com.limelight.customkeys.KeyLabels.MenuLabel label = com.limelight.customkeys.KeyLabels.menuLabel(themedContext(), key);
+        return MenuEntry.specialKey(label.shortcut, label.detail,
+                key.icon != null ? IconCatalog.drawableFor(key.icon) : 0, runnable);
     }
 
     private MenuEntry cancelEntry() {

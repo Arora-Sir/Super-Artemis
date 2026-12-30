@@ -655,7 +655,8 @@ Automatikus frissítési értesítésekhez ennek nélkül kövesd az alkalmazás
     <string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
     <string name="game_menu_send_keys_shift_tab">Shift + Tab (Steam fedvény)</string>
     <string name="game_menu_send_keys_alt_enter">Alt + Enter</string>
-    <string name="game_menu_send_keys_win_shift_left">Win + Shift + balra (alkalmazás áthelyezése az asztalok között)</string>
+    <string name="game_menu_send_keys_win_shift_left">Win + Shift + ← (Ablak áthelyezése a bal oldali monitorra)</string>
+    <string name="game_menu_send_keys_win_shift_right">Win + Shift + → (Ablak áthelyezése a jobb oldali monitorra)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl+Alt+Shift+Q (PC streamelés kilépés)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl+Alt+Shift+F1 (Monitorváltás)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl+Alt+Shift+F12 (Monitorváltás)</string>
@@ -1031,6 +1032,10 @@ Automatikus frissítési értesítésekhez ennek nélkül kövesd az alkalmazás
     <string name="more_key_win_v">Win + V (Vágólap-előzmények)</string>
     <string name="more_key_win_shift_s">Win + Shift + S (Képkivágás)</string>
     <string name="more_key_alt_tab">Alt + Tab</string>
+    <string name="more_key_alt_shift_tab">Alt + Shift + Tab (Előző ablak)</string>
+    <string name="more_key_win_tab">Win + Tab (Feladatnézet)</string>
+    <string name="more_key_desktop_left">Ctrl + Win + ← (Előző asztal)</string>
+    <string name="more_key_desktop_right">Ctrl + Win + → (Következő asztal)</string>
     <string name="more_key_ctrl_shift_esc">Ctrl + Shift + Esc (Feladatkezelő)</string>
     <string name="more_key_ctrl_w">Ctrl + W (Lap bezárása)</string>
     <string name="more_key_ctrl_t">Ctrl + T (Új lap)</string>
@@ -1116,4 +1121,8 @@ Automatikus frissítési értesítésekhez ennek nélkül kövesd az alkalmazás
     <string name="profile_manager_template_name">%1$s (az új profilok kiindulópontja)</string>
     <string name="profile_manager_template_is_set">Az új profilok mostantól ebből indulnak: %1$s</string>
     <string name="profile_manager_template_cleared">Az új profilok újra a jelenlegi beállításokból indulnak</string>
+    <string name="editor_undo">Visszavonás</string>
+    <string name="editor_discard_changes">Elveti a módosításokat?</string>
+    <string name="editor_keep_editing">Szerkesztés folytatása</string>
+    <string name="editor_discard">Elvetés</string>
 </resources>

@@ -636,7 +636,8 @@
     <string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
     <string name="game_menu_send_keys_shift_tab">Shift + Tab (Steam 오버레이)</string>
     <string name="game_menu_send_keys_alt_enter">Alt + Enter</string>
-    <string name="game_menu_send_keys_win_shift_left">Win + Shift + 왼쪽 (데스크톱 간 앱 이동)</string>
+    <string name="game_menu_send_keys_win_shift_left">Win + Shift + ← (창을 왼쪽 모니터로 이동)</string>
+    <string name="game_menu_send_keys_win_shift_right">Win + Shift + → (창을 오른쪽 모니터로 이동)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl+Alt+Shift+Q (PC 스트리밍 종료)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl+Alt+Shift+F1 (모니터 전환)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl+Alt+Shift+F12 (모니터 전환)</string>
@@ -1004,6 +1005,10 @@
     <string name="more_key_win_v">Win + V (클립보드 기록)</string>
     <string name="more_key_win_shift_s">Win + Shift + S (캡처 도구)</string>
     <string name="more_key_alt_tab">Alt + Tab</string>
+    <string name="more_key_alt_shift_tab">Alt + Shift + Tab (이전 창)</string>
+    <string name="more_key_win_tab">Win + Tab (작업 보기)</string>
+    <string name="more_key_desktop_left">Ctrl + Win + ← (이전 데스크톱)</string>
+    <string name="more_key_desktop_right">Ctrl + Win + → (다음 데스크톱)</string>
     <string name="more_key_ctrl_shift_esc">Ctrl + Shift + Esc (작업 관리자)</string>
     <string name="more_key_ctrl_w">Ctrl + W (탭 닫기)</string>
     <string name="more_key_ctrl_t">Ctrl + T (새 탭)</string>
@@ -1092,4 +1097,8 @@
     <string name="profile_manager_template_name">%1$s (새 프로필의 시작 기준)</string>
     <string name="profile_manager_template_is_set">새 프로필이 이제 %1$s에서 시작됩니다</string>
     <string name="profile_manager_template_cleared">새 프로필이 다시 현재 설정에서 시작됩니다</string>
+    <string name="editor_undo">실행 취소</string>
+    <string name="editor_discard_changes">변경사항을 버리시겠습니까?</string>
+    <string name="editor_keep_editing">계속 수정</string>
+    <string name="editor_discard">버리기</string>
 </resources>

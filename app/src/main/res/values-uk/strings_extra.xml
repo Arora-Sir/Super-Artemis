@@ -621,7 +621,8 @@
     <string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
     <string name="game_menu_send_keys_shift_tab">Shift + Tab (Steam Overlay)</string>
     <string name="game_menu_send_keys_alt_enter">Alt + Enter</string>
-    <string name="game_menu_send_keys_win_shift_left">Win + Shift + вліво (перемістити застосунок між робочими столами)</string>
+    <string name="game_menu_send_keys_win_shift_left">Win + Shift + ← (Перемістити вікно на лівий монітор)</string>
+    <string name="game_menu_send_keys_win_shift_right">Win + Shift + → (Перемістити вікно на правий монітор)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl+Alt+Shift+Q (вихід із трансляції на ПК)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl+Alt+Shift+F1 (перемкнути монітор)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl+Alt+Shift+F12 (перемкнути монітор)</string>
@@ -992,6 +993,10 @@
     <string name="more_key_win_v">Win + V (історія буфера обміну)</string>
     <string name="more_key_win_shift_s">Win + Shift + S (знімок)</string>
     <string name="more_key_alt_tab">Alt + Tab</string>
+    <string name="more_key_alt_shift_tab">Alt + Shift + Tab (попереднє вікно)</string>
+    <string name="more_key_win_tab">Win + Tab (подання завдань)</string>
+    <string name="more_key_desktop_left">Ctrl + Win + ← (попередній робочий стіл)</string>
+    <string name="more_key_desktop_right">Ctrl + Win + → (наступний робочий стіл)</string>
     <string name="more_key_ctrl_shift_esc">Ctrl + Shift + Esc (диспетчер завдань)</string>
     <string name="more_key_ctrl_w">Ctrl + W (закрити вкладку)</string>
     <string name="more_key_ctrl_t">Ctrl + T (нова вкладка)</string>
@@ -1113,4 +1118,8 @@
     <string name="profile_manager_template_name">%1$s (основа для нових профілів)</string>
     <string name="profile_manager_template_is_set">Нові профілі тепер створюються на основі %1$s</string>
     <string name="profile_manager_template_cleared">Нові профілі знову створюються на основі поточних налаштувань</string>
+    <string name="editor_undo">Скасувати дію</string>
+    <string name="editor_discard_changes">Відхилити зміни?</string>
+    <string name="editor_keep_editing">Продовжити редагування</string>
+    <string name="editor_discard">Відхилити</string>
 </resources>

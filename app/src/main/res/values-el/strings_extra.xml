@@ -681,7 +681,8 @@
     <string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
     <string name="game_menu_send_keys_shift_tab">Shift + Tab (Steam Overlay)</string>
     <string name="game_menu_send_keys_alt_enter">Alt + Enter</string>
-    <string name="game_menu_send_keys_win_shift_left">Win + shift + αριστερά (Μετακίνηση εφαρμογής μεταξύ επιφανειών εργασίας)</string>
+    <string name="game_menu_send_keys_win_shift_left">Win + Shift + ← (Μετακίνηση παραθύρου στην αριστερή οθόνη)</string>
+    <string name="game_menu_send_keys_win_shift_right">Win + Shift + → (Μετακίνηση παραθύρου στη δεξιά οθόνη)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl+Alt+Shift+Q (Έξοδος ροής από τον υπολογιστή)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl+Alt+Shift+F1 (Εναλλαγή οθόνης)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl+Alt+Shift+F12 (Εναλλαγή οθόνης)</string>
@@ -1057,6 +1058,10 @@
     <string name="more_key_win_v">Win + V (Ιστορικό προχείρου)</string>
     <string name="more_key_win_shift_s">Win + Shift + S (Αποκοπή οθόνης)</string>
     <string name="more_key_alt_tab">Alt + Tab</string>
+    <string name="more_key_alt_shift_tab">Alt + Shift + Tab (προηγούμενο παράθυρο)</string>
+    <string name="more_key_win_tab">Win + Tab (Προβολή εργασιών)</string>
+    <string name="more_key_desktop_left">Ctrl + Win + ← (προηγούμενη επιφάνεια εργασίας)</string>
+    <string name="more_key_desktop_right">Ctrl + Win + → (επόμενη επιφάνεια εργασίας)</string>
     <string name="more_key_ctrl_shift_esc">Ctrl + Shift + Esc (Διαχείριση εργασιών)</string>
     <string name="more_key_ctrl_w">Ctrl + W (Κλείσιμο καρτέλας)</string>
     <string name="more_key_ctrl_t">Ctrl + T (Νέα καρτέλα)</string>
@@ -1166,4 +1171,8 @@
     <string name="profile_manager_template_name">%1$s (αφετηρία για νέα προφίλ)</string>
     <string name="profile_manager_template_is_set">Τα νέα προφίλ ξεκινούν πλέον από το %1$s</string>
     <string name="profile_manager_template_cleared">Τα νέα προφίλ ξεκινούν ξανά από τις τρέχουσες ρυθμίσεις</string>
+    <string name="editor_undo">Αναίρεση</string>
+    <string name="editor_discard_changes">Απόρριψη αλλαγών;</string>
+    <string name="editor_keep_editing">Συνέχεια επεξεργασίας</string>
+    <string name="editor_discard">Απόρριψη</string>
 </resources>

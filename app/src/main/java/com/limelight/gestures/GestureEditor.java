@@ -24,12 +24,17 @@ import com.limelight.customkeys.SpecialKeys;
 import com.limelight.menu.GameMenuLayout;
 import com.limelight.ui.ChoiceList;
 import com.limelight.ui.Dialogs;
+import com.limelight.ui.EditorDraft;
+import com.limelight.ui.InlineSearch;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
 
 // NOTE: Lists every multi-finger gesture in sections (taps, double taps, holds, swipes) with the action each one runs, and changes an action in a picker.
-// NOTE: Every choice is saved at once. Wide screens show taps and swipes side by side.
+// Wide screens show taps and swipes side by side.
 public final class GestureEditor {
     static final class Option {
         final String binding;
@@ -37,12 +42,18 @@ public final class GestureEditor {
         final int iconRes;
         // Options of one group share a heading in the picker
         final int groupRes;
+        final List<Integer> comboKeys;
 
         Option(String binding, String label, int iconRes, int groupRes) {
+            this(binding, label, iconRes, groupRes, null);
+        }
+
+        Option(String binding, String label, int iconRes, int groupRes, List<Integer> comboKeys) {
             this.binding = binding;
             this.label = label;
             this.iconRes = iconRes;
             this.groupRes = groupRes;
+            this.comboKeys = comboKeys;
         }
     }
 
@@ -72,10 +83,16 @@ public final class GestureEditor {
             options.add(new Option(action.id, context.getString(action.nameRes), action.iconRes, R.string.gesture_group_actions));
         }
         for (CustomKey key : keys) {
-            options.add(new Option(GestureBindingStore.customKeyBinding(key.id), com.limelight.customkeys.KeyLabels.pickerLabel(context, key),
-                    IconCatalog.drawableFor(key.icon), R.string.gesture_group_keys));
+            options.add(keyOption(context, key));
         }
         return options;
+    }
+
+    private static Option keyOption(Context context, CustomKey key) {
+        return new Option(GestureBindingStore.customKeyBinding(key.id),
+                com.limelight.customkeys.KeyLabels.pickerLabel(context, key), IconCatalog.drawableFor(key.icon),
+                R.string.gesture_group_keys,
+                key.isSingleCombo() ? key.keys : null);
     }
 
     static Option optionFor(List<Option> options, String binding, Context context) {
@@ -86,7 +103,13 @@ public final class GestureEditor {
         }
         List<Integer> combo = GestureBindingStore.comboKeys(binding);
         if (combo != null) {
-            return new Option(binding, new KeyNames(context).describe(combo), R.drawable.ic_sa_keyboard, R.string.gesture_group_keys);
+            for (Option option : options) {
+                if (combo.equals(option.comboKeys)) {
+                    return option;
+                }
+            }
+            return new Option(binding, new KeyNames(context).describe(combo), R.drawable.ic_sa_keyboard,
+                    R.string.gesture_group_keys, combo);
         }
         // A special key that was deleted or hidden after it was bound does nothing until the binding is changed
         return new Option(binding, context.getString(R.string.gesture_action_missing_key), R.drawable.ic_sa_keyboard, 0);
@@ -130,11 +153,113 @@ public final class GestureEditor {
         }
     }
 
+    private static final class State {
+        final Map<String, String> bindings;
+        final Long hold;
+
+        State(Map<String, String> bindings, Long hold) {
+            this.bindings = new LinkedHashMap<>(bindings);
+            this.hold = hold;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (!(other instanceof State)) {
+                return false;
+            }
+            State state = (State) other;
+            return bindings.equals(state.bindings) && Objects.equals(hold, state.hold);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(bindings, hold);
+        }
+    }
+
+    private static final class Draft {
+        final SharedPreferences prefs;
+        final Map<String, String> bindings = new LinkedHashMap<>();
+        final List<Runnable> refreshers;
+        final EditorDraft<State> history;
+        Long hold;
+
+        Draft(SharedPreferences prefs, List<Runnable> refreshers) {
+            this.prefs = prefs;
+            this.refreshers = refreshers;
+            for (GestureBindingStore.Slot slot : GestureBindingStore.SLOTS) {
+                if (prefs.contains(slot.prefKey())) {
+                    bindings.put(slot.prefKey(), GestureBindingStore.get(prefs, slot));
+                }
+            }
+            hold = prefs.contains(GestureBindingStore.HOLD_DURATION_PREF)
+                    ? GestureBindingStore.holdDurationMs(prefs) : null;
+            history = new EditorDraft<>(() -> new State(bindings, hold), state -> {
+                bindings.clear();
+                bindings.putAll(state.bindings);
+                hold = state.hold;
+                refreshAll(refreshers);
+            });
+        }
+
+        String get(GestureBindingStore.Slot slot) {
+            String binding = bindings.get(slot.prefKey());
+            return binding != null ? binding : GestureBindingStore.defaultFor(prefs, slot);
+        }
+
+        void set(GestureBindingStore.Slot slot, String binding) {
+            String preference = slot.prefKey();
+            if (binding.equals(GestureBindingStore.defaultFor(prefs, slot))) {
+                bindings.remove(preference);
+            } else {
+                bindings.put(preference, binding);
+            }
+            history.changed();
+        }
+
+        long duration() {
+            return hold == null ? GestureBindingStore.DEFAULT_HOLD_MS : hold;
+        }
+
+        void setDuration(long duration) {
+            hold = duration == GestureBindingStore.DEFAULT_HOLD_MS ? null : duration;
+            history.changed();
+        }
+
+        void preset() {
+            GestureBindingStore.applyWindowsPreset(bindings::put);
+            history.changed();
+            refreshAll(refreshers);
+        }
+
+        void reset() {
+            bindings.clear();
+            hold = null;
+            history.changed();
+            refreshAll(refreshers);
+        }
+
+        void save() {
+            SharedPreferences.Editor editor = prefs.edit();
+            for (GestureBindingStore.Slot slot : GestureBindingStore.SLOTS) {
+                String key = slot.prefKey();
+                editor.putString(key, bindings.get(key));
+            }
+            if (hold != null) {
+                editor.putLong(GestureBindingStore.HOLD_DURATION_PREF, hold);
+            } else {
+                editor.remove(GestureBindingStore.HOLD_DURATION_PREF);
+            }
+            editor.apply();
+        }
+    }
+
     public static void show(Context context, SharedPreferences prefs) {
         AlertDialog.Builder builder = new AlertDialog.Builder(context);
         Context dialogContext = builder.getContext();
         final List<Option> options = options(context, SpecialKeys.visible(context));
         final List<Runnable> refreshers = new ArrayList<>();
+        Draft draft = new Draft(prefs, refreshers);
         final boolean twoColumns = Dialogs.isWide(context)
                 || context.getResources().getDisplayMetrics().widthPixels / context.getResources().getDisplayMetrics().density >= TWO_COLUMN_MIN_WIDTH_DP;
 
@@ -150,28 +275,28 @@ public final class GestureEditor {
         addSection(taps, R.string.gesture_section_taps);
         for (GestureBindingStore.Slot slot : GestureBindingStore.SLOTS) {
             if (slot.kind == GestureBindingStore.Kind.TAP) {
-                addRow(context, taps, prefs, slot, options, refreshers);
+                addRow(context, taps, draft, slot, options, refreshers);
             }
         }
         addSection(taps, R.string.gesture_section_double_taps);
         for (GestureBindingStore.Slot slot : GestureBindingStore.SLOTS) {
             if (slot.kind == GestureBindingStore.Kind.DOUBLE_TAP) {
-                addRow(context, taps, prefs, slot, options, refreshers);
+                addRow(context, taps, draft, slot, options, refreshers);
             }
         }
         addSection(taps, R.string.gesture_section_holds);
         for (GestureBindingStore.Slot slot : GestureBindingStore.SLOTS) {
             if (slot.kind == GestureBindingStore.Kind.HOLD) {
-                addRow(context, taps, prefs, slot, options, refreshers);
+                addRow(context, taps, draft, slot, options, refreshers);
             }
         }
-        addHoldDurationRow(context, taps, prefs, refreshers);
+        addHoldDurationRow(context, taps, draft, refreshers);
         for (int fingers : GestureBindingStore.SWIPE_FINGER_COUNTS) {
             TextView header = addSection(swipes, 0);
             header.setText(context.getString(R.string.gesture_section_swipes, fingers));
             for (GestureBindingStore.Slot slot : GestureBindingStore.SLOTS) {
                 if (slot.fingers == fingers && slot.kind.isSwipe()) {
-                    addRow(context, swipes, prefs, slot, options, refreshers);
+                    addRow(context, swipes, draft, slot, options, refreshers);
                 }
             }
         }
@@ -181,25 +306,28 @@ public final class GestureEditor {
         ((ImageView) preset.findViewById(R.id.gesture_row_icon)).setImageResource(R.drawable.ic_ck_window);
         ((TextView) preset.findViewById(R.id.gesture_row_title)).setText(R.string.gesture_windows_preset);
         ((TextView) preset.findViewById(R.id.gesture_row_action)).setText(R.string.gesture_windows_preset_summary);
-        preset.setOnClickListener(v -> {
-            GestureBindingStore.applyWindowsPreset(prefs);
-            refreshAll(refreshers);
-            Toast.makeText(context, R.string.gesture_windows_preset_applied, Toast.LENGTH_SHORT).show();
-        });
+        preset.setOnClickListener(v -> draft.preset());
         swipes.addView(preset);
 
         ScrollView scroll = new ScrollView(dialogContext);
         scroll.addView(columns);
+        LinearLayout content = new LinearLayout(dialogContext);
+        content.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout actions = new LinearLayout(dialogContext);
+        actions.setGravity(android.view.Gravity.END);
+        int size = (int) Dialogs.dp(dialogContext, 48);
+        actions.addView(InlineSearch.iconButton(dialogContext, R.drawable.ic_sa_restart_alt,
+                R.string.game_menu_editor_reset, draft::reset), new LinearLayout.LayoutParams(size, size));
+        content.addView(actions);
+        content.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         builder.setCustomTitle(Dialogs.header(dialogContext, R.drawable.ic_sa_gesture,
                         context.getString(R.string.title_gestures), context.getString(R.string.gesture_editor_hint)))
-                .setView(scroll)
-                .setNeutralButton(R.string.game_menu_editor_reset, null);
-        AlertDialog dialog = Dialogs.show(builder, twoColumns ? Dialogs.WIDTH_WIDE_DP : Dialogs.WIDTH_STANDARD_DP);
-        // Reset keeps the dialog open so the restored defaults are visible right away
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
-            GestureBindingStore.reset(prefs);
-            refreshAll(refreshers);
-        });
+                .setView(content)
+                .setPositiveButton(R.string.game_menu_editor_save, (dialog, which) -> draft.save())
+                .setNeutralButton(R.string.editor_undo, null)
+                .setNegativeButton(R.string.game_menu_cancel, null);
+        draft.history.bind(Dialogs.show(builder, twoColumns ? Dialogs.WIDTH_WIDE_DP : Dialogs.WIDTH_STANDARD_DP), null);
     }
 
     private static LinearLayout column(Context context, boolean twoColumns) {
@@ -220,14 +348,14 @@ public final class GestureEditor {
         return header;
     }
 
-    private static void addRow(Context context, LinearLayout parent, SharedPreferences prefs, GestureBindingStore.Slot slot,
+    private static void addRow(Context context, LinearLayout parent, Draft draft, GestureBindingStore.Slot slot,
                                List<Option> options, List<Runnable> refreshers) {
         View row = LayoutInflater.from(parent.getContext()).inflate(R.layout.gesture_row, parent, false);
         ((ImageView) row.findViewById(R.id.gesture_row_icon)).setImageResource(slotIcon(slot));
         ((TextView) row.findViewById(R.id.gesture_row_title)).setText(slotTitle(context, slot));
         TextView action = row.findViewById(R.id.gesture_row_action);
         Runnable refresh = () -> {
-            Option option = optionFor(options, GestureBindingStore.get(prefs, slot), context);
+            Option option = optionFor(options, draft.get(slot), context);
             boolean none = GestureBindingStore.NONE.equals(option.binding);
             action.setText(option.label);
             action.setTextColor(Dialogs.color(context, none ? R.attr.saOnSurfaceVariant : R.attr.saPrimary));
@@ -242,10 +370,10 @@ public final class GestureEditor {
         };
         refresh.run();
         refreshers.add(refresh);
-        row.setOnClickListener(v -> choose(context, prefs, slot, options, refresh));
+        row.setOnClickListener(v -> choose(context, draft, slot, options, refresh));
         // NOTE: Holding a row that runs a key or flow edits that key in place, so a forgotten name or icon is fixed without leaving the editor.
         row.setOnLongClickListener(v -> {
-            String keyId = GestureBindingStore.customKeyId(GestureBindingStore.get(prefs, slot));
+            String keyId = GestureBindingStore.customKeyId(draft.get(slot));
             if (keyId == null || com.limelight.customkeys.KeyEditActions.kindOf(context, keyId) == com.limelight.customkeys.KeyEditActions.Kind.NONE) {
                 return false;
             }
@@ -253,8 +381,7 @@ public final class GestureEditor {
                 CustomKey changed = SpecialKeys.find(context, keyId);
                 for (int i = 0; i < options.size() && changed != null; i++) {
                     if (options.get(i).binding.equals(GestureBindingStore.customKeyBinding(keyId))) {
-                        options.set(i, new Option(options.get(i).binding, com.limelight.customkeys.KeyLabels.pickerLabel(context, changed),
-                                IconCatalog.drawableFor(changed.icon), R.string.gesture_group_keys));
+                        options.set(i, keyOption(context, changed));
                     }
                 }
                 refreshAll(refreshers);
@@ -265,18 +392,18 @@ public final class GestureEditor {
     }
 
     // How long a hold takes, picked from three choices like any other gesture setting
-    private static void addHoldDurationRow(Context context, LinearLayout parent, SharedPreferences prefs, List<Runnable> refreshers) {
+    private static void addHoldDurationRow(Context context, LinearLayout parent, Draft draft, List<Runnable> refreshers) {
         View row = LayoutInflater.from(parent.getContext()).inflate(R.layout.gesture_row, parent, false);
         ((ImageView) row.findViewById(R.id.gesture_row_icon)).setImageResource(R.drawable.ic_ck_timer);
         ((TextView) row.findViewById(R.id.gesture_row_title)).setText(R.string.gesture_hold_duration);
         TextView value = row.findViewById(R.id.gesture_row_action);
         Runnable refresh = () -> {
-            value.setText(holdDurationLabel(context, GestureBindingStore.holdDurationMs(prefs)));
+            value.setText(holdDurationLabel(context, draft.duration()));
             value.setTextColor(Dialogs.color(context, R.attr.saPrimary));
         };
         refresh.run();
         refreshers.add(refresh);
-        row.setOnClickListener(v -> chooseHoldDuration(context, prefs, refresh));
+        row.setOnClickListener(v -> chooseHoldDuration(context, draft, refresh));
         parent.addView(row);
     }
 
@@ -284,13 +411,13 @@ public final class GestureEditor {
         return context.getString(R.string.gesture_hold_seconds, String.valueOf(durationMs / 1000f).replace(".0", ""));
     }
 
-    private static void chooseHoldDuration(Context context, SharedPreferences prefs, Runnable onChosen) {
-        long current = GestureBindingStore.holdDurationMs(prefs);
+    private static void chooseHoldDuration(Context context, Draft draft, Runnable onChosen) {
+        long current = draft.duration();
         ChoiceList choices = new ChoiceList(new AlertDialog.Builder(context), R.drawable.ic_ck_timer,
                 context.getString(R.string.gesture_hold_duration), R.string.game_menu_cancel);
         for (long duration : GestureBindingStore.HOLD_DURATIONS_MS) {
             choices.add(R.drawable.ic_ck_timer, holdDurationLabel(context, duration), duration == current, () -> {
-                GestureBindingStore.setHoldDurationMs(prefs, duration);
+                draft.setDuration(duration);
                 onChosen.run();
             });
         }
@@ -315,50 +442,62 @@ public final class GestureEditor {
 
     // NOTE: The same key, flow or action on two gestures is allowed, but the user is told which gesture already runs it.
     static GestureBindingStore.Slot otherSlotWith(SharedPreferences prefs, GestureBindingStore.Slot slot, String binding) {
+        return otherSlotWith(other -> GestureBindingStore.get(prefs, other), slot, binding);
+    }
+
+    private static GestureBindingStore.Slot otherSlotWith(java.util.function.Function<GestureBindingStore.Slot, String> get,
+                                                          GestureBindingStore.Slot slot, String binding) {
         if (GestureBindingStore.NONE.equals(binding)) {
             return null;
         }
         for (GestureBindingStore.Slot other : GestureBindingStore.SLOTS) {
-            if (!other.prefKey().equals(slot.prefKey()) && binding.equals(GestureBindingStore.get(prefs, other))) {
+            if (!other.prefKey().equals(slot.prefKey()) && binding.equals(get.apply(other))) {
                 return other;
             }
         }
         return null;
     }
 
-    private static void warnIfShared(Context context, SharedPreferences prefs, GestureBindingStore.Slot slot, Option option) {
-        GestureBindingStore.Slot other = otherSlotWith(prefs, slot, option.binding);
+    private static void warnIfShared(Context context, Draft draft, GestureBindingStore.Slot slot, Option option) {
+        GestureBindingStore.Slot other = otherSlotWith(draft::get, slot, option.binding);
         if (other != null) {
             Toast.makeText(context, context.getString(R.string.gesture_duplicate_warning, option.label, slotTitle(context, other)), Toast.LENGTH_LONG).show();
         }
     }
 
     // Picker with the options grouped under headings, each with its icon, and a check on the current choice
-    private static void choose(Context context, SharedPreferences prefs, GestureBindingStore.Slot slot, List<Option> options, Runnable onChosen) {
-        String current = GestureBindingStore.get(prefs, slot);
+    private static void choose(Context context, Draft draft, GestureBindingStore.Slot slot, List<Option> options, Runnable onChosen) {
+        String current = draft.get(slot);
+        Option selected = optionFor(options, current, context);
+        List<Option> displayed = new ArrayList<>(options);
+        if (!displayed.contains(selected) && selected.comboKeys != null) {
+            displayed.add(selected);
+        }
         ChoiceList choices = new ChoiceList(new AlertDialog.Builder(context), slotIcon(slot), slotTitle(context, slot), R.string.game_menu_cancel)
                 .enableSearch();
 
         int group = -1;
-        for (Option option : options) {
+        for (Option option : displayed) {
             if (option.groupRes != group) {
                 group = option.groupRes;
                 if (group != 0) {
                     addSection(choices.list(), group);
                 }
             }
-            choices.add(option.iconRes, option.label, option.binding.equals(current), keysFor(context, option.binding), () -> {
-                GestureBindingStore.set(prefs, slot, option.binding);
-                warnIfShared(context, prefs, slot, option);
-                onChosen.run();
+            choices.add(option.iconRes, option.label, option == selected, keysFor(context, option.binding), () -> {
+                // Keep a raw preset binding independent of the matching key's visibility.
+                if (option != selected) {
+                    draft.set(slot, option.binding);
+                    warnIfShared(context, draft, slot, option);
+                    onChosen.run();
+                }
             });
         }
         // A key or flow made here is bound to this gesture straight away
-        choices.list().addView(com.limelight.customkeys.KeyPicker.addButton(choices.context(), context, key -> {
+        choices.addAction(() -> com.limelight.customkeys.KeyPicker.createKey(context, key -> {
             // The new key joins the editor's own options, or its row would read "Deleted custom key" until the editor is reopened
-            options.add(new Option(GestureBindingStore.customKeyBinding(key.id), com.limelight.customkeys.KeyLabels.pickerLabel(context, key),
-                    IconCatalog.drawableFor(key.icon), R.string.gesture_group_keys));
-            GestureBindingStore.set(prefs, slot, GestureBindingStore.customKeyBinding(key.id));
+            options.add(keyOption(context, key));
+            draft.set(slot, GestureBindingStore.customKeyBinding(key.id));
             onChosen.run();
             choices.dismiss();
         }));

@@ -289,6 +289,22 @@ public class FlowStepsTest {
     }
 
     @Test
+    public void cancelDuringAShortcutHoldStillLetsGoOfItsKeys() {
+        Recorder recorder = new Recorder();
+        FlowRunner runner = new FlowRunner(recorder, ms -> {
+            throw new InterruptedException();
+        }, new DirectExecutor());
+        byte ctrl = KeyboardTranslator.getModifier((short) CTRL);
+
+        runner.run(flow(KeyStep.combo(Arrays.asList(CTRL, KEY_C))));
+        // The direct executor runs on this thread, so the interrupt flag is cleared for the next test
+        Thread.interrupted();
+
+        assertEquals(Arrays.asList("down A2 m0", String.format("down 43 m%d", ctrl),
+                String.format("up 43 m%d", ctrl), "up A2 m0"), recorder.events);
+    }
+
+    @Test
     public void releaseWithoutHoldSendsNothing() {
         Recorder recorder = new Recorder();
         FlowRunner runner = new FlowRunner(recorder, recorder, new DirectExecutor());

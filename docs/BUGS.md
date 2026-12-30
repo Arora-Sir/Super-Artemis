@@ -822,3 +822,49 @@ The test JVM ran with Gradle's default 512 MB heap. Robolectric with this many l
 - **Fix Applied:** `ci.yml` and `build-unified.yml` try the NDK install three times, removing the partial files between tries.
 - **Verification:** The loop text run under `bash -e` with a fake installer goes on after zero, one or two failures and stops the run after three.
 - **Status:** Fixed. A retried install has not happened on a runner yet.
+
+## BUG-086: Turning the screen off during an automatic reconnect lost the stream
+
+- **Symptom:** Found while reading the code. After a network drop the stream waits for the network. Turning the screen off or pressing Home during that wait closed it, and nothing reconnected on return.
+- **Cause:** `Game.onStop` marks a stream for resume only while it is connected, and it is not connected during the wait. `onStop` then finishes the screen, which ends the wait.
+- **Fix Applied:** `PipGuard.shouldResumeAfterWaitStopped` marks the stream for resume when the screen stops during the wait, except under "End the stream" and after Cancel on the card.
+- **Verification:** `PipGuardTest.aStoppedNetworkWaitResumesOnlyUnderAResumePolicy`.
+- **Status:** Fixed. Not yet checked on a device.
+
+## BUG-087: Cancelling a special key during a shortcut left its keys held on the PC
+
+- **Symptom:** Found while reading the code. Ending a stream or cancelling a special key while a shortcut step was being held could leave keys such as Ctrl down on the PC.
+- **Cause:** `FlowRunner` released the keys of a shortcut only after the hold time ran out. The interrupt that cancels a flow skipped the release.
+- **Fix Applied:** The release runs in a `finally` block.
+- **Verification:** `FlowStepsTest.cancelDuringAShortcutHoldStillLetsGoOfItsKeys`.
+- **Status:** Fixed.
+
+## BUG-088: Launch retries went on after leaving the stream
+
+- **Symptom:** Found while reading the code. Leaving while the app was still retrying the launch request could start the game on the PC seconds later.
+- **Cause:** The retry loop in `NvConnection.prepareApp` never looked at the cancel flag that `cancelStart` sets.
+- **Fix Applied:** The loop stops after its wait when the start was cancelled.
+- **Verification:** Code reading and the existing start tests.
+- **Status:** Fixed. Not yet checked on a device.
+
+## BUG-089: The PC's external address was never looked up without a VPN
+
+- **Symptom:** A PC added on the home network had no internet address, so it could not be reached away from home.
+- **Cause:** In `ComputerManagerService.populateExternalAddress` the STUN request sat inside the block that runs only when a VPN is active. Inherited from Moonlight.
+- **Fix Applied:** The request now runs with or without a VPN. Ported from moonlight-stream/moonlight-android@8b600a2d0.
+- **Verification:** Code reading and compile.
+- **Status:** Fixed. Not yet checked on a device.
+
+## BUG-090: The Windows touchpad preset switched desktops the wrong way
+
+- **Symptom:** After Use Windows touchpad swipes, a 4-finger swipe did not move between virtual desktops as expected. The same shortcuts added by hand worked.
+- **Cause:** `GestureBindingStore.applyWindowsPreset` bound the swipe to the left to Win+Ctrl+Left. A Windows touchpad drags the desktops with the fingers, so a swipe to the left shows the desktop on the right. On the first desktop, the swipe a person makes to reach the second one therefore did nothing.
+- **Fix Applied:** The two 4-finger bindings are swapped. Saved bindings are left alone, so a person who used the row before taps it again.
+- **Verification:** `GesturesTest.windowsPresetBindsKeyCombosThatParseBack`. The direction of a real touchpad is taken from a Microsoft Q&A answer: https://learn.microsoft.com/en-us/answers/questions/2852969/reverse-touchpad-4-finger-swipe-gesture-on-windows
+- **Status:** Fixed. Not yet checked against a PC.
+
+## BUG-091: Gesture pickers missed the current Windows preset shortcut
+
+- The preset stores raw key combinations. The picker previously checked for an equal stored ID, so this selection had no tick or matching name.
+- The editor now matches the exact key codes to a visible built-in or custom shortcut. When there is no match, it lists the raw shortcut as the current choice. The preset still uses raw bindings, so hiding a key leaves the gesture working.
+- GesturesTest verifies the preset label and raw preference. ChoiceListTest covers selection, highlight and initial scroll.

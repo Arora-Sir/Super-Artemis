@@ -37,7 +37,9 @@ import com.limelight.customkeys.KeyEditActions;
 import com.limelight.customkeys.KeyPicker;
 import com.limelight.customkeys.SpecialKeys;
 import com.limelight.ui.Dialogs;
+import com.limelight.ui.EditorDraft;
 import com.limelight.ui.FindPanel;
+import com.limelight.ui.InlineSearch;
 import com.limelight.ui.DragReorder;
 import com.limelight.ui.FlowRow;
 
@@ -141,12 +143,41 @@ public final class QuickBarEditor {
         new Session(context, prefs, onChanged, startBar).open();
     }
 
+    private static final class Snapshot {
+        final String bars;
+        final String style;
+        final int active;
+        final int selected;
+
+        Snapshot(String bars, String style, int active, int selected) {
+            this.bars = bars;
+            this.style = style;
+            this.active = active;
+            this.selected = selected;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (!(other instanceof Snapshot)) {
+                return false;
+            }
+            Snapshot snapshot = (Snapshot) other;
+            return active == snapshot.active && style.equals(snapshot.style) && bars.equals(snapshot.bars);
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(bars, style, active);
+        }
+    }
+
     // All state of one open editor. Rows per bar hold the item choices until Save writes them back into the bars.
     static final class Session {
         final Context context;
         final SharedPreferences prefs;
         final Runnable onChanged;
         final BarSets.State state;
+        final EditorDraft<Snapshot> draft;
         // The special keys the rows are built from. A key made or edited here is added or replaced, so switching sets never loses it.
         final List<CustomKey> keys;
         RecyclerView listView;
@@ -162,6 +193,9 @@ public final class QuickBarEditor {
         Context dialogContext;
         Adapter adapter;
         boolean binding;
+        boolean adjustingSlider;
+        boolean restoring;
+        ImageButton resetPosition;
 
         Session(Context context, SharedPreferences prefs, Runnable onChanged, int startBar) {
             this.context = context;
@@ -174,6 +208,33 @@ public final class QuickBarEditor {
             loadRows();
             List<BarSets.Bar> bars = set().bars;
             selected = startBar >= 0 && startBar < bars.size() ? startBar : bars.isEmpty() ? -1 : 0;
+            draft = new EditorDraft<>(this::snapshot, this::restore);
+        }
+
+        Snapshot snapshot() {
+            storeRows();
+            return new Snapshot(BarSets.toJson(state.sets), style, shownSet, selected);
+        }
+
+        void restore(Snapshot snapshot) {
+            restoring = true;
+            state.sets.clear();
+            state.sets.addAll(BarSets.parse(snapshot.bars));
+            shownSet = snapshot.active;
+            state.active = shownSet;
+            selected = snapshot.selected;
+            style = snapshot.style;
+            loadRows();
+            expandedPreview.clear();
+            markStyle();
+            refresh();
+            restoring = false;
+        }
+
+        void changed() {
+            if (!restoring) {
+                draft.changed();
+            }
         }
 
         BarSets.Set set() {
@@ -215,34 +276,20 @@ public final class QuickBarEditor {
             }
         }
 
-        // Every item of the shown bar in the Find panel. A tap pins or unpins the item on the selected bar and the check follows.
-        void openFind() {
-            if (selected < 0) {
-                return;
+        boolean matchesSearch(InlineSearch search, Row row) {
+            if (!search.isOpen()) {
+                return true;
             }
-            List<FindPanel.Item> found = new ArrayList<>();
-            List<Row> source = new ArrayList<>(adapter.rows);
-            for (Row row : source) {
-                String keyId = QuickBarLayout.customKeyId(row.item);
-                CustomKey key = null;
-                for (CustomKey candidate : keys) {
-                    if (candidate.id.equals(keyId)) {
-                        key = candidate;
-                    }
+            String keyId = QuickBarLayout.customKeyId(row.item);
+            List<Integer> keyCodes = null;
+            for (CustomKey key : keys) {
+                if (key.id.equals(keyId)) {
+                    keyCodes = key.keys;
+                    break;
                 }
-                int group = keyId != null ? R.string.gesture_group_keys : R.string.gesture_group_actions;
-                found.add(new FindPanel.Item(String.valueOf(found.size()), row.label, row.iconRes, context.getString(group), key != null ? key.keys : null, row.pinned));
             }
-            FindPanel.show(dialogContext, found, true, item -> {
-                Row row = source.get(Integer.parseInt(item.id));
-                row.pinned = !row.pinned;
-                if (row.pinned) {
-                    warnIfPinnedElsewhere(row);
-                }
-                adapter.notifyDataSetChanged();
-                drawPreview();
-                return row.pinned;
-            });
+            int group = keyId != null ? R.string.gesture_group_keys : R.string.gesture_group_actions;
+            return search.matches(row.label, context.getString(group), keyCodes);
         }
 
         void showSet(int index) {
@@ -287,36 +334,44 @@ public final class QuickBarEditor {
                     new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                             twoPane ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT));
 
-            adapter = new Adapter(this::drawPreview);
-            adapter.editor = this::editKey;
-            adapter.onPinned = this::warnIfPinnedElsewhere;
-            list.setAdapter(adapter);
-            final ItemTouchHelper[] touchHelper = new ItemTouchHelper[1];
-            adapter.dragStarter = holder -> touchHelper[0].startDrag(holder);
-            touchHelper[0] = DragReorder.attach(list, true, null, (from, to) -> {
-                DragReorder.moveItem(adapter.rows, from, to);
-                adapter.notifyItemMoved(from, to);
+            adapter = new Adapter(() -> {
                 drawPreview();
-                return true;
-            }, null);
-
-            // A key or flow made here is pinned to the selected bar and offered to the other bars
-            ViewGroup itemsHeader = body.findViewById(R.id.quick_bar_items_actions);
-            itemsHeader.addView(KeyPicker.addButton(dialogContext, context, this::keyCreated));
-            // NOTE: Find opens the shared search panel over the editor, where an item is found by name or by pressing its keys and pinned with one tap.
-            itemsHeader.addView(FindPanel.openButton(dialogContext, R.string.find_button, this::openFind));
-
-            wireStyle();
-            addIdleButton();
-            buildAnchorPicker();
-            wireSliders();
-            body.findViewById(R.id.quick_bar_reset_offset).setOnClickListener(v -> {
+                changed();
+            });
+            InlineSearch search = new InlineSearch(dialogContext, true, () -> {
+                adapter.refreshFilter();
+                list.scrollToPosition(0);
+            });
+            adapter.search = search;
+            adapter.matches = row -> matchesSearch(search, row);
+            search.addAction(R.drawable.ic_gm_add, R.string.key_picker_add, () -> KeyPicker.createKey(context, key -> {
+                search.close();
+                keyCreated(key);
+            }));
+            resetPosition = search.addAction(R.drawable.ic_sa_restart_alt, R.string.quick_bar_reset_offset, () -> {
                 if (bar() != null) {
                     bar().offsetXDp = 0;
                     bar().offsetYDp = 0;
                     refresh();
                 }
             });
+            adapter.editor = this::editKey;
+            adapter.onPinned = this::warnIfPinnedElsewhere;
+            list.setAdapter(adapter);
+            final ItemTouchHelper[] touchHelper = new ItemTouchHelper[1];
+            adapter.dragStarter = holder -> touchHelper[0].startDrag(holder);
+            touchHelper[0] = DragReorder.attach(list, true, position -> !search.isOpen(), (from, to) -> {
+                DragReorder.moveItem(adapter.rows, from, to);
+                adapter.notifyItemMoved(from, to);
+                drawPreview();
+                return true;
+            }, this::changed);
+
+            wireStyle();
+            addIdleButton();
+            buildAnchorPicker();
+            wireSliders();
+            body.findViewById(R.id.quick_bar_reset_offset).setVisibility(View.GONE);
             body.findViewById(R.id.quick_bar_remove_bar).setOnClickListener(v -> {
                 if (selected >= 0) {
                     storeRows();
@@ -341,7 +396,7 @@ public final class QuickBarEditor {
             String profile = com.limelight.profiles.ProfilesManager.getInstance().getActiveName();
             builder.setCustomTitle(Dialogs.compactTitle(dialogContext, R.drawable.ic_sa_dashboard_customize, profile.isEmpty()
                     ? context.getString(R.string.title_quick_bar) : context.getString(R.string.title_quick_bar_profile, profile)))
-                    .setView(body)
+                    .setView(search.withContent(body))
                     .setPositiveButton(R.string.game_menu_editor_save, (dialog, which) -> {
                         storeRows();
                         state.active = shownSet;
@@ -351,9 +406,12 @@ public final class QuickBarEditor {
                             onChanged.run();
                         }
                     })
+                    .setNeutralButton(R.string.editor_undo, null)
                     .setNegativeButton(R.string.game_menu_cancel, null);
             // The session keeps the bars being edited, so the dialog rebuilt after a rotation shows the same unsaved changes
-            Dialogs.reshowOnRotation(Dialogs.show(builder, twoPane ? Dialogs.WIDTH_WIDE_DP : Dialogs.WIDTH_STANDARD_DP), this::open);
+            AlertDialog dialog = Dialogs.show(builder, twoPane ? Dialogs.WIDTH_WIDE_DP : Dialogs.WIDTH_STANDARD_DP);
+            draft.bind(dialog, search);
+            Dialogs.reshowOnRotation(dialog, this::open);
         }
 
         // A key or flow made here is pinned to the selected bar and offered to the other bars
@@ -562,14 +620,20 @@ public final class QuickBarEditor {
                         }
                         bindLabels();
                         drawPreview();
+                        if (fromUser && !adjustingSlider) {
+                            changed();
+                        }
                     }
 
                     @Override
                     public void onStartTrackingTouch(SeekBar seekBar) {
+                        adjustingSlider = true;
                     }
 
                     @Override
                     public void onStopTrackingTouch(SeekBar seekBar) {
+                        adjustingSlider = false;
+                        changed();
                     }
                 });
             }
@@ -663,8 +727,12 @@ public final class QuickBarEditor {
                 ((TextView) body.findViewById(R.id.quick_bar_items_label)).setText(
                         context.getString(R.string.quick_bar_bar_items, context.getString(anchorNameFor(bar.anchor))));
                 adapter.setRows(rowsByBar.get(selected));
+            } else {
+                adapter.setRows(java.util.Collections.emptyList());
             }
+            resetPosition.setEnabled(bar != null);
             drawPreview();
+            changed();
         }
 
         // One chip per bar of the shown set, named by its anchor, then "Add bar"
@@ -764,6 +832,7 @@ public final class QuickBarEditor {
                     expandedPreview.clear();
                     markStyle();
                     drawPreview();
+                    changed();
                 });
             }
             markStyle();
@@ -843,6 +912,7 @@ public final class QuickBarEditor {
             }
             popup.setOnMenuItemClickListener(item -> {
                 state.sets.get(item.getItemId()).bars.add(bar().copy());
+                changed();
                 android.widget.Toast.makeText(context, context.getString(R.string.quick_bar_bar_copied, item.getTitle()), android.widget.Toast.LENGTH_SHORT).show();
                 return true;
             });
@@ -894,6 +964,9 @@ public final class QuickBarEditor {
     private static final class Adapter extends RecyclerView.Adapter<Adapter.Holder> {
         private final Runnable onChanged;
         List<Row> rows = new ArrayList<>();
+        List<Row> displayed = rows;
+        InlineSearch search;
+        java.util.function.Predicate<Row> matches;
         DragStarter dragStarter;
         RowEditor editor;
         RowListener onPinned;
@@ -905,6 +978,20 @@ public final class QuickBarEditor {
         @SuppressLint("NotifyDataSetChanged")
         void setRows(List<Row> rows) {
             this.rows = rows;
+            refreshFilter();
+        }
+
+        @SuppressLint("NotifyDataSetChanged")
+        void refreshFilter() {
+            displayed = rows;
+            if (search.isOpen()) {
+                displayed = new ArrayList<>();
+                for (Row row : rows) {
+                    if (matches.test(row)) {
+                        displayed.add(row);
+                    }
+                }
+            }
             notifyDataSetChanged();
         }
 
@@ -934,7 +1021,7 @@ public final class QuickBarEditor {
         @SuppressLint("ClickableViewAccessibility")
         @Override
         public void onBindViewHolder(@NonNull Holder holder, int position) {
-            Row row = rows.get(position);
+            Row row = displayed.get(position);
             holder.icon.setImageResource(row.iconRes);
             holder.label.setText(row.label);
             // Only keys made or built in can be edited, an action row has no pencil
@@ -961,7 +1048,7 @@ public final class QuickBarEditor {
 
         @Override
         public int getItemCount() {
-            return rows.size();
+            return displayed.size();
         }
     }
 }

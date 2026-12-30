@@ -30,6 +30,8 @@ import com.limelight.customkeys.KeyEditActions;
 import com.limelight.customkeys.KeyPicker;
 import com.limelight.customkeys.SpecialKeys;
 import com.limelight.ui.Dialogs;
+import com.limelight.ui.EditorDraft;
+import com.limelight.ui.InlineSearch;
 import com.limelight.ui.ScaledPreview;
 import com.limelight.ui.DragReorder;
 
@@ -45,8 +47,7 @@ public final class GameMenuEditor {
     // Screens at least this wide show the list and the preview side by side
     private static final int TWO_PANE_MIN_WIDTH_DP = 600;
     private static final int SHORT_SCREEN_MAX_DP = 480;
-    // Room kept under the list for the Add key or flow button on a short screen
-    private static final int ADD_BUTTON_DP = 64;
+    private static final int EDITOR_HEADER_DP = 48;
     private static final int[] STYLE_IDS = {
             R.id.game_menu_editor_style_list, R.id.game_menu_editor_style_grid, R.id.game_menu_editor_style_compact};
 
@@ -77,9 +78,62 @@ public final class GameMenuEditor {
             this.inQuickMenu = inQuickMenu;
         }
 
+        void setInQuickMenu(boolean pinned) {
+            inQuickMenu = pinned;
+            // Pinning an action shows it again, so unpinning it later puts it back in the Advanced Menu
+            // A key goes back to hidden when unpinned, because keys are listed in the Advanced Menu only on request
+            hidden = action == null && !pinned;
+        }
+
         static Row forKey(Context context, CustomKey key, boolean inQuickMenu) {
             return new Row(GameMenuLayout.keyItem(key.id), null, IconCatalog.drawableFor(key.icon),
                     com.limelight.customkeys.KeyLabels.pickerLabel(context, key), com.limelight.customkeys.KeyLabels.displayLabel(context, key), inQuickMenu);
+        }
+    }
+
+    private static final class State {
+        final List<Row> rows;
+        final List<String> sections;
+        final String style;
+
+        State(List<Row> rows, List<String> sections, String style) {
+            this.rows = copyRows(rows);
+            this.sections = new ArrayList<>(sections);
+            this.style = style;
+        }
+
+        static List<Row> copyRows(List<Row> source) {
+            List<Row> copy = new ArrayList<>();
+            for (Row row : source) {
+                Row item = new Row(row.item, row.action, row.iconRes, row.label, row.menuLabel, row.inQuickMenu);
+                item.hidden = row.hidden;
+                copy.add(item);
+            }
+            return copy;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (!(other instanceof State)) {
+                return false;
+            }
+            State state = (State) other;
+            if (!style.equals(state.style) || !sections.equals(state.sections) || rows.size() != state.rows.size()) {
+                return false;
+            }
+            for (int i = 0; i < rows.size(); i++) {
+                Row a = rows.get(i);
+                Row b = state.rows.get(i);
+                if (!a.item.equals(b.item) || a.inQuickMenu != b.inQuickMenu || a.hidden != b.hidden) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(style, sections, rows.size());
         }
     }
 
@@ -212,6 +266,23 @@ public final class GameMenuEditor {
 
     public static void show(Context context, SharedPreferences prefs, Runnable onChanged) {
         final List<Row> rows = buildRows(context, GameMenuLayout.getQuickItems(prefs), GameMenuLayout.getHiddenItems(prefs), GameMenuLayout.getAdvancedKeys(prefs), SpecialKeys.visible(context));
+        final String[] style = {GameMenuLayout.getStyle(prefs)};
+        final List<String> sectionOrder = new ArrayList<>(GameMenuLayout.getSectionOrder(prefs));
+        final Runnable[] restored = new Runnable[1];
+        EditorDraft<State> draft = new EditorDraft<>(() -> new State(rows, sectionOrder, style[0]), state -> {
+            rows.clear();
+            rows.addAll(State.copyRows(state.rows));
+            sectionOrder.clear();
+            sectionOrder.addAll(state.sections);
+            style[0] = state.style;
+            restored[0].run();
+        });
+        showDraft(context, prefs, onChanged, rows, style, sectionOrder, restored, draft);
+    }
+
+    private static void showDraft(Context context, SharedPreferences prefs, Runnable onChanged, List<Row> rows,
+                                  String[] style, List<String> sectionOrder, Runnable[] restored,
+                                  EditorDraft<State> draft) {
         final Resources res = context.getResources();
         final DisplayMetrics metrics = res.getDisplayMetrics();
         final boolean twoPane = metrics.widthPixels / metrics.density >= TWO_PANE_MIN_WIDTH_DP;
@@ -232,7 +303,7 @@ public final class GameMenuEditor {
         final boolean shortScreen = metrics.heightPixels / metrics.density < SHORT_SCREEN_MAX_DP;
         final int tabHeight = (int) (40 * metrics.density);
         int paneHeight = shortScreen ? Math.max((int) (180 * metrics.density), metrics.heightPixels - (int) (150 * metrics.density)) : (int) (metrics.heightPixels * (twoPane ? 0.55f : 0.3f));
-        int listHeight = shortScreen ? paneHeight - (int) (ADD_BUTTON_DP * metrics.density) - tabHeight : twoPane ? paneHeight : (int) (metrics.heightPixels * 0.4f);
+        int listHeight = shortScreen ? paneHeight - (int) (EDITOR_HEADER_DP * metrics.density) - tabHeight : twoPane ? paneHeight : (int) (metrics.heightPixels * 0.4f);
         panes.setOrientation(twoPane ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         View previewPane = body.findViewById(R.id.game_menu_editor_preview_pane);
         if (!twoPane) {
@@ -250,9 +321,7 @@ public final class GameMenuEditor {
         listColumn.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, listHeight));
         listContainer.addView(listColumn, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        final String[] style = {GameMenuLayout.getStyle(prefs)};
         final RecyclerView[] preview = new RecyclerView[1];
-        final List<String> sectionOrder = new ArrayList<>(GameMenuLayout.getSectionOrder(prefs));
         // NOTE: The preview shows the Quick Menu or the Advanced Menu, whichever segment is selected.
         final boolean[] showAdvanced = {false};
         final java.util.function.Supplier<List<MenuEntry>> previewEntries = () -> showAdvanced[0]
@@ -285,7 +354,7 @@ public final class GameMenuEditor {
             sectionsAdapter.notifyItemMoved(from, to);
             refreshPreview.run();
             return true;
-        }, refreshPreview);
+        }, draft::changed);
         sectionsColumn.addView(sectionsList, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView sectionsHint = new TextView(dialogContext);
@@ -306,6 +375,7 @@ public final class GameMenuEditor {
         for (int id : STYLE_IDS) {
             body.findViewById(id).setOnClickListener(v -> {
                 style[0] = styleFor(id);
+                draft.changed();
                 markStyle.run();
                 rebuildPreview.run();
             });
@@ -356,7 +426,10 @@ public final class GameMenuEditor {
         markTabs.run();
 
         final ItemTouchHelper[] touchHelper = new ItemTouchHelper[1];
-        final RowAdapter adapter = new RowAdapter(rows, holder -> touchHelper[0].startDrag(holder), refreshPreview);
+        final RowAdapter adapter = new RowAdapter(rows, holder -> touchHelper[0].startDrag(holder), () -> {
+            draft.changed();
+            refreshPreview.run();
+        });
         list.setAdapter(adapter);
         // NOTE: The pencil of a key row edits that key in place, so a forgotten name or icon is fixed without leaving the editor.
         adapter.editor = row -> KeyEditActions.editItem(context, row.item, () -> {
@@ -372,24 +445,49 @@ public final class GameMenuEditor {
             adapter.notifyDataSetChanged();
             refreshPreview.run();
         });
-        // A key or flow made here is pinned straight away, after the rows already in the Quick Menu
-        listColumn.addView(KeyPicker.addButton(dialogContext, context, key -> {
+        InlineSearch search = new InlineSearch(dialogContext, true, () -> {
+            if (showSections[0]) {
+                showSections[0] = false;
+                markTabs.run();
+            }
+            adapter.refreshFilter();
+            list.scrollToPosition(0);
+        });
+        adapter.search = search;
+        restored[0] = () -> {
+            adapter.refreshFilter();
+            sectionsAdapter.notifyDataSetChanged();
+            markStyle.run();
+            rebuildPreview.run();
+        };
+        search.addAction(R.drawable.ic_gm_add, R.string.key_picker_add, () -> KeyPicker.createKey(context, key -> {
+            search.close();
             int at = 0;
             while (at < rows.size() && rows.get(at).inQuickMenu) {
                 at++;
             }
             rows.add(at, Row.forKey(context, key, true));
+            draft.changed();
             adapter.notifyItemInserted(at);
             list.scrollToPosition(at);
             refreshPreview.run();
-        }), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }));
 
-        touchHelper[0] = DragReorder.attach(list, true, null, (from, to) -> {
+        search.addAction(R.drawable.ic_sa_restart_alt, R.string.game_menu_editor_reset, () -> {
+            rows.clear();
+            rows.addAll(buildRows(context, GameMenuLayout.DEFAULT_QUICK_ITEMS, SpecialKeys.visible(context)));
+            sectionOrder.clear();
+            sectionOrder.addAll(GameMenuLayout.DEFAULT_SECTION_ORDER);
+            draft.changed();
+            restored[0].run();
+        });
+
+        touchHelper[0] = DragReorder.attach(list, true, position -> !search.isOpen(), (from, to) -> {
             DragReorder.moveItem(rows, from, to);
             adapter.notifyItemMoved(from, to);
             refreshPreview.run();
             return true;
-        }, null);
+        }, draft::changed);
 
         if (shortScreen) {
             // The right pane takes the style row, the preview and the hint, and scrolls by itself
@@ -420,7 +518,7 @@ public final class GameMenuEditor {
             content = page;
         }
         builder.setCustomTitle(Dialogs.compactTitle(dialogContext, R.drawable.ic_gm_customize_menu, context.getString(R.string.title_customize_game_menu)))
-                .setView(content)
+                .setView(search.withContent(content))
                 .setPositiveButton(R.string.game_menu_editor_save, (dialog, which) -> {
                     List<String> ids = new ArrayList<>();
                     List<String> hiddenIds = new ArrayList<>();
@@ -436,25 +534,16 @@ public final class GameMenuEditor {
                             hiddenIds.add(row.item);
                         }
                     }
-                    GameMenuLayout.setQuickItems(prefs, ids);
-                    GameMenuLayout.setHiddenItems(prefs, hiddenIds);
-                    GameMenuLayout.setAdvancedKeys(prefs, advancedKeys);
-                    GameMenuLayout.setStyle(prefs, style[0]);
-                    GameMenuLayout.setSectionOrder(prefs, sectionOrder);
+                    GameMenuLayout.saveEditor(prefs, ids, hiddenIds, advancedKeys, style[0], sectionOrder);
                     if (onChanged != null) {
                         onChanged.run();
                     }
                 })
-                .setNeutralButton(R.string.game_menu_editor_reset, (dialog, which) -> {
-                    sectionOrder.clear();
-                    sectionOrder.addAll(GameMenuLayout.DEFAULT_SECTION_ORDER);
-                    GameMenuLayout.reset(prefs);
-                    if (onChanged != null) {
-                        onChanged.run();
-                    }
-                })
+                .setNeutralButton(R.string.editor_undo, null)
                 .setNegativeButton(R.string.game_menu_cancel, null);
-        Dialogs.reshowOnRotation(Dialogs.show(builder, twoPane ? Dialogs.WIDTH_WIDE_DP : Dialogs.WIDTH_STANDARD_DP), () -> show(context, prefs, onChanged));
+        AlertDialog dialog = Dialogs.show(builder, twoPane ? Dialogs.WIDTH_WIDE_DP : Dialogs.WIDTH_STANDARD_DP);
+        draft.bind(dialog, search);
+        Dialogs.reshowOnRotation(dialog, () -> showDraft(context, prefs, onChanged, rows, style, sectionOrder, restored, draft));
     }
 
     private interface DragStarter {
@@ -467,6 +556,8 @@ public final class GameMenuEditor {
 
     private static final class RowAdapter extends RecyclerView.Adapter<RowAdapter.Holder> {
         private final List<Row> rows;
+        private List<Row> filtered;
+        InlineSearch search;
         private final DragStarter dragStarter;
         private final Runnable onRowsChanged;
         RowEditor editor;
@@ -475,6 +566,24 @@ public final class GameMenuEditor {
             this.rows = rows;
             this.dragStarter = dragStarter;
             this.onRowsChanged = onRowsChanged;
+        }
+
+        @SuppressLint("NotifyDataSetChanged")
+        void refreshFilter() {
+            filtered = null;
+            if (search.isOpen()) {
+                Context context = search.getContext();
+                filtered = new ArrayList<>();
+                for (Row row : rows) {
+                    String keyId = GameMenuLayout.keyId(row.item);
+                    CustomKey key = keyId != null ? SpecialKeys.find(context, keyId) : null;
+                    String group = context.getString(keyId != null ? R.string.gesture_group_keys : R.string.gesture_group_actions);
+                    if (search.matches(row.label, group, key != null ? key.keys : null)) {
+                        filtered.add(row);
+                    }
+                }
+            }
+            notifyDataSetChanged();
         }
 
         static final class Holder extends RecyclerView.ViewHolder {
@@ -505,7 +614,7 @@ public final class GameMenuEditor {
         @SuppressLint("ClickableViewAccessibility")
         @Override
         public void onBindViewHolder(@NonNull Holder holder, int position) {
-            Row row = rows.get(position);
+            Row row = (filtered == null ? rows : filtered).get(position);
             holder.icon.setImageResource(row.iconRes);
             holder.label.setText(row.label);
             boolean editable = editor != null && GameMenuLayout.keyId(row.item) != null;
@@ -515,10 +624,7 @@ public final class GameMenuEditor {
             holder.check.setChecked(row.inQuickMenu);
             bindVisibility(holder, row);
             holder.check.setOnCheckedChangeListener((button, checked) -> {
-                row.inQuickMenu = checked;
-                // Pinning an action shows it again, so unpinning it later puts it back in the Advanced Menu
-                // A key goes back to hidden when unpinned, because keys are listed in the Advanced Menu only on request
-                row.hidden = row.action == null && !checked;
+                row.setInQuickMenu(checked);
                 bindVisibility(holder, row);
                 onRowsChanged.run();
             });
@@ -550,7 +656,7 @@ public final class GameMenuEditor {
 
         @Override
         public int getItemCount() {
-            return rows.size();
+            return (filtered == null ? rows : filtered).size();
         }
     }
 }

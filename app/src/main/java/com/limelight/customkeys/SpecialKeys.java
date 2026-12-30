@@ -141,6 +141,27 @@ public final class SpecialKeys {
         }
     }
 
+    static void saveDraft(Context context, List<CustomKey> keys, Set<String> hidden) {
+        List<String> ids = new ArrayList<>();
+        List<CustomKey> custom = new ArrayList<>();
+        Map<String, String> icons = new LinkedHashMap<>();
+        for (CustomKey key : keys) {
+            ids.add(key.id);
+            BuiltInKeys.Def def = BuiltInKeys.isBuiltIn(key.id) ? BuiltInKeys.find(key.id) : null;
+            if (def == null) {
+                custom.add(key);
+            } else if (!TextUtils.equals(key.icon, def.icon)) {
+                icons.put(key.id, key.icon);
+            }
+        }
+        prefs(context).edit()
+                .putString(PREF_ORDER, TextUtils.join(",", ids))
+                .putString(PREF_HIDDEN, TextUtils.join(",", hidden))
+                .putString(PREF_ICONS, new JSONObject(icons).toString())
+                .putString(GameMenu.KEY_NAME, CustomKeyStore.toJson(custom))
+                .apply();
+    }
+
     // Shows every built-in key again with its default icon and puts them back first. The user's own keys are kept.
     public static void resetBuiltIns(Context context) {
         prefs(context).edit().remove(PREF_HIDDEN).remove(PREF_ICONS).remove(PREF_ORDER).apply();

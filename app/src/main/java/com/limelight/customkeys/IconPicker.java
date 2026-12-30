@@ -41,8 +41,12 @@ final class IconPicker {
     }
 
     static void attach(RecyclerView grid, EditText search, String[] selected) {
+        attach(grid, search, selected, () -> { });
+    }
+
+    static void attach(RecyclerView grid, EditText search, String[] selected, Runnable onChanged) {
         Context context = grid.getContext();
-        IconAdapter adapter = new IconAdapter(selected);
+        IconAdapter adapter = new IconAdapter(selected, onChanged);
         // Columns are worked out before each layout pass, so every row has the same number of cells
         GridLayoutManager layout = new GridLayoutManager(context, 6) {
             @Override
@@ -136,8 +140,11 @@ final class IconPicker {
         private final String[] selected;
         private List<Object> rows;
 
-        IconAdapter(String[] selected) {
+        private final Runnable onChanged;
+
+        IconAdapter(String[] selected, Runnable onChanged) {
             this.selected = selected;
+            this.onChanged = onChanged;
             this.rows = rowsFor(IconCatalog.ICONS, "");
         }
 
@@ -202,6 +209,7 @@ final class IconPicker {
             holder.image.setSelected(icon.id.equals(selected[0]));
             holder.image.setOnClickListener(v -> {
                 selected[0] = icon.id.equals(selected[0]) ? null : icon.id;
+                onChanged.run();
                 notifyItemRangeChanged(0, getItemCount());
             });
         }

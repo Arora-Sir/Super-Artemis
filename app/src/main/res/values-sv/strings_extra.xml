@@ -621,7 +621,8 @@ För automatiska uppdateringsaviseringar utan detta kan du följa appen med Obta
     <string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
     <string name="game_menu_send_keys_shift_tab">Shift + Tab (Steam Overlay)</string>
     <string name="game_menu_send_keys_alt_enter">Alt + Enter</string>
-    <string name="game_menu_send_keys_win_shift_left">Win + Shift + vänster (flytta app mellan skrivbord)</string>
+    <string name="game_menu_send_keys_win_shift_left">Win + Shift + ← (Flytta fönstret till vänster bildskärm)</string>
+    <string name="game_menu_send_keys_win_shift_right">Win + Shift + → (Flytta fönstret till höger bildskärm)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl+Alt+Shift+Q (avsluta streaming på datorn)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl+Alt+Shift+F1 (byt bildskärm)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl+Alt+Shift+F12 (byt bildskärm)</string>
@@ -992,6 +993,10 @@ För automatiska uppdateringsaviseringar utan detta kan du följa appen med Obta
     <string name="more_key_win_v">Win + V (Urklippshistorik)</string>
     <string name="more_key_win_shift_s">Win + Shift + S (Skärmklipp)</string>
     <string name="more_key_alt_tab">Alt + Tab</string>
+    <string name="more_key_alt_shift_tab">Alt + Shift + Tab (Föregående fönster)</string>
+    <string name="more_key_win_tab">Win + Tab (Aktivitetsvy)</string>
+    <string name="more_key_desktop_left">Ctrl + Win + ← (Föregående skrivbord)</string>
+    <string name="more_key_desktop_right">Ctrl + Win + → (Nästa skrivbord)</string>
     <string name="more_key_ctrl_shift_esc">Ctrl + Shift + Esc (Aktivitetshanteraren)</string>
     <string name="more_key_ctrl_w">Ctrl + W (Stäng flik)</string>
     <string name="more_key_ctrl_t">Ctrl + T (Ny flik)</string>
@@ -1101,4 +1106,8 @@ För automatiska uppdateringsaviseringar utan detta kan du följa appen med Obta
     <string name="profile_manager_template_name">%1$s (start för nya profiler)</string>
     <string name="profile_manager_template_is_set">Nya profiler utgår nu från %1$s</string>
     <string name="profile_manager_template_cleared">Nya profiler utgår från de aktuella inställningarna igen</string>
+    <string name="editor_undo">Ångra</string>
+    <string name="editor_discard_changes">Vill du kasta ändringarna?</string>
+    <string name="editor_keep_editing">Fortsätt redigera</string>
+    <string name="editor_discard">Kasta</string>
 </resources>
