@@ -46,6 +46,16 @@ python scripts/upstream_watch.py --mark-reviewed
 
 Commit the updated `scripts/upstream_sources.json` with the ports, so the next report starts where this review ended. Close the issue when it lists nothing new.
 
+## 1.3.1 review, 2026-12-31
+
+Compared all 17 tracked branches against their saved markers and checked releases and published security advisories. Fifteen branches were unchanged. The two advancing branches are listed below. No newly published advisory appeared in the tracked repositories. The review records dispositions for the release. Potentially relevant fixes were checked against their commit descriptions, file lists and corresponding local paths. The other commits were triaged by title and scope.
+
+- [Moonlight common-c](https://github.com/moonlight-stream/moonlight-common-c/compare/f007641bd148...44e770af3c04c440bca21856785bde3e936bf163) had 47 commits and no new GitHub release. Defer native packet and input validation, RTSP cleanup, connection teardown races and audio jitter handling to the native core review. Prioritize the termination callback race and the audio reordering wait fix. Verify reconnect, packet loss and long audio playback on the eventual candidate. The native pairing and server identity changes add APIs this Android fork does not use.
+- [Moonlight V+](https://github.com/qiin2333/moonlight-vplus/compare/1ff3e1a527fd...18071b0738413c374f1c1749f0885cc23d944ced) had 77 commits. [Releases](https://github.com/qiin2333/moonlight-vplus/releases) included v12.19.0 and v12.19.1-rc.3. The zero-scale crash comes from V+'s per-app copy and resolution callback. This fork sends the scale to the host and has no matching dividing callback. The keyboard gesture fix applies to V+'s separate touch handler. This fork already wakes codec recovery waiters before closing the frame scheduler, covering the main shutdown ordering change.
+- Track the V+ controller battery change ([#1016](https://github.com/qiin2333/moonlight-vplus/pull/1016)) separately. This fork still queries Android battery state on a worker. Removing generic polling would also remove battery reporting for system-managed controllers. Test controller stalls, reconnect and battery reporting on affected hardware before deciding. Also defer Android 17 external touchpad routing and audio focus changes until they can be tested with the relevant hardware and streaming paths. Crown, EasyTier, remote invites, Dolby Vision passthrough and V+ CI cache changes are specific to that fork.
+
+The 1.3.1 review took no upstream ports.
+
 ## Deferred upstream changes
 
 Marking a source as reviewed moves its reviewed commit forward, so anything reviewed and not taken is listed here to stay visible. Each entry needs its own branch and a long stream test before it is taken.

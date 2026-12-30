@@ -27,8 +27,8 @@
       "repo": "moonlight-stream/moonlight-common-c",
       "branch": "master",
       "role": "native upstream",
-      "reviewed": "f007641bd148",
-      "reviewedOn": "2026-12-09"
+      "reviewed": "44e770af3c04c440bca21856785bde3e936bf163",
+      "reviewedOn": "2026-12-31"
     },
     {
       "repo": "ClassicOldSong/Apollo",
@@ -41,8 +41,8 @@
       "repo": "qiin2333/moonlight-vplus",
       "branch": "master",
       "role": "fork",
-      "reviewed": "1ff3e1a527fd",
-      "reviewedOn": "2026-12-09"
+      "reviewed": "18071b0738413c374f1c1749f0885cc23d944ced",
+      "reviewedOn": "2026-12-31"
     },
     {
       "repo": "derflacco/moonlight-android",

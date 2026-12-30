@@ -4,41 +4,14 @@ All notable changes to Super Artemis are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
-### Added
-
-- Win + Shift + Right moves the current window to the right monitor. The matching left shortcut now names the left monitor.
-- The special keys manager, gesture editor, menu editor, quick-action bar editor and custom key editor keep edits in a draft with Save, Undo and a discard prompt.
-
-- Add Open Quick Menu to any quick-action bar. Show or hide the floating menu button during a stream. It can remember where you drag it and stays clear of quick-action controls.
-- Move a whole quick-action bar by dragging it in the editor preview. Fine-tune its position with the existing offset controls. Grid tiles wrap long labels so their actions remain readable. Translate the Quick Menu layout and floating-button labels in all selectable languages.
-
-### Changed
-
-- Use the same Apply and Cancel footer for custom bitrate and refresh rate. Invalid custom bitrate text leaves the saved value intact. Custom-key import validates the file and asks before replacing saved keys.
-
-- Editor and stream menus use compact headers with inline search where available. Multi-finger gestures keeps Cancel and a labeled Reset. Quick Menu uses Return to stream to resume play.
-- Material is now the app style. Existing Classic selections move to Material on upgrade or restore, and other settings carry over. Wallpaper, preset and custom colors remain available where Android supports dynamic palettes, and AMOLED Black is still available.
-
-- Multi-finger gestures groups Reset and Undo in a spaced footer. Short phone landscape hides the visible heading to fit more rows and keeps the dialog title for accessibility. Selected picker rows use a softer highlight.
-
-- Long key and action lists put Search and available actions in a fixed icon header. Search filters inside the list, with press-the-keys mode where key codes are available.
-- Send special keys places Search, Add and Manage beside the title. Shortcut labels wrap at key boundaries and show descriptions below the keys.
-
-- Quick Menu stacks its sections by default and shows Settings beside Search. Choose side by side for Grid on wide tablets.
-- Settings search keeps matches in their original categories. Open a result to see the original setting.
-
-### Fixed
-
-- Discard confirmations use the same themed dialog and responsive width as the editor that opened them.
-- A remembered stream returns to the PC list if another host app is running. Explicit quit confirmations use the Material dialog.
-
-- Gesture pickers highlight and scroll to the selected choice. Windows preset shortcuts match their named key when available and remain usable if the matching key is hidden (BUG-091).
-- A named shortcut such as Win + Tab (Recent Apps) only displays its key chord once.
-
 ## [1.3.1] - 2026-12-27
 
 ### Added
 
+- Win + Shift + Right moves the current window to the right monitor. The matching left shortcut now names the left monitor.
+- The special keys manager, gesture editor, menu editor, quick-action bar editor and custom key editor keep edits in a draft with Save, Undo and a discard prompt.
+- Add Open Quick Menu to any quick-action bar. Show or hide the floating menu button during a stream. It can remember where you drag it and stays clear of quick-action controls.
+- Move a whole quick-action bar by dragging it in the editor preview. Fine-tune its position with the existing offset controls. Grid tiles wrap long labels so their actions remain readable. Translate the Quick Menu layout and floating-button labels in all selectable languages.
 - A connection error box now has a Retry button that starts the same stream again.
 - New special keys for the previous and next virtual desktop, Task view and the previous window, listed under More keys, so any gesture, button or bar can use them.
 - Search in the lists that had none: the Send special keys menu, the special keys manager, the menu editor, the App action step of a custom key and the on-screen keyboard's Select Keys to Add.
@@ -57,11 +30,23 @@ These are ports of fixes from moonlight-stream/moonlight-android, adapted to thi
 
 ### Changed
 
+- Use the same Apply and Cancel footer for custom bitrate and refresh rate. Numeric dialogs keep their actions visible on short landscape screens. Bitrate accepts a comma or period as the decimal separator, and invalid text leaves the saved value intact. Custom-key import validates the file and asks before replacing saved keys.
+- Editor and stream menus use compact headers with inline search where available. Multi-finger gestures keeps Cancel and a labeled Reset. Quick Menu uses Return to stream to resume play.
+- Material is now the app style. Existing Classic selections move to Material on upgrade or restore, and other settings carry over. Wallpaper, preset and custom colors remain available where Android supports dynamic palettes, and AMOLED Black is still available.
+- Multi-finger gestures groups Reset and Undo in a spaced footer. Short phone landscape hides the visible heading to fit more rows and keeps the dialog title for accessibility. Selected picker rows use a softer highlight.
+- Long key and action lists put Search and available actions in a fixed icon header. Search filters inside the list, with press-the-keys mode where key codes are available.
+- Send special keys places Search, Add and Manage beside the title. Shortcut labels wrap at key boundaries and show descriptions below the keys.
+- Quick Menu stacks its sections by default and shows Settings beside Search. Choose side by side for Grid on wide tablets.
+- Settings search keeps matches in their original categories. Switches can be changed directly in the results. Tap the Multi-finger gestures label to open its editor. Spaced and hyphenated queries find the same setting.
 - When the PC accepts the connection but does not answer the stream setup in time, the app now tries again up to three times and keeps the spinner up with the try count, instead of stopping at the first failure.
 - When the PC still answers on its streaming port, the error now says that the streaming service did not reply in time and that the PC is probably busy. It no longer suggests checking the firewall or ports in that case. The new text is translated into the 21 app languages.
 
 ### Fixed
 
+- Discard confirmations use the same themed dialog and responsive width as the editor that opened them.
+- A remembered stream returns to the PC list if another host app is running. Explicit quit confirmations use the Material dialog.
+- Gesture pickers highlight and scroll to the selected choice. Windows preset shortcuts match their named key when available and remain usable if the matching key is hidden (BUG-091).
+- A named shortcut such as Win + Tab (Recent Apps) only displays its key chord once.
 - Use Windows touchpad swipes now switches virtual desktops in the same direction as a Windows touchpad, so a swipe to the left shows the desktop on the right (BUG-090). Tap that row again to update swipes set by an earlier version.
 - A PC that was short of CPU no longer makes the first connection fail while it is still working on it (BUG-083).
 - Leaving while a stream was still starting no longer lets it come up in the background (BUG-084).
