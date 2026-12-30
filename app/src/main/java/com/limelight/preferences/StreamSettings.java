@@ -23,6 +23,7 @@ import androidx.fragment.app.DialogFragment;
 import androidx.preference.CheckBoxPreference;
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
+import androidx.preference.TwoStatePreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceGroup;
@@ -63,6 +64,8 @@ import com.limelight.R;
 import com.limelight.about.AboutSection;
 import com.limelight.backup.BackupRestoreController;
 import com.limelight.binding.audio.MicrophoneCaptureManager;
+import com.limelight.customkeys.CustomKeyImport;
+import com.limelight.customkeys.CustomKeyStore;
 import com.limelight.customkeys.SpecialKeysManager;
 import com.limelight.gestures.GestureEditor;
 import com.limelight.session.BackgroundPolicy;
@@ -81,6 +84,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Locale;
 
 public class StreamSettings extends AppCompatActivity implements SearchPreferenceResultListener, SettingsSections.Host {
     // Set by BackupOpenActivity: the intent data is a backup file to restore
@@ -144,6 +148,40 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
         ).commitAllowingStateLoss();
     }
 
+    @Override
+    public boolean isSearchResultVisible(String key) {
+        if (prefsFragment == null || prefsFragment.getPreferenceScreen() == null) {
+            return true;
+        }
+        Preference preference = prefsFragment.findPreference(key);
+        return preference != null && preference.isShown();
+    }
+
+    @Override
+    public SearchPreferenceResultListener.Controls getSearchResultControls(String key) {
+        Preference preference = prefsFragment == null ? null : prefsFragment.findPreference(key);
+        if (preference == null) {
+            return null;
+        }
+        Boolean checked = null;
+        Runnable toggle = null;
+        Runnable open = null;
+        if (preference instanceof TwoStatePreference && !(preference instanceof AmoledBlackPreference)) {
+            TwoStatePreference setting = (TwoStatePreference) preference;
+            checked = setting.isChecked();
+            toggle = () -> SwitchTargetPreference.toggle(setting);
+            if (setting instanceof SwitchTargetPreference && setting.getOnPreferenceClickListener() != null) {
+                open = () -> setting.getOnPreferenceClickListener().onPreferenceClick(setting);
+            }
+        }
+        android.graphics.drawable.Drawable icon = preference.getIcon();
+        if (icon != null && icon.getConstantState() != null) {
+            icon = icon.getConstantState().newDrawable(getResources(), getTheme());
+        }
+        return new SearchPreferenceResultListener.Controls(preference.getTitle(), preference.getSummary(),
+                icon, preference.isEnabled() && preference.isSelectable(), checked, open, toggle);
+    }
+
     // Rebuilds the settings list with the result's categories expanded, because highlight() cannot reach collapsed items
     @Override
     public void onSearchResultClicked(@NonNull SearchPreferenceResult result) {
@@ -170,7 +208,7 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 //        setTheme(R.style.AppTheme);
-        // Classic or Material You, applied before any view is inflated
+        // Apply Material before inflating any views
         appliedStyle = ThemeManager.apply(this);
         getTheme().applyStyle(R.style.ThemeOverlay_SuperArtemis_SearchPage, true);
         super.onCreate(savedInstanceState);
@@ -582,7 +620,7 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
             String customRefreshRateStr = prevPrefConfig.customRefreshRate;
             if (customRefreshRateStr != null && !customRefreshRateStr.isEmpty()) {
                 try {
-                    float customRefreshRateValue = Float.parseFloat(customRefreshRateStr);
+                    float customRefreshRateValue = Float.parseFloat(customRefreshRateStr.trim().replace(',', '.'));
                     if (customRefreshRateValue > 0) {
                         addNativeFrameRateEntry(customRefreshRateValue, true);
                     }
@@ -1012,18 +1050,23 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
             EditTextPreference bitrateEditPref = findPreference(PreferenceConfiguration.CUSTOM_BITRATE_PREF_STRING);
             if (bitrateEditPref != null) {
                 bitrateEditPref.setOnBindEditTextListener((EditText editText) -> {
-                    editText.setInputType(InputType.TYPE_NUMBER_FLAG_DECIMAL);
+                    editText.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
                     editText.setFilters(new InputFilter[]{new InputFilter.LengthFilter(5)});
                 });
 
                 bitrateEditPref.setOnPreferenceChangeListener((preference, newValue) -> {
                     String value = (String) newValue;
-                    if (TextUtils.isEmpty(value)) {
-                        Toast.makeText(getActivity(), getString(R.string.pref_enter_value_0_9999), Toast.LENGTH_SHORT).show();
+                    final int bitrate;
+                    try {
+                        float bitrateValue = Float.parseFloat(value.trim().replace(',', '.'));
+                        if (Float.isNaN(bitrateValue) || bitrateValue < 0 || bitrateValue > 9999) {
+                            throw new NumberFormatException();
+                        }
+                        bitrate = (int) (bitrateValue * 1000);
+                    } catch (NumberFormatException e) {
+                        Toast.makeText(getActivity(), R.string.pref_enter_value_0_9999, Toast.LENGTH_SHORT).show();
                         return false;
                     }
-                    float bitrateValue = Float.parseFloat(value) * 1000;
-                    int bitrate = (int) bitrateValue;
                     SharedPreferences prefs = getPrefs();
                     prefs.edit().putInt(PreferenceConfiguration.BITRATE_PREF_STRING, bitrate).apply();
                     Toast.makeText(getActivity(), getString(R.string.pref_set_success), Toast.LENGTH_SHORT).show();
@@ -1049,31 +1092,20 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
                 });
 
                 customRefreshRatePref.setOnPreferenceChangeListener((preference, newValue) -> {
-                    String value = (String) newValue;
-                    if (TextUtils.isEmpty(value)) {
-                        Toast.makeText(getActivity(), getString(R.string.pref_enter_value_0_9999), Toast.LENGTH_SHORT).show();
-                        return false;
-                    }
-                    
                     try {
-                        float refreshRate = Float.parseFloat(value);
-                        if (refreshRate <= 0) {
-                            Toast.makeText(getActivity(), getString(R.string.pref_enter_value_0_9999), Toast.LENGTH_SHORT).show();
-                            return false;
+                        float refreshRate = Float.parseFloat(((String) newValue).trim().replace(',', '.'));
+                        if (Float.isNaN(refreshRate) || refreshRate < 0.001f || refreshRate > 9999) {
+                            throw new NumberFormatException();
                         }
-                        
-                        // Format to max 3 decimal places
-                        String formattedValue = String.format("%.3f", refreshRate);
-                        // Remove trailing zeros
-                        formattedValue = formattedValue.replaceAll("0+$", "").replaceAll("\\.$", "");
 
-                        editAndReload(PreferenceConfiguration.CUSTOM_REFRESH_RATE_PREF_STRING, formattedValue);
-
-                        return true;
+                        String formattedValue = String.format(Locale.ROOT, "%.3f", refreshRate)
+                                .replaceAll("0+$", "").replaceAll("\\.$", "");
+                        customRefreshRatePref.setText(formattedValue);
+                        reloadSettings();
                     } catch (NumberFormatException e) {
-                        Toast.makeText(getActivity(), getString(R.string.pref_error_occurred), Toast.LENGTH_SHORT).show();
-                        return false;
+                        Toast.makeText(getActivity(), R.string.pref_enter_value_0_9999, Toast.LENGTH_SHORT).show();
                     }
+                    return false;
                 });
             }
         }
@@ -1312,7 +1344,7 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
                     return true;
                 });
             }
-            ListPreference style = findPreference(ThemeManager.PREF_KEY);
+            Preference style = findPreference(ThemeManager.PREF_KEY);
             if (style == null) {
                 return;
             }
@@ -1320,7 +1352,7 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
                 style.setVisible(false);
                 return;
             }
-            // AppStylePreference opens the picker with both styles, and the screen rebuilds right away so the change is visible
+            // AppStylePreference opens the Material palette picker, and the screen rebuilds right away so the change is visible
             style.setOnPreferenceChangeListener((preference, newValue) -> {
                 requireActivity().getWindow().getDecorView().post(() -> requireActivity().recreate());
                 return true;
@@ -1355,6 +1387,14 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
 
         private void setupGestures() {
             // The row opens the editor, the switch after its divider turns every multi-finger gesture on or off
+            Preference resetFloating = findPreference(com.limelight.menu.FloatingMenuPlacement.RESET_POSITION);
+            if (resetFloating != null) {
+                resetFloating.setOnPreferenceClickListener(preference -> {
+                    com.limelight.menu.FloatingMenuPlacement.clearSavedPosition(getPreferenceManager().getSharedPreferences());
+                    return true;
+                });
+            }
+
             Preference gestures = findPreference(GestureEditor.ENABLED_PREF);
             if (gestures != null) {
                 gestures.setOnPreferenceClickListener(preference -> {
@@ -1450,7 +1490,7 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
         @Override
         public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
             super.onViewCreated(view, savedInstanceState);
-            // Material You draws each section as one rounded container, Classic keeps the flat list with dividers
+            // Material draws each section as one rounded container
             if (SettingsListStyle.apply(getListView())) {
                 setDivider(null);
             }
@@ -1525,7 +1565,8 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
                 return;
             }
 
-            if (requestCode == READ_REQUEST_SPECIAL_CODE && resultCode == Activity.RESULT_OK && data.getData() != null) {
+            if (requestCode == READ_REQUEST_SPECIAL_CODE && resultCode == Activity.RESULT_OK
+                    && data != null && data.getData() != null) {
                 try {
                     Uri uri = data.getData();
                     String json = FileUriUtils.openUriForRead(getActivity(), uri);
@@ -1533,10 +1574,9 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
                         Toast.makeText(getActivity(), getString(R.string.pref_empty_file), Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    SharedPreferences.Editor prefEditor = getActivity().getSharedPreferences(GameMenu.PREF_NAME, Activity.MODE_PRIVATE).edit();
-                    prefEditor.putString(GameMenu.KEY_NAME, json);
-                    prefEditor.apply();
-                    Toast.makeText(getActivity(), getString(R.string.pref_import_success), Toast.LENGTH_SHORT).show();
+                    CustomKeyImport.confirm(requireContext(), json);
+                } catch (CustomKeyStore.FormatException e) {
+                    Toast.makeText(getActivity(), R.string.wrong_import_format, Toast.LENGTH_SHORT).show();
                 } catch (Exception e) {
                     e.printStackTrace();
                     Toast.makeText(getActivity(), getString(R.string.pref_error_occurred) + e.getMessage(), Toast.LENGTH_SHORT).show();
@@ -1585,7 +1625,18 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
 
         @Override
         public void onDisplayPreferenceDialog(@NonNull Preference preference) {
-            if (preference instanceof ConfirmDeleteOscPreference) {
+            if (preference.getClass() == ListPreference.class || preference.getClass() == ValueListPreference.class) {
+                showListSettingChoices((ListPreference) preference);
+            } else if (preference instanceof EditTextPreference
+                    && (PreferenceConfiguration.CUSTOM_BITRATE_PREF_STRING.equals(preference.getKey())
+                    || PreferenceConfiguration.CUSTOM_REFRESH_RATE_PREF_STRING.equals(preference.getKey()))) {
+                String tag = "androidx.preference.PreferenceFragment.DIALOG";
+                if (getParentFragmentManager().findFragmentByTag(tag) == null) {
+                    NumberPreferenceDialog dialog = NumberPreferenceDialog.create(preference.getKey());
+                    dialog.setTargetFragment(this, 0);
+                    dialog.show(getParentFragmentManager(), tag);
+                }
+            } else if (preference instanceof ConfirmDeleteOscPreference) {
                 DialogFragment dialogFragment = ConfirmDeleteOscPreference.DialogFragmentCompat.newInstance(preference.getKey());
                 dialogFragment.setTargetFragment(this, 0);
                 dialogFragment.show(getFragmentManager(), null);
@@ -1594,6 +1645,29 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
                 dialogFragment.setTargetFragment(this, 0);
                 dialogFragment.show(getFragmentManager(), null);
             } else super.onDisplayPreferenceDialog(preference);
+        }
+
+        private void showListSettingChoices(ListPreference preference) {
+            CharSequence[] labels = preference.getEntries();
+            CharSequence[] values = preference.getEntryValues();
+            if (labels == null || values == null || labels.length != values.length) {
+                return;
+            }
+            int icon = "list_microphone_initial_state".equals(preference.getKey())
+                    ? R.drawable.ic_gm_microphone : R.drawable.ic_sa_tune;
+            com.limelight.ui.ChoiceList choices = new com.limelight.ui.ChoiceList(
+                    com.limelight.ui.ThemedDialogs.builder(requireContext()), icon,
+                    preference.getDialogTitle(), R.string.game_menu_cancel).useFooterCancel();
+            for (int index = 0; index < labels.length; index++) {
+                String value = values[index].toString();
+                choices.add(0, labels[index], value.equals(preference.getValue()), () -> {
+                    if (preference.callChangeListener(value)) {
+                        preference.setValue(value);
+                    }
+                });
+            }
+            android.app.AlertDialog dialog = choices.show();
+            com.limelight.ui.Dialogs.reshowOnRotation(dialog, () -> showListSettingChoices(preference));
         }
 
         private File getJsonContent(Context context,File file){

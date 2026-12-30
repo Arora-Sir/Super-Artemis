@@ -1,4 +1,5 @@
 package com.limelight.customkeys;
+import androidx.appcompat.content.res.AppCompatResources;
 
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
@@ -403,7 +404,7 @@ public final class CustomKeyEditor {
             KeyStep.Type type = types[i];
             TextView chip = (TextView) LayoutInflater.from(context).inflate(R.layout.sa_action_chip, addStepRows, false);
             chip.setText(labels[i]);
-            android.graphics.drawable.Drawable chipIcon = context.getDrawable(iconFor(type));
+            android.graphics.drawable.Drawable chipIcon = AppCompatResources.getDrawable(context, iconFor(type));
             if (chipIcon != null) {
                 int size = (int) Dialogs.dp(context, 20);
                 chipIcon.setBounds(0, 0, size, size);

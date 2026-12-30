@@ -38,6 +38,45 @@ public class CustomKeysTest {
     }
 
     @Test
+    public void replacingCustomKeysWritesOnlyAfterApply() {
+        android.app.Activity activity = org.robolectric.Robolectric.buildActivity(android.app.Activity.class)
+                .setup().get();
+        android.content.SharedPreferences prefs = activity.getSharedPreferences(GameMenu.PREF_NAME, Context.MODE_PRIVATE);
+        String original = "{\"data\":[{\"name\":\"Copy\",\"keys\":[\"0x43\"]}]}";
+        String replacement = "{\"data\":[{\"name\":\"Paste\",\"keys\":[\"0x56\"]}]}";
+        prefs.edit().putString(GameMenu.KEY_NAME, original).apply();
+        try {
+            android.app.AlertDialog prompt = CustomKeyImport.confirm(activity, replacement);
+            prompt.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).performClick();
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            assertEquals(original, prefs.getString(GameMenu.KEY_NAME, null));
+
+            prompt = CustomKeyImport.confirm(activity, replacement);
+            prompt.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            assertEquals(replacement, prefs.getString(GameMenu.KEY_NAME, null));
+        } catch (CustomKeyStore.FormatException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    @Test
+    public void importingCustomKeysRequiresAValidShortcutArray() throws Exception {
+        CustomKeyStore.validateImport("{\"data\":[{\"name\":\"Copy\",\"keys\":[\"0xA2\",\"0x43\"]}]}");
+        CustomKeyStore.validateImport("{\"data\":[]}");
+        for (String invalid : Arrays.asList("{}", "null", "{\"data\":{}}",
+                "{\"data\":[{\"keys\":[\"bogus\"]}]}")) {
+            try {
+                CustomKeyStore.validateImport(invalid);
+                fail("Accepted an invalid custom key file: " + invalid);
+            }
+            catch (CustomKeyStore.FormatException expected) {
+                // The importer can keep the current keys intact.
+            }
+        }
+    }
+
+    @Test
     public void legacyFileWithoutIdsUsesListPositionsAndVkNames() throws Exception {
         // Format documented on the upstream wiki, written by hand before the in-app editor existed
         List<CustomKey> keys = CustomKeyStore.parse("{\"data\":[{\"name\":\"Copy\",\"keys\":[\"0xA2\",\"0x43\"]},"

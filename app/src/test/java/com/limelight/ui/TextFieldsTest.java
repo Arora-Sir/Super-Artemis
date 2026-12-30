@@ -23,8 +23,8 @@ public class TextFieldsTest {
     @Test
     public void codeBuiltFieldsTakeFocusFromATap() {
         Context base = ApplicationProvider.getApplicationContext();
-        Context classic = new android.view.ContextThemeWrapper(new android.view.ContextThemeWrapper(base, R.style.AppTheme), R.style.ThemeOverlay_SuperArtemis_Classic);
-        for (Context context : new Context[] {new android.view.ContextThemeWrapper(base, R.style.AppTheme_MaterialYou), classic}) {
+        Context amoled = new android.view.ContextThemeWrapper(new android.view.ContextThemeWrapper(base, R.style.AppTheme_MaterialYou), R.style.ThemeOverlay_SuperArtemis_Amoled);
+        for (Context context : new Context[] {new android.view.ContextThemeWrapper(base, R.style.AppTheme_MaterialYou), amoled}) {
             EditText field = new EditText(context, null, 0, R.style.Widget_SuperArtemis_TextField);
             assertTrue(field.isFocusableInTouchMode());
             assertTrue(field.isClickable());

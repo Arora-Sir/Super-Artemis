@@ -13,7 +13,7 @@ public final class ThemedDialogs {
     }
 
     public static Context context(Context base) {
-        return ThemeManager.dialogContext(base, base.getApplicationInfo().theme);
+        return ThemeManager.dialogContext(base);
     }
 
     public static AlertDialog.Builder builder(Context base) {

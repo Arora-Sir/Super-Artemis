@@ -227,6 +227,7 @@ public final class SessionResumer {
             intent.putExtra(Game.EXTRA_APP_ID, String.valueOf(session.appId));
         }
         intent.putExtra(Game.EXTRA_APP_HDR, session.hdr);
+        intent.putExtra(ShortcutTrampoline.EXTRA_RESUME_WITHOUT_QUITTING, true);
         intent.setAction(Intent.ACTION_DEFAULT);
         return intent;
     }

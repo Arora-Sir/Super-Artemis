@@ -50,7 +50,7 @@
     <string name="title_seekbar_metered_bitrate">קצב סיביות לווידאו ברשתות מוגבלות</string>
     <string name="summary_seekbar_metered_bitrate">קצבי סיביות גבוהים צורכים יותר נתונים, וקצבים נמוכים משפרים את הרציפות ברשתות מוגבלות.\nהגדר 0 כדי להשתמש בהגדרות קצב הסיביות שלמעלה.</string>
     <string name="title_resolution_scale_factor">מקדם קנה מידה לרזולוציה</string>
-    <string name="summary_resolution_scale_factor">הרזולוציה של המסך הווירטואלי שהשרת מתבקש ליצור תוכפל במקדם הזה. רזולוציית הסטרים לא מושפעת.\nלמשל 120% יהפוך 2000x1000 ל-2400x1200.\nמקדם גבוה יותר ישפר את איכות התמונה בחלק מהמשחקים.\nדורש Apollo כדי להשפיע.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">הרזולוציה של המסך הווירטואלי שהשרת מתבקש ליצור תוכפל במקדם הזה. רזולוציית הסטרים לא מושפעת.\nלמשל 120% יהפוך 2000x1000 ל-2400x1200.\nמקדם גבוה יותר ישפר את איכות התמונה בחלק מהמשחקים.\nדורש Apollo כדי להשפיע.</string>
     <string name="resolution_prefix_native_landscape">(לרוחב)</string>
     <string name="resolution_prefix_native_portrait">(לאורך)</string>
     <string name="resolution_prefix_custom">מותאם אישית</string>
@@ -310,11 +310,7 @@
     <string name="summary_amoled_black">חלונות ודיאלוגים שחורים למסכי OLED, כשהצבע הראשי נשמר למתגים ולכפתורים</string>
     <string name="keywords_amoled_black">amoled, oled, שחור, כהה, סוללה, שחור מוחלט, ערכת נושא, הגבהת משטח, הגבהה, גוון, אפור, בהירות כרטיס</string>
     <string name="title_app_style">סגנון האפליקציה</string>
-    <string name="app_style_classic">קלאסי</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">קובע את הצבעים והפקדים של ההגדרות, הדיאלוגים והתפריטים בסטרים. הסטרים עצמו אף פעם לא משתנה.</string>
-    <string name="app_style_classic_description">אפורים ניטרליים ותיבות סימון, המראה שתמיד היה ב-Artemis</string>
-    <string name="app_style_material_you_description">ערכת הצבעים שלך, מתגים וקטעים מעוגלים</string>
     <string name="app_style_scheme">ערכת צבעים (Material You)</string>
     <string name="app_style_scheme_named">ערכת צבעים: %1$s</string>
     <string name="app_style_apply">החלה</string>
@@ -341,8 +337,6 @@
     <string name="color_picker_preview_card">על כרטיס</string>
     <string name="color_picker_contrast">ניגודיות %1$s ל-1 על כרטיס כהה</string>
     <string name="color_picker_dark_note">הצבע הזה כהה מאוד. האפליקציה מבהירה אותו לגוון קריא, ולכן הצבע הראשי באפליקציה בהיר יותר מהדוגמית הזו.</string>
-    <string name="preview_setting_microphone">מיקרופון</string>
-    <string name="preview_setting_equalizer">אקולייזר</string>
     <string name="title_background_policy">כשעוזבים את הסטרים</string>
     <string name="background_policy_disconnect">ניתוק</string>
     <string name="background_policy_resume">להשאיר באחרונות, להמשיך בפתיחה מחדש</string>
@@ -394,7 +388,7 @@
     <string name="title_customize_game_menu">תפריט בסטרים</string>
     <string name="summary_customize_game_menu">בחירת סגנון התפריט ואילו פעולות התפריט המהיר מציג, עם תצוגה מקדימה חיה</string>
     <string name="game_menu_customize">התאמת התפריט</string>
-    <string name="game_menu_editor_hint">פעולות מופעלות מופיעות בתפריט מהיר בסדר הזה. גרור את הידית או לחץ לחיצה ארוכה על שורה כדי לסדר מחדש. פעולות כבויות נשארות תחת תפריט מתקדם. העין מסתירה משם פעולה, או מציגה שם מקש מותאם אישית, כי מקשים מתחילים מוסתרים. מתג התצוגה המקדימה מציג כל אחד מהתפריטים. התנתקות ויציאה תמיד נשארות בקטע הסשן.</string>
+    <string name="game_menu_editor_hint">הפעילו פעולות לתפריט המהיר. גררו כדי לשנות את הסדר.</string>
     <string name="game_menu_editor_style">סגנון התפריט</string>
     <string name="game_menu_editor_preview">תצוגה מקדימה</string>
     <string name="game_menu_section_actions">פעולות</string>
@@ -489,7 +483,8 @@
     <string name="game_menu_customize_quick_bar">התאמת סרגל הפעולה המהירה</string>
     <string name="title_quick_bar">סרגלי פעולה מהירה</string>
     <string name="summary_quick_bar">הצמדת פעולות ומקשים ככפתורים קטנים בכל מקום במסך, בשורות או בעמודות ובסטים שאפשר להחליף</string>
-    <string name="quick_bar_editor_hint">הכפתורים ממלאים את הרשת שורה אחר שורה מהפינה של מיקומה. כפתורים ירוקים מופעלים, לחיצה ארוכה על כפתור פותחת את תפריט הסרגל שלו, והסרגלים מתעממים ומוסתרים כשאין פעילות (מוגדר בכפתור הפעילות שלמעלה). התנתקות ויציאה מושמטות, כדי שנגיעה בטעות לא תסיים את הזרם.</string>
+    <string name="quick_bar_preview_move_hint">כדי להזיז סרגל, לוחצים עליו לחיצה ארוכה וגוררים אותו.</string>
+    <string name="quick_bar_editor_hint">לחצו לחיצה ארוכה על לחצן כדי לפתוח את תפריט הסרגל שלו.</string>
     <string name="quick_bar_set_label">סט</string>
     <string name="quick_bar_set_options">אפשרויות הסט</string>
     <string name="quick_bar_set_active">%1$s (פעיל)</string>
@@ -770,7 +765,7 @@
     <string name="title_render_mode_convergence_title">התכנסות תלת ממד</string>
     <string name="title_render_mode_convergence_description">התייחסות: 50 מאוזן, 0 לפני המסך, 100 מאחורי המסך</string>
     <string name="title_render_mode_balance_shift_title">איזון עיניים בתלת ממד</string>
-    <string name="title_render_mode_balance_shift_description">התייחסות: 50 שתי העיניים חולקות 50% depth של אפקט עומק קרוב/רחוק. 0 שמאל (100% קרוב) וימין (100% רחוק). 100 שמאל רחוק וימין קרוב. 100 או 0 נותנים את החדות הטובה ביותר כי פיקסל אחד תמיד נשאר בלי הזזה בעין השנייה</string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">התייחסות: 50 שתי העיניים חולקות 50% depth של אפקט עומק קרוב/רחוק. 0 שמאל (100% קרוב) וימין (100% רחוק). 100 שמאל רחוק וימין קרוב. 100 או 0 נותנים את החדות הטובה ביותר כי פיקסל אחד תמיד נשאר בלי הזזה בעין השנייה</string>
     <string name="title_render_mode_strength_title">עוצמת אפקט התלת ממד</string>
     <string name="title_render_mode_strength_description">התייחסות: 50 ככל שגבוה יותר האפקט חזק יותר, אבל עלול להעמיס על העיניים ולהרגיש לא טבעי. נמוך יותר קל יותר לעיניים וחלק יותר.</string>
     <string name="title_touchscreen_mode">מצב מסך מגע</string>
@@ -1234,4 +1229,16 @@
     <string name="editor_discard_changes">לבטל את השינויים?</string>
     <string name="editor_keep_editing">המשך עריכה</string>
     <string name="editor_discard">ביטול שינויים</string>
+    <string name="dialog_more_actions">פעולות נוספות</string>
+    <string name="dialog_return">חזרה</string>
+    <string name="game_menu_return_to_stream">חזרה לסטרימינג</string>
+    <string name="special_keys_brief">שנו את סדר המקשים או בחרו אילו מקשים יוצגו במהלך הסטרימינג.</string>
+    <string name="remember_floating_menu_position">זכירת מיקום לחצן התפריט</string>
+    <string name="reset_floating_menu_position">איפוס מיקום לחצן התפריט</string>
+    <string name="quick_menu_section_layout_title">מקטעים בתפריט המהיר</string>
+    <string name="quick_menu_section_layout_summary">בתצוגת רשת בטאבלטים רחבים אפשר להציג את המקטעים זה לצד זה.</string>
+    <string name="quick_menu_sections_stacked">זה מתחת לזה</string>
+    <string name="quick_menu_sections_side_by_side">זה לצד זה</string>
+    <string name="game_menu_show_floating_button">הצגת הכפתור הצף</string>
+    <string name="game_menu_hide_floating_button">הסתרת הכפתור הצף</string>
 </resources>

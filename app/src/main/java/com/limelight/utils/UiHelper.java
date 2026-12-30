@@ -241,15 +241,23 @@ public class UiHelper {
     }
 
     public static void displayQuitConfirmationDialog(Activity parent, final Runnable onYes, final Runnable onNo) {
-        displayConfirmationDialog(
-                parent,
-                null,
-                parent.getResources().getString(R.string.applist_quit_confirmation),
-                parent.getResources().getString(R.string.yes),
-                parent.getResources().getString(R.string.no),
-                onYes,
-                onNo
-        );
+        AlertDialog.Builder builder = com.limelight.ui.ThemedDialogs.builder(parent)
+                .setTitle(R.string.applist_menu_quit)
+                .setMessage(R.string.applist_quit_confirmation)
+                .setPositiveButton(R.string.applist_menu_quit, (dialog, which) -> {
+                    if (onYes != null) {
+                        onYes.run();
+                    }
+                })
+                .setNegativeButton(R.string.cancel, (dialog, which) -> {
+                    if (onNo != null) {
+                        onNo.run();
+                    }
+                });
+        if (onNo != null) {
+            builder.setOnCancelListener(dialog -> onNo.run());
+        }
+        com.limelight.ui.ThemedDialogs.show(builder);
     }
 
     public static void displayDeletePcConfirmationDialog(Activity parent, ComputerDetails computer, final Runnable onYes, final Runnable onNo) {

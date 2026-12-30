@@ -50,6 +50,10 @@ public class StreamActionRegistryTest {
         FakeHost host = new FakeHost();
         StreamAction mic = StreamActionRegistry.find(StreamActionRegistry.ID_MICROPHONE);
         StreamAction zoom = StreamActionRegistry.find(StreamActionRegistry.ID_ZOOM);
+        StreamAction floating = StreamActionRegistry.find(StreamActionRegistry.ID_TOGGLE_FLOATING_BUTTON);
+        assertEquals(R.string.game_menu_show_floating_button, floating.labelRes(host));
+        host.floating = true;
+        assertEquals(R.string.game_menu_hide_floating_button, floating.labelRes(host));
 
         assertEquals(R.string.game_menu_unmute_microphone, mic.labelRes(host));
         assertEquals(R.string.game_menu_enable_zoom_mode, zoom.labelRes(host));
@@ -119,6 +123,7 @@ public class StreamActionRegistryTest {
         boolean canRotate;
         boolean micAvailable;
         boolean micStreaming;
+        boolean floating;
 
         @Override public void disconnect() { calls.add("disconnect"); }
         @Override public void quit() { calls.add("quit"); }
@@ -141,6 +146,8 @@ public class StreamActionRegistryTest {
         @Override public void selectMouseMode() { calls.add("mouse"); }
         @Override public void toggleHud() { calls.add("hud"); }
         @Override public void toggleFloatingButton() { calls.add("floating"); }
+        @Override public boolean isFloatingButtonEnabled() { return floating; }
+        @Override public void openQuickMenu() { calls.add("quickmenu"); }
         @Override public void toggleKeyboardModel() { calls.add("keyboardmodel"); }
         @Override public boolean canShowVirtualController() { return true; }
         @Override public void toggleVirtualController() { calls.add("controller"); }

@@ -18,6 +18,7 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceViewHolder;
 
 import com.limelight.R;
+import com.limelight.ui.Dialogs;
 
 import java.util.Locale;
 
@@ -219,10 +220,11 @@ public class SeekBarPreference extends Preference
         layout.addView(seekBar, StepperViews.barParams(context));
 
         AlertDialog.Builder dialogBuilder = new AlertDialog.Builder(context);
-        dialogBuilder.setTitle(rawTitle != null ? rawTitle : getTitle());
+        dialogBuilder.setCustomTitle(Dialogs.compactTitle(context, R.drawable.ic_gm_customize_menu,
+                rawTitle != null ? rawTitle : getTitle()));
         dialogBuilder.setView(layout);
 
-        dialogBuilder.setPositiveButton("OK", (dialog, which) -> {
+        dialogBuilder.setPositiveButton(R.string.app_style_apply, (dialog, which) -> {
             takeTypedValue();
             if (shouldPersist()) {
                 currentValue = dialogValue;
@@ -233,7 +235,7 @@ public class SeekBarPreference extends Preference
 
             dialog.dismiss();
         });
-        dialogBuilder.setNegativeButton(context.getString(R.string.cancel), (dialog, which) -> dialog.dismiss());
+        dialogBuilder.setNegativeButton(R.string.game_menu_cancel, (dialog, which) -> dialog.dismiss());
 
         dialog = dialogBuilder.create();
         return dialog;
@@ -281,8 +283,9 @@ public class SeekBarPreference extends Preference
         updateSeekbar();
         dialog.show();
         StepperViews.tintBar(seekBar, dialog.getButton(AlertDialog.BUTTON_POSITIVE).getCurrentTextColor());
-        StepperViews.pillButtons(dialog);
-        StepperViews.matchTitleIndent(dialog, splashText);
+        Dialogs.fitWidth(dialog, Dialogs.WIDTH_STANDARD_DP);
+        Dialogs.styleDraftFooter(null, dialog.getButton(AlertDialog.BUTTON_NEGATIVE),
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE));
     }
 
     @Override

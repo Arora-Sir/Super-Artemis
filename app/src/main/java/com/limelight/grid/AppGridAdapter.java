@@ -24,6 +24,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Locale;
 
 @SuppressWarnings("unchecked")
 public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
@@ -129,7 +130,7 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
                 int lIndex = lhs.app.getAppIndex();
                 int rIndex = rhs.app.getAppIndex();
                 if (lIndex == rIndex) {
-                    return lhs.app.getAppName().toLowerCase().compareTo(rhs.app.getAppName().toLowerCase());
+                    return lhs.app.getAppName().toLowerCase(Locale.getDefault()).compareTo(rhs.app.getAppName().toLowerCase(Locale.getDefault()));
                 } else {
                     return lIndex - rIndex;
                 }

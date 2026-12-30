@@ -260,11 +260,7 @@
     <string name="summary_amoled_black">為 OLED 螢幕提供黑色視窗和對話方塊，強調色保留給開關和按鈕</string>
     <string name="keywords_amoled_black">amoled, oled, 黑色, 深色, 電池, 純黑, 主題, 表面提亮, 提亮, 色調, 灰色, 卡片亮度</string>
     <string name="title_app_style">應用程式樣式</string>
-    <string name="app_style_classic">經典</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">設定「設定」、對話方塊和串流選單的色彩與控制項。串流畫面本身不會改變。</string>
-    <string name="app_style_classic_description">中性灰色與核取方塊，Artemis 一直以來的外觀</string>
-    <string name="app_style_material_you_description">你的配色、開關和圓角區塊</string>
     <string name="app_style_scheme">配色 (Material You)</string>
     <string name="app_style_scheme_named">配色：%1$s</string>
     <string name="app_style_apply">套用</string>
@@ -291,8 +287,6 @@
     <string name="color_picker_preview_card">卡片上的效果</string>
     <string name="color_picker_contrast">在深色卡片上的對比度為 %1$s 比 1</string>
     <string name="color_picker_dark_note">這個顏色非常深。應用程式會將它提亮到易讀的色調，因此應用程式中的強調色會比這個色票更亮。</string>
-    <string name="preview_setting_microphone">麥克風</string>
-    <string name="preview_setting_equalizer">等化器</string>
     <string name="title_background_policy">離開串流時</string>
     <string name="background_policy_disconnect">中斷連線</string>
     <string name="background_policy_resume">保留在最近使用，重新開啟時繼續</string>
@@ -344,7 +338,7 @@
     <string name="title_customize_game_menu">串流選單</string>
     <string name="summary_customize_game_menu">選擇選單樣式和快速選單顯示的動作，並提供即時預覽</string>
     <string name="game_menu_customize">自訂選單</string>
-    <string name="game_menu_editor_hint">已開啟的操作會依此順序顯示在快速選單中。拖曳握把或長按某一列可重新排序。已關閉的操作保留在進階選單中。眼睛圖示可從那裡隱藏某個操作，或在那裡顯示自訂按鍵，因為按鍵預設為隱藏。預覽開關可顯示任一選單。中斷連線和結束一律保留在工作階段區段。</string>
+    <string name="game_menu_editor_hint">啟用要顯示在快速選單中的操作，拖曳可排序。</string>
     <string name="game_menu_editor_style">選單樣式</string>
     <string name="game_menu_editor_preview">預覽</string>
     <string name="game_menu_section_actions">動作</string>
@@ -439,7 +433,8 @@
     <string name="game_menu_customize_quick_bar">自訂快速動作列</string>
     <string name="title_quick_bar">快速動作列</string>
     <string name="summary_quick_bar">將動作和按鍵釘選為螢幕任意位置的小按鈕，可排成橫列或直欄，並可切換組合</string>
-    <string name="quick_bar_editor_hint">按鈕從其位置的角落開始，逐列填滿格線。綠色按鈕表示已開啟，長按按鈕可開啟其工具列選單，工具列閒置時會變暗並隱藏（透過上方的閒置按鈕設定）。中斷連線和結束已被排除，以免誤觸而結束串流。</string>
+    <string name="quick_bar_preview_move_hint">長按並拖曳操作列即可移動。</string>
+    <string name="quick_bar_editor_hint">長按按鈕即可開啟快捷列的選單。</string>
     <string name="quick_bar_set_label">組合</string>
     <string name="quick_bar_set_options">組合選項</string>
     <string name="quick_bar_set_active">%1$s (使用中)</string>
@@ -692,4 +687,16 @@
     <string name="editor_discard_changes">要捨棄變更嗎？</string>
     <string name="editor_keep_editing">繼續編輯</string>
     <string name="editor_discard">捨棄</string>
+    <string name="dialog_more_actions">更多操作</string>
+    <string name="dialog_return">返回</string>
+    <string name="game_menu_return_to_stream">返回串流</string>
+    <string name="special_keys_brief">調整按鍵順序，或選擇串流時要顯示的按鍵。</string>
+    <string name="remember_floating_menu_position">記住選單按鈕位置</string>
+    <string name="reset_floating_menu_position">重設選單按鈕位置</string>
+    <string name="quick_menu_section_layout_title">快速選單區塊</string>
+    <string name="quick_menu_section_layout_summary">在寬螢幕平板上，格狀模式可並排顯示區塊。</string>
+    <string name="quick_menu_sections_stacked">垂直排列</string>
+    <string name="quick_menu_sections_side_by_side">並排顯示</string>
+    <string name="game_menu_show_floating_button">顯示浮動按鈕</string>
+    <string name="game_menu_hide_floating_button">隱藏浮動按鈕</string>
 </resources>

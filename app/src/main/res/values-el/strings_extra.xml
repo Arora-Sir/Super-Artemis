@@ -40,7 +40,7 @@
         https://tinyurl.com/artemis-performance\n\n
     </string>
     <string name="email_subject">Artemistics - Αρχείο απόδοσης</string>
-    <string name="email_chooser_title">Αποστολή αρχείου απόδοσης...</string>
+    <string name="email_chooser_title">Αποστολή αρχείου απόδοσης&#8230;</string>
     <string name="toast_no_email_clients">Δεν υπάρχει εγκατεστημένη εφαρμογή email.</string>
     <string name="toast_no_logs">Δεν έχουν αποθηκευτεί ακόμη δεδομένα απόδοσης.</string>
     <string name="applist_menu_start_vdisplay">Έναρξη σε εικονική οθόνη</string>
@@ -54,7 +54,7 @@
     <string name="title_seekbar_metered_bitrate">Bitrate βίντεο σε δίκτυα με περιορισμένα δεδομένα</string>
     <string name="summary_seekbar_metered_bitrate">Τα υψηλά bitrate καταναλώνουν περισσότερα δεδομένα, ενώ τα χαμηλότερα βελτιώνουν την ομαλότητα σε δίκτυα με περιορισμένα δεδομένα.\nΒάλε 0 για ¼ των παραπάνω ρυθμίσεων bitrate.</string>
     <string name="title_resolution_scale_factor">Συντελεστής κλίμακας ανάλυσης</string>
-    <string name="summary_resolution_scale_factor">Η ανάλυση εικονικής οθόνης που ζητείται από τον διακομιστή θα πολλαπλασιαστεί με αυτόν τον συντελεστή. Η ανάλυση της ροής δεν επηρεάζεται.\nπ.χ. το 120% θα κάνει το 2000x1000 σε 2400x1200.\nΜεγαλύτερος συντελεστής βελτιώνει την ποιότητα εικόνας σε ορισμένα παιχνίδια.\nΑπαιτεί Apollo για να λειτουργήσει.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">Η ανάλυση εικονικής οθόνης που ζητείται από τον διακομιστή θα πολλαπλασιαστεί με αυτόν τον συντελεστή. Η ανάλυση της ροής δεν επηρεάζεται.\nπ.χ. το 120% θα κάνει το 2000x1000 σε 2400x1200.\nΜεγαλύτερος συντελεστής βελτιώνει την ποιότητα εικόνας σε ορισμένα παιχνίδια.\nΑπαιτεί Apollo για να λειτουργήσει.</string>
     <string name="resolution_prefix_native_landscape">(Οριζόντια)</string>
     <string name="resolution_prefix_native_portrait">(Κάθετη)</string>
     <string name="resolution_prefix_custom">Προσαρμοσμένη</string>
@@ -316,11 +316,7 @@
     <string name="summary_amoled_black">Μαύρα παράθυρα και διάλογοι για οθόνες OLED, με το χρώμα έμφασης στους διακόπτες και τα κουμπιά</string>
     <string name="keywords_amoled_black">amoled, oled, μαύρο, σκούρο, μπαταρία, κατάμαυρο, θέμα, ανύψωση επιφάνειας, ανύψωση, απόχρωση, γκρι, φωτεινότητα κάρτας</string>
     <string name="title_app_style">Στυλ εφαρμογής</string>
-    <string name="app_style_classic">Κλασικό</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">Ορίζει τα χρώματα και τα χειριστήρια των Ρυθμίσεων, των διαλόγων και των μενού της ροής. Η ίδια η ροή δεν αλλάζει ποτέ.</string>
-    <string name="app_style_classic_description">Ουδέτερα γκρι και πλαίσια επιλογής, η εμφάνιση που είχε πάντα το Artemis</string>
-    <string name="app_style_material_you_description">Το χρωματικό σου σχέδιο, διακόπτες και στρογγυλεμένες ενότητες</string>
     <string name="app_style_scheme">Χρωματικό σχέδιο (Material You)</string>
     <string name="app_style_scheme_named">Χρωματικό σχέδιο: %1$s</string>
     <string name="app_style_apply">Εφαρμογή</string>
@@ -347,8 +343,6 @@
     <string name="color_picker_preview_card">Σε κάρτα</string>
     <string name="color_picker_contrast">Αντίθεση %1$s προς 1 σε σκούρα κάρτα</string>
     <string name="color_picker_dark_note">Αυτό το χρώμα είναι πολύ σκούρο. Η εφαρμογή το φωτίζει σε ευανάγνωστο τόνο, οπότε η έμφαση στην εφαρμογή είναι πιο ανοιχτή από αυτό το δείγμα.</string>
-    <string name="preview_setting_microphone">Μικρόφωνο</string>
-    <string name="preview_setting_equalizer">Ισοσταθμιστής</string>
     <string name="title_background_policy">Όταν φεύγεις από τη ροή</string>
     <string name="background_policy_disconnect">Αποσύνδεση</string>
     <string name="background_policy_resume">Διατήρηση στα Πρόσφατα, συνέχιση όταν ανοίξει ξανά</string>
@@ -400,7 +394,7 @@
     <string name="title_customize_game_menu">Μενού ροής</string>
     <string name="summary_customize_game_menu">Επίλεξε το στυλ μενού και ποιες ενέργειες εμφανίζει το γρήγορο μενού, με ζωντανή προεπισκόπηση</string>
     <string name="game_menu_customize">Προσαρμογή μενού</string>
-    <string name="game_menu_editor_hint">Οι ενεργοποιημένες ενέργειες εμφανίζονται στο Γρήγορο μενού με αυτή τη σειρά. Σύρετε τη λαβή ή πατήστε παρατεταμένα μια γραμμή για αναδιάταξη. Οι απενεργοποιημένες ενέργειες παραμένουν στο Προηγμένο μενού. Το μάτι κρύβει μια ενέργεια από εκεί ή εμφανίζει εκεί ένα προσαρμοσμένο πλήκτρο, επειδή τα πλήκτρα ξεκινούν κρυμμένα. Ο διακόπτης προεπισκόπησης εμφανίζει το ένα ή το άλλο μενού. Η Αποσύνδεση και η Έξοδος παραμένουν πάντα στην ενότητα Συνεδρία.</string>
+    <string name="game_menu_editor_hint">Ενεργοποιήστε ενέργειες για το Γρήγορο μενού. Σύρετε για αλλαγή σειράς.</string>
     <string name="game_menu_editor_style">Στυλ μενού</string>
     <string name="game_menu_editor_preview">Προεπισκόπηση</string>
     <string name="game_menu_section_actions">Ενέργειες</string>
@@ -495,7 +489,8 @@
     <string name="game_menu_customize_quick_bar">Προσαρμογή γραμμής γρήγορων ενεργειών</string>
     <string name="title_quick_bar">Γραμμές γρήγορων ενεργειών</string>
     <string name="summary_quick_bar">Καρφίτσωσε ενέργειες και πλήκτρα ως μικρά κουμπιά οπουδήποτε στην οθόνη, σε σειρές ή στήλες και σε σύνολα που εναλλάσσονται</string>
-    <string name="quick_bar_editor_hint">Τα κουμπιά γεμίζουν το πλέγμα γραμμή προς γραμμή από τη γωνία της θέσης του. Τα πράσινα κουμπιά είναι ενεργοποιημένα, παρατεταμένο πάτημα σε ένα κουμπί ανοίγει το μενού της μπάρας του και οι μπάρες θαμπώνουν και κρύβονται όταν δεν χρησιμοποιούνται (ρυθμίζεται με το κουμπί αδράνειας παραπάνω). Η Αποσύνδεση και η Έξοδος παραλείπονται, ώστε ένα τυχαίο άγγιγμα να μην τερματίσει τη ροή.</string>
+    <string name="quick_bar_preview_move_hint">Πατήστε παρατεταμένα και σύρετε τη γραμμή για να τη μετακινήσετε.</string>
+    <string name="quick_bar_editor_hint">Πατήστε παρατεταμένα ένα κουμπί για το μενού της γραμμής του.</string>
     <string name="quick_bar_set_label">Σύνολο</string>
     <string name="quick_bar_set_options">Επιλογές συνόλου</string>
     <string name="quick_bar_set_active">%1$s (ενεργό)</string>
@@ -717,7 +712,7 @@
     <string name="title_render_mode_convergence_title">Σύγκλιση 3D</string>
     <string name="title_render_mode_convergence_description">Αναφορά: 50 - Ισορροπημένο / 0: Μπροστά από την οθόνη / 100 - Πίσω από την οθόνη</string>
     <string name="title_render_mode_balance_shift_title">Ισορροπία ματιών 3D</string>
-    <string name="title_render_mode_balance_shift_description">Αναφορά: 50 - Και τα δύο μάτια μοιράζονται 50% depth μακριά/προς τα έξω / 0: Αριστερό (100% προς τα έξω) - Δεξί (100% μακριά) / 100 - Αριστερό μακριά - Δεξί προς τα έξω // Το 100 ή το 0 δίνει την καλύτερη ευκρίνεια, καθώς πάντα υπάρχει ένα pixel χωρίς μετατόπιση στο άλλο μάτι </string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">Αναφορά: 50 - Και τα δύο μάτια μοιράζονται 50% depth μακριά/προς τα έξω / 0: Αριστερό (100% προς τα έξω) - Δεξί (100% μακριά) / 100 - Αριστερό μακριά - Δεξί προς τα έξω // Το 100 ή το 0 δίνει την καλύτερη ευκρίνεια, καθώς πάντα υπάρχει ένα pixel χωρίς μετατόπιση στο άλλο μάτι </string>
     <string name="title_render_mode_strength_title">Ένταση εφέ 3D</string>
     <string name="title_render_mode_strength_description">Αναφορά: 50 - Υψηλότερο δίνει περισσότερο εφέ, αλλά μπορεί να κουράσει τα μάτια και να φαίνεται αφύσικο. Χαμηλότερο είναι πιο άνετο για τα μάτια και πιο ομαλό.</string>
     <string name="title_touchscreen_mode">Λειτουργία οθόνης αφής</string>
@@ -1175,4 +1170,16 @@
     <string name="editor_discard_changes">Απόρριψη αλλαγών;</string>
     <string name="editor_keep_editing">Συνέχεια επεξεργασίας</string>
     <string name="editor_discard">Απόρριψη</string>
+    <string name="dialog_more_actions">Περισσότερες ενέργειες</string>
+    <string name="dialog_return">Επιστροφή</string>
+    <string name="game_menu_return_to_stream">Επιστροφή στη ροή</string>
+    <string name="special_keys_brief">Αλλάξτε τη σειρά των πλήκτρων ή επιλέξτε ποια θα εμφανίζονται κατά τη μετάδοση.</string>
+    <string name="remember_floating_menu_position">Απομνημόνευση θέσης κουμπιού μενού</string>
+    <string name="reset_floating_menu_position">Επαναφορά θέσης κουμπιού μενού</string>
+    <string name="quick_menu_section_layout_title">Ενότητες γρήγορου μενού</string>
+    <string name="quick_menu_section_layout_summary">Σε πλατιά tablet, η προβολή πλέγματος επιτρέπει την εμφάνιση των ενοτήτων δίπλα δίπλα.</string>
+    <string name="quick_menu_sections_stacked">Η μία κάτω από την άλλη</string>
+    <string name="quick_menu_sections_side_by_side">Δίπλα δίπλα</string>
+    <string name="game_menu_show_floating_button">Εμφάνιση αιωρούμενου κουμπιού</string>
+    <string name="game_menu_hide_floating_button">Απόκρυψη αιωρούμενου κουμπιού</string>
 </resources>

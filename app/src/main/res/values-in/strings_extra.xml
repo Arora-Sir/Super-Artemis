@@ -39,7 +39,7 @@
         https://tinyurl.com/artemis-performance\n\n
     </string>
     <string name="email_subject">Artemistics - Log Performa</string>
-    <string name="email_chooser_title">Kirim log performa...</string>
+    <string name="email_chooser_title">Kirim log performa&#8230;</string>
     <string name="toast_no_email_clients">Tidak ada aplikasi email yang terpasang.</string>
     <string name="toast_no_logs">Belum ada data performa yang tersimpan.</string>
     <string name="applist_menu_start_vdisplay">Mulai di Layar Virtual</string>
@@ -53,7 +53,7 @@
     <string name="title_seekbar_metered_bitrate">Bitrate video di jaringan berkuota</string>
     <string name="summary_seekbar_metered_bitrate">Bitrate tinggi memakai lebih banyak data, bitrate lebih rendah membuat jaringan berkuota lebih lancar.\nAtur 0 untuk ¼ dari pengaturan bitrate di atas.</string>
     <string name="title_resolution_scale_factor">Faktor Skala Resolusi</string>
-    <string name="summary_resolution_scale_factor">Resolusi layar virtual yang diminta di sisi server akan dikalikan dengan faktor ini. Resolusi streaming tidak terpengaruh.\nContoh: 120% mengubah 2000x1000 menjadi 2400x1200.\nFaktor skala lebih tinggi akan meningkatkan kualitas gambar di beberapa game.\nButuh Apollo agar berlaku.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">Resolusi layar virtual yang diminta di sisi server akan dikalikan dengan faktor ini. Resolusi streaming tidak terpengaruh.\nContoh: 120% mengubah 2000x1000 menjadi 2400x1200.\nFaktor skala lebih tinggi akan meningkatkan kualitas gambar di beberapa game.\nButuh Apollo agar berlaku.</string>
     <string name="resolution_prefix_custom">Kustom</string>
     <string name="fps_suffix_fps">FPS</string>
     <string name="title_native_fps_dialog">Peringatan FPS Asli</string>
@@ -311,11 +311,7 @@ Untuk pemberitahuan pembaruan otomatis tanpa ini, ikuti aplikasi ini dengan Obta
     <string name="summary_amoled_black">Jendela dan dialog hitam untuk layar OLED, dengan warna aksen tetap dipakai untuk sakelar dan tombol</string>
     <string name="keywords_amoled_black">amoled, oled, hitam, gelap, baterai, hitam pekat, tema, permukaan, terang, warna, abu-abu, kecerahan kartu</string>
     <string name="title_app_style">Gaya aplikasi</string>
-    <string name="app_style_classic">Klasik</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">Mengatur warna dan kontrol Pengaturan, dialog, dan menu dalam stream. Stream itu sendiri tidak pernah berubah.</string>
-    <string name="app_style_classic_description">Abu-abu netral dan kotak centang, tampilan yang selalu dimiliki Artemis</string>
-    <string name="app_style_material_you_description">Skema warna Anda, sakelar, dan bagian bersudut membulat</string>
     <string name="app_style_scheme">Skema warna (Material You)</string>
     <string name="app_style_scheme_named">Skema warna: %1$s</string>
     <string name="app_style_apply">Terapkan</string>
@@ -342,8 +338,6 @@ Untuk pemberitahuan pembaruan otomatis tanpa ini, ikuti aplikasi ini dengan Obta
     <string name="color_picker_preview_card">Di atas kartu</string>
     <string name="color_picker_contrast">Kontras %1$s banding 1 pada kartu gelap</string>
     <string name="color_picker_dark_note">Warna ini sangat gelap. Aplikasi menaikkannya ke nada yang terbaca, sehingga aksen di aplikasi lebih terang dari contoh warna ini.</string>
-    <string name="preview_setting_microphone">Mikrofon</string>
-    <string name="preview_setting_equalizer">Equalizer</string>
     <string name="title_background_policy">Saat Anda meninggalkan stream</string>
     <string name="background_policy_disconnect">Putuskan koneksi</string>
     <string name="background_policy_resume">Simpan di Terbaru, lanjutkan saat dibuka lagi</string>
@@ -395,7 +389,7 @@ Untuk pemberitahuan pembaruan otomatis tanpa ini, ikuti aplikasi ini dengan Obta
     <string name="title_customize_game_menu">Menu dalam stream</string>
     <string name="summary_customize_game_menu">Pilih gaya menu dan aksi yang ditampilkan Menu Cepat, dengan pratinjau langsung</string>
     <string name="game_menu_customize">Kustomisasi menu</string>
-    <string name="game_menu_editor_hint">Aksi yang aktif muncul di Menu Cepat dalam urutan ini. Seret gagang atau tekan lama sebuah baris untuk mengurutkan ulang. Aksi yang nonaktif tetap berada di Menu Lanjutan. Ikon mata menyembunyikan aksi dari sana, atau menampilkan tombol kustom di sana, karena tombol awalnya tersembunyi. Sakelar pratinjau menampilkan salah satu menu. Putuskan Koneksi dan Keluar selalu tetap di bagian Sesi.</string>
+    <string name="game_menu_editor_hint">Aktifkan tindakan untuk Menu Cepat. Seret untuk mengurutkan.</string>
     <string name="game_menu_editor_style">Gaya menu</string>
     <string name="game_menu_editor_preview">Pratinjau</string>
     <string name="game_menu_section_actions">Aksi</string>
@@ -490,7 +484,8 @@ Untuk pemberitahuan pembaruan otomatis tanpa ini, ikuti aplikasi ini dengan Obta
     <string name="game_menu_customize_quick_bar">Kustomisasi bilah aksi cepat</string>
     <string name="title_quick_bar">Bilah aksi cepat</string>
     <string name="summary_quick_bar">Sematkan aksi dan tombol sebagai tombol kecil di mana saja di layar, dalam baris atau kolom dan set yang bisa diganti</string>
-    <string name="quick_bar_editor_hint">Tombol mengisi kisi baris demi baris dari sudut posisinya. Tombol hijau sedang aktif, tekan lama pada tombol membuka menu bilahnya, dan bilah meredup lalu tersembunyi saat tidak aktif (diatur dengan tombol tidak aktif di atas). Putuskan Koneksi dan Keluar tidak disertakan, agar ketukan tidak sengaja tidak dapat mengakhiri stream.</string>
+    <string name="quick_bar_preview_move_hint">Tekan lama dan seret bilah untuk memindahkannya.</string>
+    <string name="quick_bar_editor_hint">Tahan tombol untuk membuka menu bilahnya.</string>
     <string name="quick_bar_set_label">Set</string>
     <string name="quick_bar_set_options">Opsi set</string>
     <string name="quick_bar_set_active">%1$s (aktif)</string>
@@ -716,7 +711,7 @@ Untuk pemberitahuan pembaruan otomatis tanpa ini, ikuti aplikasi ini dengan Obta
     <string name="title_render_mode_convergence_title">Konvergensi 3D</string>
     <string name="title_render_mode_convergence_description">Acuan: 50 - Seimbang / 0: DiDepanLayar / 100 - DiBelakangLayar</string>
     <string name="title_render_mode_balance_shift_title">Keseimbangan Mata 3D</string>
-    <string name="title_render_mode_balance_shift_description">Acuan: 50 - Kedua mata berbagi efek kedalaman jauh/muncul 50% dari kedalaman / 0: Kiri (100% Muncul) - Kanan (100% Jauh) / 100 - Kiri Jauh - Kanan Muncul // 100 atau 0 memberi ketajaman terbaik karena satu piksel selalu ada tanpa pergeseran di mata lainnya </string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">Acuan: 50 - Kedua mata berbagi efek kedalaman jauh/muncul 50% dari kedalaman / 0: Kiri (100% Muncul) - Kanan (100% Jauh) / 100 - Kiri Jauh - Kanan Muncul // 100 atau 0 memberi ketajaman terbaik karena satu piksel selalu ada tanpa pergeseran di mata lainnya </string>
     <string name="title_render_mode_strength_title">Kekuatan Efek 3D</string>
     <string name="title_render_mode_strength_description">Acuan: 50 - Lebih tinggi efeknya lebih kuat, tetapi bisa membebani mata dan terasa tidak alami. Lebih rendah, lebih nyaman di mata dan pengalaman lebih mulus.</string>
     <string name="title_touchscreen_mode">Mode Layar Sentuh</string>
@@ -1168,4 +1163,16 @@ Untuk pemberitahuan pembaruan otomatis tanpa ini, ikuti aplikasi ini dengan Obta
     <string name="editor_discard_changes">Buang perubahan?</string>
     <string name="editor_keep_editing">Lanjutkan pengeditan</string>
     <string name="editor_discard">Buang</string>
+    <string name="dialog_more_actions">Tindakan lainnya</string>
+    <string name="dialog_return">Kembali</string>
+    <string name="game_menu_return_to_stream">Kembali ke streaming</string>
+    <string name="special_keys_brief">Atur ulang urutan tombol atau pilih tombol yang ditampilkan saat streaming.</string>
+    <string name="remember_floating_menu_position">Ingat posisi tombol menu</string>
+    <string name="reset_floating_menu_position">Reset posisi tombol menu</string>
+    <string name="quick_menu_section_layout_title">Bagian Menu Cepat</string>
+    <string name="quick_menu_section_layout_summary">Dalam tampilan kisi di tablet lebar, bagian dapat ditampilkan berdampingan.</string>
+    <string name="quick_menu_sections_stacked">Bertumpuk</string>
+    <string name="quick_menu_sections_side_by_side">Berdampingan</string>
+    <string name="game_menu_show_floating_button">Tampilkan tombol mengambang</string>
+    <string name="game_menu_hide_floating_button">Sembunyikan tombol mengambang</string>
 </resources>

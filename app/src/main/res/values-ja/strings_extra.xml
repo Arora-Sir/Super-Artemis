@@ -41,7 +41,7 @@
         https://tinyurl.com/artemis-performance\n\n
     </string>
     <string name="email_subject">Artemistics - パフォーマンスログ</string>
-    <string name="email_chooser_title">パフォーマンスログを送信...</string>
+    <string name="email_chooser_title">パフォーマンスログを送信&#8230;</string>
     <string name="toast_no_email_clients">メールアプリがインストールされていません。</string>
     <string name="toast_no_logs">保存されているパフォーマンスデータはまだありません。</string>
     <string name="applist_connect_msg">PCに接続しています…</string>
@@ -63,7 +63,7 @@
     <string name="summary_seekbar_metered_bitrate">高いビットレートはデータ通信量が増え、低いビットレートは従量制ネットワークでの滑らかさが向上します。\n0に設定すると、上記のビットレート設定の1/4になります。</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="title_resolution_scale_factor">解像度スケール係数</string>
-    <string name="summary_resolution_scale_factor">サーバー側で要求される仮想画面の解像度に、この係数が掛けられます。ストリーミング解像度は変わりません。\n例: 120%にすると、2000x1000が2400x1200になります。\n係数を上げると、ゲームによっては画質が向上します。\n反映にはApolloが必要です。</string>
+    <string name="summary_resolution_scale_factor" formatted="false">サーバー側で要求される仮想画面の解像度に、この係数が掛けられます。ストリーミング解像度は変わりません。\n例: 120%にすると、2000x1000が2400x1200になります。\n係数を上げると、ゲームによっては画質が向上します。\n反映にはApolloが必要です。</string>
     <string name="resolution_prefix_native">ネイティブ</string>
     <string name="resolution_prefix_native_fullscreen">ネイティブ全画面</string>
     <string name="resolution_prefix_native_landscape">(横向き)</string>
@@ -456,7 +456,7 @@
     <string name="title_render_mode_convergence_title">3Dコンバージェンス</string>
     <string name="title_render_mode_convergence_description">目安: 50 - バランス / 0: 画面の手前 / 100 - 画面の奥</string>
     <string name="title_render_mode_balance_shift_title">3D左右バランス</string>
-    <string name="title_render_mode_balance_shift_description">目安: 50 - 両目で50% depth効果(奥/手前)を分担 / 0: 左(完全に手前) - 右(完全に奥) / 100 - 左奥 - 右手前 // 100または0にすると、片方の目に必ずずれていない画素が残るため、最も鮮明になります</string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">目安: 50 - 両目で50% depth効果(奥/手前)を分担 / 0: 左(完全に手前) - 右(完全に奥) / 100 - 左奥 - 右手前 // 100または0にすると、片方の目に必ずずれていない画素が残るため、最も鮮明になります</string>
     <string name="title_render_mode_strength_title">3D効果の強さ</string>
     <string name="title_render_mode_strength_description">目安: 50 - 値を上げると効果は強くなりますが、目が疲れやすく不自然になる場合があります。下げると目に優しく、より滑らかな体験になります。</string>
     <string name="title_touchscreen_mode">タッチスクリーンモード</string>
@@ -905,11 +905,7 @@
     <string name="summary_amoled_black">OLED画面向けに、ウィンドウとダイアログを黒にします。アクセントカラーはスイッチとボタンに残ります</string>
     <string name="keywords_amoled_black">amoled, oled, 黒, ブラック, ダーク, バッテリー, 真っ黒, テーマ, サーフェスの持ち上げ, 持ち上げ, 色合い, グレー, カードの明るさ</string>
     <string name="title_app_style">アプリのスタイル</string>
-    <string name="app_style_classic">クラシック</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">設定、ダイアログ、ストリーム中メニューの色とコントロールを決めます。ストリーム自体は変わりません。</string>
-    <string name="app_style_classic_description">ニュートラルなグレーとチェックボックス、Artemisがずっと使ってきた外観</string>
-    <string name="app_style_material_you_description">選んだカラースキーム、スイッチ、角丸のセクション</string>
     <string name="app_style_scheme">カラースキーム(Material You)</string>
     <string name="app_style_scheme_named">カラースキーム: %1$s</string>
     <string name="app_style_apply">適用</string>
@@ -936,8 +932,6 @@
     <string name="color_picker_preview_card">カードの上</string>
     <string name="color_picker_contrast">暗いカード上でのコントラスト比 %1$s対1</string>
     <string name="color_picker_dark_note">この色は非常に暗いため、アプリは読みやすい色調に明るく調整します。そのため、アプリ内のアクセントカラーはこのサンプルより明るくなります。</string>
-    <string name="preview_setting_microphone">マイク</string>
-    <string name="preview_setting_equalizer">イコライザー</string>
     <string name="title_background_policy">ストリームから離れたとき</string>
     <string name="background_policy_disconnect">切断</string>
     <string name="background_policy_resume">最近使ったアプリに残し、再度開いたときに再開</string>
@@ -989,7 +983,7 @@
     <string name="title_customize_game_menu">ストリーム中メニュー</string>
     <string name="summary_customize_game_menu">メニューのスタイルとクイックメニューに表示するアクションを、ライブプレビューで選びます</string>
     <string name="game_menu_customize">メニューをカスタマイズ</string>
-    <string name="game_menu_editor_hint">オンにしたアクションは、この順序でクイックメニューに表示されます。ハンドルをドラッグするか行を長押しして並べ替えます。オフにしたアクションは詳細メニューに残ります。目のアイコンでそこからアクションを非表示にしたり、カスタムキーを表示したりできます。キーは最初は非表示だからです。プレビュースイッチでどちらのメニューも表示できます。切断と終了は常にセッションセクションに残ります。</string>
+    <string name="game_menu_editor_hint">クイックメニューに表示する操作をオンにします。ドラッグで並べ替えられます。</string>
     <string name="game_menu_editor_style">メニューのスタイル</string>
     <string name="game_menu_editor_preview">プレビュー</string>
     <string name="game_menu_section_actions">アクション</string>
@@ -1084,7 +1078,8 @@
     <string name="game_menu_customize_quick_bar">クイックアクションバーをカスタマイズ</string>
     <string name="title_quick_bar">クイックアクションバー</string>
     <string name="summary_quick_bar">アクションやキーを小さなボタンとして画面上の好きな場所に固定できます。行や列、切り替え可能なセットに対応しています</string>
-    <string name="quick_bar_editor_hint">ボタンは、その位置の角から1行ずつグリッドを埋めていきます。緑のボタンはオンの状態です。ボタンを長押しするとそのバーのメニューが開き、バーは操作がないと暗くなり非表示になります(上のアイドル用ボタンで設定できます)。誤タップでストリームが終了しないよう、切断と終了は含まれません。</string>
+    <string name="quick_bar_preview_move_hint">バーを長押ししてドラッグすると移動できます。</string>
+    <string name="quick_bar_editor_hint">ボタンを長押しするとバーのメニューが開きます。</string>
     <string name="quick_bar_set_label">セット</string>
     <string name="quick_bar_set_options">セットのオプション</string>
     <string name="quick_bar_set_active">%1$s(有効)</string>
@@ -1201,4 +1196,16 @@
     <string name="editor_discard_changes">変更を破棄しますか？</string>
     <string name="editor_keep_editing">編集を続ける</string>
     <string name="editor_discard">破棄</string>
+    <string name="dialog_more_actions">その他の操作</string>
+    <string name="dialog_return">戻る</string>
+    <string name="game_menu_return_to_stream">ストリームに戻る</string>
+    <string name="special_keys_brief">キーの順序を変更したり、ストリーミング中に表示するキーを選んだりできます。</string>
+    <string name="remember_floating_menu_position">メニューボタンの位置を記憶</string>
+    <string name="reset_floating_menu_position">メニューボタンの位置をリセット</string>
+    <string name="quick_menu_section_layout_title">クイックメニューのセクション</string>
+    <string name="quick_menu_section_layout_summary">画面の幅が広いタブレットでは、グリッド表示でセクションを横に並べられます。</string>
+    <string name="quick_menu_sections_stacked">縦並び</string>
+    <string name="quick_menu_sections_side_by_side">横並び</string>
+    <string name="game_menu_show_floating_button">フローティングボタンを表示</string>
+    <string name="game_menu_hide_floating_button">フローティングボタンを非表示</string>
 </resources>

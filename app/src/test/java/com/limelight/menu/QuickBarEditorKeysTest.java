@@ -90,6 +90,28 @@ public class QuickBarEditorKeysTest {
     }
 
     @Test
+    public void resettingPositionIsUndoableWithoutChangingTheAnchorOrSavedBar() {
+        QuickBarEditor.Session session = open();
+        session.bar().offsetXDp = 20;
+        session.bar().offsetYDp = -16;
+        session.refresh();
+        String anchor = session.bar().anchor;
+
+        session.resetPosition.performClick();
+
+        assertEquals(anchor, session.bar().anchor);
+        assertEquals(0, session.bar().offsetXDp);
+        assertEquals(0, session.bar().offsetYDp);
+
+        android.app.AlertDialog dialog =
+                (android.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        dialog.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).performClick();
+        assertEquals(20, session.bar().offsetXDp);
+        assertEquals(-16, session.bar().offsetYDp);
+        assertEquals(0, BarSets.load(activity).sets.get(0).bars.get(0).offsetXDp);
+    }
+
+    @Test
     public void saveWritesTheChosenStyle() {
         QuickBarEditor.Session session = open();
         session.body.findViewById(R.id.quick_bar_style_handle).performClick();

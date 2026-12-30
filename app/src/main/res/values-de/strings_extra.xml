@@ -43,7 +43,7 @@
     <string name="title_seekbar_metered_bitrate">Video-Bitrate in getakteten Netzwerken</string>
     <string name="summary_seekbar_metered_bitrate">Hohe Bitraten verbrauchen mehr Daten, niedrigere Bitraten verbessern die Flüssigkeit in getakteten Netzwerken.\nMit 0 wird ¼ der obigen Bitrate-Einstellung verwendet.</string>
     <string name="title_resolution_scale_factor">Auflösungs-Skalierungsfaktor</string>
-    <string name="summary_resolution_scale_factor">Die vom Server angeforderte virtuelle Bildschirmauflösung wird mit diesem Faktor multipliziert. Die Streaming-Auflösung bleibt unverändert.\nz. B. macht 120 % aus 2000x1000 dann 2400x1200.\nEin höherer Skalierungsfaktor verbessert bei manchen Spielen die Bildqualität.\nErfordert Apollo.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">Die vom Server angeforderte virtuelle Bildschirmauflösung wird mit diesem Faktor multipliziert. Die Streaming-Auflösung bleibt unverändert.\nz. B. macht 120 % aus 2000x1000 dann 2400x1200.\nEin höherer Skalierungsfaktor verbessert bei manchen Spielen die Bildqualität.\nErfordert Apollo.</string>
     <string name="resolution_prefix_custom">Benutzerdefiniert</string>
     <string name="title_checkbox_auto_invert_video_resolution">Auflösung automatisch tauschen</string>
     <string name="summary_checkbox_auto_invert_video_resolution">Tauscht Breite und Höhe des Videostreams automatisch im Hochformat.\nBeispiel: Aus 1920x1080 wird 1080x1920.</string>
@@ -299,11 +299,7 @@ Für automatische Update-Benachrichtigungen ohne dies verfolge die App stattdess
     <string name="summary_amoled_black">Schwarze Fenster und Dialoge für OLED-Bildschirme, wobei die Akzentfarbe für Schalter und Schaltflächen erhalten bleibt</string>
     <string name="keywords_amoled_black">amoled, oled, schwarz, dunkel, akku, tiefschwarz, design, oberflächenanhebung, anhebung, tönung, grau, kartenhelligkeit</string>
     <string name="title_app_style">App-Stil</string>
-    <string name="app_style_classic">Klassisch</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">Legt die Farben und Bedienelemente der Einstellungen, Dialoge und Stream-Menüs fest. Der Stream selbst ändert sich nie.</string>
-    <string name="app_style_classic_description">Neutrale Grautöne und Kontrollkästchen, das Aussehen, das Artemis schon immer hatte</string>
-    <string name="app_style_material_you_description">Dein Farbschema, Schalter und abgerundete Bereiche</string>
     <string name="app_style_scheme">Farbschema (Material You)</string>
     <string name="app_style_scheme_named">Farbschema: %1$s</string>
     <string name="app_style_apply">Anwenden</string>
@@ -330,8 +326,6 @@ Für automatische Update-Benachrichtigungen ohne dies verfolge die App stattdess
     <string name="color_picker_preview_card">Auf einer Karte</string>
     <string name="color_picker_contrast">Kontrast %1$s zu 1 auf einer dunklen Karte</string>
     <string name="color_picker_dark_note">Diese Farbe ist sehr dunkel. Die App hellt sie auf einen lesbaren Ton auf, sodass der Akzent in der App heller ist als dieses Farbmuster.</string>
-    <string name="preview_setting_microphone">Mikrofon</string>
-    <string name="preview_setting_equalizer">Equalizer</string>
     <string name="title_background_policy">Wenn du den Stream verlässt</string>
     <string name="background_policy_disconnect">Trennen</string>
     <string name="background_policy_resume">In Zuletzt verwendet behalten, beim erneuten Öffnen fortsetzen</string>
@@ -383,7 +377,7 @@ Für automatische Update-Benachrichtigungen ohne dies verfolge die App stattdess
     <string name="title_customize_game_menu">Stream-Menü</string>
     <string name="summary_customize_game_menu">Wähle den Menüstil und welche Aktionen das Schnellmenü zeigt, mit Live-Vorschau</string>
     <string name="game_menu_customize">Menü anpassen</string>
-    <string name="game_menu_editor_hint">Eingeschaltete Aktionen erscheinen in dieser Reihenfolge im Schnellmenü. Ziehen Sie den Griff oder drücken Sie lange auf eine Zeile, um die Reihenfolge zu ändern. Ausgeschaltete Aktionen bleiben unter Erweitertes Menü. Das Auge blendet dort eine Aktion aus oder zeigt dort eine benutzerdefinierte Taste an, da Tasten zunächst ausgeblendet sind. Der Vorschauschalter zeigt das eine oder das andere Menü. Trennen und Beenden bleiben immer im Abschnitt Sitzung.</string>
+    <string name="game_menu_editor_hint">Aktiviere Aktionen für das Schnellmenü. Ziehe sie zum Sortieren.</string>
     <string name="game_menu_editor_style">Menüstil</string>
     <string name="game_menu_editor_preview">Vorschau</string>
     <string name="game_menu_section_actions">Aktionen</string>
@@ -478,7 +472,8 @@ Für automatische Update-Benachrichtigungen ohne dies verfolge die App stattdess
     <string name="game_menu_customize_quick_bar">Schnellaktionsleiste anpassen</string>
     <string name="title_quick_bar">Schnellaktionsleisten</string>
     <string name="summary_quick_bar">Hefte Aktionen und Tasten als kleine Schaltflächen an beliebiger Stelle des Bildschirms an, in Zeilen oder Spalten und umschaltbaren Sets</string>
-    <string name="quick_bar_editor_hint">Schaltflächen füllen das Raster zeilenweise von der Ecke ihrer Position aus. Grüne Schaltflächen sind eingeschaltet, ein langer Druck auf eine Schaltfläche öffnet das Menü ihrer Leiste, und die Leisten werden bei Inaktivität abgedunkelt und ausgeblendet (einstellbar mit der Inaktivitäts-Schaltfläche oben). Trennen und Beenden fehlen, damit ein versehentliches Tippen den Stream nicht beenden kann.</string>
+    <string name="quick_bar_preview_move_hint">Halte die Leiste gedrückt und ziehe sie an eine andere Stelle.</string>
+    <string name="quick_bar_editor_hint">Halte eine Taste gedrückt, um ihr Leistenmenü zu öffnen.</string>
     <string name="quick_bar_set_label">Set</string>
     <string name="quick_bar_set_options">Set-Optionen</string>
     <string name="quick_bar_set_active">%1$s (aktiv)</string>
@@ -639,7 +634,7 @@ Für automatische Update-Benachrichtigungen ohne dies verfolge die App stattdess
     <string name="title_render_mode_convergence_title">3D-Konvergenz</string>
     <string name="title_render_mode_convergence_description">Referenz: 50 - Ausgewogen / 0: Vor dem Bildschirm / 100 - Hinter dem Bildschirm</string>
     <string name="title_render_mode_balance_shift_title">3D-Augenbalance</string>
-    <string name="title_render_mode_balance_shift_description">Referenz: 50 - Beide Augen teilen sich je 50% der Tiefenwirkung (fern/nah) / 0: Links (100 Prozent nah) - Rechts (100 Prozent fern) / 100 - Links fern - Rechts nah // 100 oder 0 liefern die beste Schärfe, da auf dem anderen Auge immer ein Pixel unverschoben bleibt </string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">Referenz: 50 - Beide Augen teilen sich je 50% der Tiefenwirkung (fern/nah) / 0: Links (100 Prozent nah) - Rechts (100 Prozent fern) / 100 - Links fern - Rechts nah // 100 oder 0 liefern die beste Schärfe, da auf dem anderen Auge immer ein Pixel unverschoben bleibt </string>
     <string name="title_render_mode_strength_title">3D-Effektstärke</string>
     <string name="title_render_mode_strength_description">Referenz: 50 - Höher bedeutet mehr Effekt, aber möglicherweise Augenbelastung und unnatürlich. Niedriger ist augenschonender und gleichmäßiger.</string>
     <string name="title_touchscreen_mode">Touchscreen-Modus</string>
@@ -1089,4 +1084,16 @@ Für automatische Update-Benachrichtigungen ohne dies verfolge die App stattdess
     <string name="editor_discard_changes">Änderungen verwerfen?</string>
     <string name="editor_keep_editing">Weiter bearbeiten</string>
     <string name="editor_discard">Verwerfen</string>
+    <string name="dialog_more_actions">Weitere Aktionen</string>
+    <string name="dialog_return">Zurück</string>
+    <string name="game_menu_return_to_stream">Zurück zum Stream</string>
+    <string name="special_keys_brief">Ändere die Reihenfolge der Tasten oder wähle aus, welche beim Streaming angezeigt werden.</string>
+    <string name="remember_floating_menu_position">Menütastenposition merken</string>
+    <string name="reset_floating_menu_position">Menütastenposition zurücksetzen</string>
+    <string name="quick_menu_section_layout_title">Bereiche des Schnellmenüs</string>
+    <string name="quick_menu_section_layout_summary">Auf breiten Tablets können die Bereiche in der Rasteransicht nebeneinander stehen.</string>
+    <string name="quick_menu_sections_stacked">Untereinander</string>
+    <string name="quick_menu_sections_side_by_side">Nebeneinander</string>
+    <string name="game_menu_show_floating_button">Schwebende Schaltfläche anzeigen</string>
+    <string name="game_menu_hide_floating_button">Schwebende Schaltfläche ausblenden</string>
 </resources>

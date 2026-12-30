@@ -292,7 +292,7 @@ public class AddComputerManually extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Classic or Material You, applied before any view is inflated
+        // Apply Material before inflating any views
         appliedStyle = ThemeManager.apply(this);
         super.onCreate(savedInstanceState);
 

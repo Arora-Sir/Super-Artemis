@@ -18,6 +18,8 @@ import androidx.preference.PreferenceManager;
 import com.limelight.R;
 import com.limelight.actions.StreamActionRegistry;
 import com.limelight.customkeys.CustomKeyEditor;
+import com.limelight.gestures.GestureBindingStore;
+import com.limelight.gestures.GestureEditor;
 import com.limelight.menu.GameMenuEditor;
 import com.limelight.menu.GameMenuLayout;
 import com.limelight.menu.QuickBarEditor;
@@ -103,6 +105,110 @@ public class EditorSafetyTest {
         dialog.getWindow().getCallback().dispatchTouchEvent(outside);
         outside.recycle();
         confirmDiscard(dialog);
+    }
+
+    @Test
+    public void gestureEditorUndoesThreeChangesIncludingResetInOrder() {
+        GestureBindingStore.Slot slot = new GestureBindingStore.Slot(4, GestureBindingStore.Kind.SWIPE_LEFT);
+        String saved = "combo:1B";
+        prefs.edit().putString(slot.prefKey(), saved).commit();
+        GestureEditor.show(activity, prefs);
+        AlertDialog editor = latest();
+        View preset = gestureView(editor, activity.getString(R.string.gesture_windows_preset));
+        View reset = gestureView(editor, activity.getString(R.string.game_menu_editor_reset));
+        View row = gestureView(editor, activity.getString(R.string.gesture_swipe_left, 4));
+        android.widget.TextView action = row.findViewById(R.id.gesture_row_action);
+        String original = action.getText().toString();
+
+        preset.performClick();
+        String presetBinding = action.getText().toString();
+        reset.performClick();
+        String defaultBinding = action.getText().toString();
+        preset.performClick();
+        assertEquals(presetBinding, action.getText().toString());
+        org.junit.Assert.assertNotEquals(original, presetBinding);
+        org.junit.Assert.assertNotEquals(defaultBinding, presetBinding);
+        org.junit.Assert.assertNotEquals(original, defaultBinding);
+
+        for (int actionButton : new int[] {AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL}) {
+            org.junit.Assert.assertNull(editor.getButton(actionButton).getBackgroundTintList());
+        }
+        View undo = editor.getButton(AlertDialog.BUTTON_NEUTRAL);
+        for (String previous : new String[] {defaultBinding, presetBinding, original}) {
+            assertTrue(undo.isEnabled());
+            undo.performClick();
+            assertEquals(previous, action.getText().toString());
+        }
+        assertFalse(undo.isEnabled());
+        assertEquals(saved, GestureBindingStore.get(prefs, slot));
+    }
+
+    @Test
+    public void gestureHeadingRemainsVisibleInPortraitAndOnTablets() {
+        for (String viewport : new String[] {"sw390dp-w390dp-h780dp-port", "sw700dp-w960dp-h460dp-land"}) {
+            org.robolectric.RuntimeEnvironment.setQualifiers(viewport);
+            GestureEditor.show(activity, prefs);
+            AlertDialog editor = latest();
+            assertTrue(editor.findViewById(R.id.sa_dialog_compact_title).isShown());
+            assertTrue(editor.findViewById(R.id.sa_dialog_compact_icon).isShown());
+            editor.dismiss();
+        }
+    }
+
+    @Test
+    public void shortLandscapeShowsGestureRowsAndCancelProtectsDrafts() {
+        org.robolectric.RuntimeEnvironment.setQualifiers("sw350dp-w832dp-h350dp-land-xxhdpi");
+        GestureEditor.show(activity, prefs);
+        AlertDialog editor = latest();
+        View decor = editor.getWindow().getDecorView();
+        android.util.DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
+        decor.measure(View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.AT_MOST),
+                View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.AT_MOST));
+        decor.layout(0, 0, decor.getMeasuredWidth(), decor.getMeasuredHeight());
+        View rows = editor.findViewById(R.id.gesture_editor_scroll);
+        View heading = (View) editor.findViewById(R.id.sa_dialog_compact_title).getParent();
+        assertEquals(View.GONE, heading.getVisibility());
+        assertEquals(activity.getString(R.string.title_gestures),
+                androidx.core.view.ViewCompat.getAccessibilityPaneTitle(rows));
+        org.junit.Assert.assertNull(editor.findViewById(R.id.dialog_return_action));
+        View cancel = editor.getButton(AlertDialog.BUTTON_NEGATIVE);
+        assertTrue(rows.getHeight() >= Dialogs.dp(activity, 104));
+        assertTrue(cancel.getWidth() >= Dialogs.dp(activity, 48));
+        View reset = gestureView(editor, activity.getString(R.string.game_menu_editor_reset));
+        View undo = editor.getButton(AlertDialog.BUTTON_NEUTRAL);
+        org.junit.Assert.assertSame(undo.getParent(), reset.getParent());
+        View save = editor.getButton(AlertDialog.BUTTON_POSITIVE);
+        View footer = (View) reset.getParent();
+        int gutter = (int) Dialogs.dp(activity, 8);
+        assertTrue(undo.getLeft() - reset.getRight() >= gutter);
+        assertTrue(save.getLeft() - cancel.getRight() >= gutter);
+        assertTrue(footer.getPaddingTop() >= gutter);
+        assertTrue(footer.getPaddingBottom() >= gutter);
+        int undoCenter = undo.getTop() + undo.getHeight() / 2;
+        int resetCenter = reset.getTop() + reset.getHeight() / 2;
+        assertTrue(Math.abs(undoCenter - resetCenter) <= Dialogs.dp(activity, 2));
+
+        gestureView(editor, activity.getString(R.string.gesture_windows_preset)).performClick();
+        cancel.performClick();
+        AlertDialog prompt = latest();
+        assertNotSame(editor, prompt);
+        assertTrue(editor.isShowing());
+        prompt.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        ShadowLooper.idleMainLooper();
+        assertTrue(editor.isShowing());
+        assertTrue(editor.getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled());
+        cancel.performClick();
+        confirmDiscard(editor);
+    }
+
+    private static View gestureView(AlertDialog editor, String text) {
+        ArrayList<View> matches = new ArrayList<>();
+        editor.getWindow().getDecorView().findViewsWithText(matches, text, View.FIND_VIEWS_WITH_TEXT);
+        View view = matches.get(0);
+        while (!view.hasOnClickListeners()) {
+            view = (View) view.getParent();
+        }
+        return view;
     }
 
     private static void confirmDiscard(AlertDialog editor) {

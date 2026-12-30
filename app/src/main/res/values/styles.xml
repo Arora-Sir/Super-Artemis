@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!--
         Base application theme, dependent on API level. This theme is replaced
@@ -63,39 +63,12 @@
         <item name="android:windowBackground">@android:color/black</item>
     </style>
 
-    <!-- NOTE: Classic style roles, applied by ThemeManager on top of each activity theme and every in-stream dialog context. -->
-    <!-- NOTE: Framework dialogs get the rounded, centered Super Artemis dialog instead of the sharp-cornered platform default. -->
-    <style name="ThemeOverlay.SuperArtemis.Classic" parent="">
-        <item name="saBackground">@color/sa_classic_background</item>
-        <item name="saSurfaceContainer">@color/sa_classic_surface_container</item>
-        <item name="saSurfaceContainerHigh">@color/sa_classic_surface_container_high</item>
-        <item name="saSurfaceContainerHighest">@color/sa_classic_surface_container_highest</item>
-        <item name="saOnSurface">@color/sa_classic_on_surface</item>
-        <item name="saOnSurfaceVariant">@color/sa_classic_on_surface_variant</item>
-        <item name="saPrimary">@color/sa_classic_primary</item>
-        <item name="saOnPrimary">@color/sa_classic_on_primary</item>
-        <item name="saPrimaryContainer">@color/sa_classic_primary_container</item>
-        <item name="saOnPrimaryContainer">@color/sa_classic_on_primary_container</item>
-        <item name="saSecondaryContainer">@color/sa_classic_secondary_container</item>
-        <item name="saOnSecondaryContainer">@color/sa_classic_on_secondary_container</item>
-        <item name="saOutline">@color/sa_classic_outline</item>
-        <item name="saOutlineVariant">@color/sa_classic_outline_variant</item>
-        <item name="saError">@color/menu_destructive</item>
-        <item name="saDialogSurface">@color/sa_classic_surface_container_high</item>
-        <item name="saDialogStroke">@android:color/transparent</item>
-        <item name="saGroupedSettings">false</item>
-        <item name="android:alertDialogTheme">@style/Theme.SuperArtemis.Dialog.Classic</item>
-        <item name="alertDialogTheme">@style/Theme.SuperArtemis.AppCompatDialog</item>
-    </style>
-
-    <!-- NOTE: Opt-in Material You style (Android 12+ only): ThemeManager applies it with wallpaper colors on top. -->
-    <!-- NOTE: Settings rows show switches in rounded section containers, and every dialog is the centered Material 3 dialog in wallpaper colors. -->
     <style name="AppTheme.MaterialYou" parent="Theme.Material3.DynamicColors.Dark.NoActionBar">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
         <item name="preferenceTheme">@style/PreferenceTheme.MaterialYou</item>
         <item name="alertDialogTheme">@style/Theme.SuperArtemis.AppCompatDialog</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Material3.MaterialAlertDialog</item>
@@ -120,7 +93,7 @@
         <item name="saGroupedSettings">true</item>
     </style>
 
-    <!-- NOTE: Pure AMOLED black on top of either style. The window and every dialog are #000000, and cards, fields and sections lift just enough to stay readable. -->
+    <!-- NOTE: Pure AMOLED black on top of Material. The window and every dialog are #000000, and cards, fields and sections lift just enough to stay readable. -->
     <!-- NOTE: The accent colors are left alone, so switch tracks, status and primary actions keep the chosen scheme. -->
     <style name="ThemeOverlay.SuperArtemis.Amoled" parent="">
         <item name="saBackground">@color/sa_amoled_black</item>
@@ -231,7 +204,6 @@
     </style>
 
     <!-- NOTE: The Super Artemis dialog: centered, 28dp corners, sentence-case buttons and the shared type scale. -->
-    <!-- NOTE: The two style variants below only differ in where their colors come from. -->
     <style name="Theme.SuperArtemis.Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
         <item name="android:windowBackground">@drawable/bg_dialog</item>
         <item name="android:windowTitleStyle">@style/SuperArtemis.DialogWindowTitle</item>
@@ -239,14 +211,6 @@
         <item name="android:windowMinWidthMajor">@fraction/sa_dialog_width_major</item>
         <item name="android:windowMinWidthMinor">@fraction/sa_dialog_width_minor</item>
         <item name="android:backgroundDimAmount">0.6</item>
-    </style>
-
-    <style name="Theme.SuperArtemis.Dialog.Classic">
-        <item name="android:colorAccent">@color/sa_classic_primary</item>
-        <item name="android:colorControlActivated">@color/sa_classic_primary</item>
-        <item name="android:colorBackground">@color/sa_classic_surface_container_high</item>
-        <item name="android:textColorPrimary">@color/sa_classic_on_surface</item>
-        <item name="android:textColorSecondary">@color/sa_classic_on_surface_variant</item>
     </style>
 
     <style name="Theme.SuperArtemis.Dialog.MaterialYou">
@@ -357,7 +321,7 @@
         <item name="android:scaleType">fitCenter</item>
         <item name="android:background">@drawable/bg_icon_button</item>
         <item name="android:tint">?attr/saOnSecondaryContainer</item>
-        <item name="android:preferKeepClear">true</item>
+        <item name="android:preferKeepClear" tools:targetApi="33">true</item>
     </style>
 
     <!-- A corner of the quick-action bar preview, sized so an empty corner is still easy to tap -->
@@ -377,7 +341,7 @@
     <!-- Switch in dialogs and editors, tinted from the app style so it matches the settings switches in any dialog theme -->
     <style name="Widget.SuperArtemis.Switch" parent="">
         <item name="android:thumbTint">@color/sa_switch_thumb</item>
-        <item name="android:trackTint">@color/sa_switch_track</item>
+        <item name="android:trackTint" tools:targetApi="23">@color/sa_switch_track</item>
     </style>
 
     <!-- Rounded filled text field used by every dialog input. The platform EditText parent keeps a field built in code focusable in touch mode, so a tap opens the keyboard. -->

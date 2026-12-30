@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Editor row: drag handle, action icon and label, the pencil of a special key, the "show in Advanced Menu" eye (menu editor only) and the "show in Quick Menu" switch -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_row"
@@ -10,14 +11,14 @@
     android:paddingLeft="8dp"
     android:paddingRight="12dp">
 
-    <ImageView
+    <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/game_menu_editor_handle"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:contentDescription="@string/game_menu_editor_drag"
         android:scaleType="center"
         android:src="@drawable/ic_sa_drag_indicator"
-        android:tint="?attr/saOnSurfaceVariant" />
+        app:tint="?attr/saOnSurfaceVariant" />
 
     <ImageView
         android:id="@+id/game_menu_item_icon"
@@ -33,7 +34,7 @@
         android:layout_weight="1"
         android:textAppearance="@style/TextAppearance.SuperArtemis.BodyLarge" />
 
-    <ImageView
+    <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/game_menu_editor_edit"
         android:layout_width="48dp"
         android:layout_height="48dp"
@@ -41,16 +42,16 @@
         android:contentDescription="@string/key_row_edit"
         android:scaleType="center"
         android:src="@drawable/ic_sa_edit"
-        android:tint="?attr/saOnSurfaceVariant"
+        app:tint="?attr/saOnSurfaceVariant"
         android:visibility="gone" />
 
-    <ImageView
+    <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/game_menu_editor_visibility"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:background="@drawable/bg_button_text"
         android:scaleType="center"
-        android:tint="?attr/saOnSurfaceVariant"
+        app:tint="?attr/saOnSurfaceVariant"
         android:visibility="gone" />
 
     <Switch

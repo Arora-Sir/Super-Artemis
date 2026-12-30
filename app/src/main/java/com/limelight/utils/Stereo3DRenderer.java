@@ -35,6 +35,7 @@ import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Locale;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ExecutorService;
@@ -509,7 +510,7 @@ public class Stereo3DRenderer implements GLSurfaceView.Renderer, SurfaceTexture.
                 int aiOutCap = filledOutputBuffers.size() + filledOutputBuffers.remainingCapacity();
                 int freeSmoothCap = freeSmoothedBuffers.size() + freeSmoothedBuffers.remainingCapacity();
 
-                String queueStatus = String.format(
+                String queueStatus = String.format(Locale.ROOT,
                         "Queues (Free/Cap) | FreeInput: %d/%d, To_AI: %d/%d, From_AI: %d/%d, Free_Smooth: %d/%d",
                         freeInputBuffers.remainingCapacity(), freeInputCap,
                         inferenceInputQueue.remainingCapacity(), aiInCap,

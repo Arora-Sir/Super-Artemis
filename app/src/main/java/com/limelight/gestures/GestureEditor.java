@@ -1,12 +1,16 @@
 package com.limelight.gestures;
+import androidx.appcompat.content.res.AppCompatResources;
 
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.drawable.Drawable;
+import android.content.res.Configuration;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.view.Gravity;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -25,7 +29,6 @@ import com.limelight.menu.GameMenuLayout;
 import com.limelight.ui.ChoiceList;
 import com.limelight.ui.Dialogs;
 import com.limelight.ui.EditorDraft;
-import com.limelight.ui.InlineSearch;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -310,24 +313,57 @@ public final class GestureEditor {
         swipes.addView(preset);
 
         ScrollView scroll = new ScrollView(dialogContext);
-        scroll.addView(columns);
         LinearLayout content = new LinearLayout(dialogContext);
         content.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout actions = new LinearLayout(dialogContext);
-        actions.setGravity(android.view.Gravity.END);
-        int size = (int) Dialogs.dp(dialogContext, 48);
-        actions.addView(InlineSearch.iconButton(dialogContext, R.drawable.ic_sa_restart_alt,
-                R.string.game_menu_editor_reset, draft::reset), new LinearLayout.LayoutParams(size, size));
-        content.addView(actions);
-        content.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        builder.setCustomTitle(Dialogs.header(dialogContext, R.drawable.ic_sa_gesture,
-                        context.getString(R.string.title_gestures), context.getString(R.string.gesture_editor_hint)))
-                .setView(content)
+        content.addView(columns);
+        content.addView(hint(dialogContext, R.string.gesture_editor_hint));
+        scroll.setId(R.id.gesture_editor_scroll);
+        scroll.addView(content);
+
+        String dialogTitle = context.getString(R.string.title_gestures);
+        LinearLayout heading = Dialogs.compactTitle(dialogContext, R.drawable.ic_sa_gesture, dialogTitle);
+        heading.setGravity(Gravity.CENTER);
+        TextView title = heading.findViewById(R.id.sa_dialog_compact_title);
+        LinearLayout.LayoutParams titleParams = (LinearLayout.LayoutParams) title.getLayoutParams();
+        titleParams.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+        titleParams.weight = 0;
+        title.setGravity(Gravity.CENTER);
+        Runnable updateHeading = () -> {
+            Configuration viewport = scroll.getResources().getConfiguration();
+            boolean hideHeading = viewport.orientation == Configuration.ORIENTATION_LANDSCAPE
+                    && viewport.smallestScreenWidthDp > 0 && viewport.smallestScreenWidthDp < 600
+                    && viewport.screenHeightDp > 0 && viewport.screenHeightDp < 480;
+            heading.setVisibility(hideHeading ? View.GONE : View.VISIBLE);
+            androidx.core.view.ViewCompat.setAccessibilityPaneTitle(scroll, hideHeading ? dialogTitle : null);
+        };
+        updateHeading.run();
+        scroll.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
+                updateHeading.run());
+        builder.setCustomTitle(heading)
+                .setView(scroll)
                 .setPositiveButton(R.string.game_menu_editor_save, (dialog, which) -> draft.save())
                 .setNeutralButton(R.string.editor_undo, null)
                 .setNegativeButton(R.string.game_menu_cancel, null);
-        draft.history.bind(Dialogs.show(builder, twoColumns ? Dialogs.WIDTH_WIDE_DP : Dialogs.WIDTH_STANDARD_DP), null);
+        int width = Dialogs.WIDTH_STANDARD_DP;
+        if (twoColumns) {
+            width = dialogContext.getResources().getConfiguration().screenHeightDp < 480
+                    ? 720 : Dialogs.WIDTH_WIDE_DP;
+        }
+        AlertDialog editor = Dialogs.show(builder, width);
+        Button reset = Dialogs.outlinedAction(dialogContext, R.string.game_menu_editor_reset);
+        reset.setOnClickListener(view -> draft.reset());
+        Dialogs.styleEditorFooter(editor, reset);
+        draft.history.bind(editor, null);
+    }
+
+    private static TextView hint(Context context, int label) {
+        TextView hint = new TextView(context);
+        hint.setText(label);
+        hint.setGravity(Gravity.START);
+        androidx.core.widget.TextViewCompat.setTextAppearance(hint, R.style.TextAppearance_SuperArtemis_BodyMedium);
+        int inset = (int) Dialogs.dp(context, 12);
+        hint.setPaddingRelative(inset, inset / 2, inset, inset / 2);
+        return hint;
     }
 
     private static LinearLayout column(Context context, boolean twoColumns) {
@@ -359,7 +395,7 @@ public final class GestureEditor {
             boolean none = GestureBindingStore.NONE.equals(option.binding);
             action.setText(option.label);
             action.setTextColor(Dialogs.color(context, none ? R.attr.saOnSurfaceVariant : R.attr.saPrimary));
-            Drawable icon = none ? null : context.getDrawable(option.iconRes);
+            Drawable icon = none ? null : AppCompatResources.getDrawable(context, option.iconRes);
             if (icon != null) {
                 int size = (int) Dialogs.dp(context, 16);
                 icon = icon.mutate();

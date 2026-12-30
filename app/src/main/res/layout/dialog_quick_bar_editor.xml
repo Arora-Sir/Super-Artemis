@@ -10,8 +10,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingLeft="24dp"
-        android:paddingRight="24dp">
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
 
         <LinearLayout
             android:id="@+id/quick_bar_controls"
@@ -40,7 +40,7 @@
                     android:ellipsize="end"
                     android:singleLine="true" />
 
-                <ImageButton
+                <androidx.appcompat.widget.AppCompatImageButton
                     android:id="@+id/quick_bar_set_menu"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
@@ -48,7 +48,7 @@
                     android:background="@drawable/bg_button_text"
                     android:contentDescription="@string/quick_bar_set_options"
                     android:src="@drawable/ic_sa_more_horiz"
-                    android:tint="?attr/saOnSurfaceVariant" />
+                    app:tint="?attr/saOnSurfaceVariant" />
             </LinearLayout>
 
             <FrameLayout
@@ -58,6 +58,13 @@
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_preview_screen"
                 android:padding="4dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/quick_bar_preview_move_hint"
+                android:textAppearance="@style/TextAppearance.SuperArtemis.BodySmall" />
 
             <!-- The look of every bar. It is chosen here so the preview above shows it, and Save applies it -->
             <TextView

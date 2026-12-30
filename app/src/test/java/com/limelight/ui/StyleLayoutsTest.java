@@ -17,7 +17,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
-// Every layout of the round 2 design inflates in both app styles, which proves each color role and style it uses resolves in each theme
+// Every layout of the round 2 design inflates in standard and AMOLED Material, which proves each color role and style it uses resolves in each theme
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33, shadows = {ShadowMoonBridge.class})
 public class StyleLayoutsTest {
@@ -25,7 +25,7 @@ public class StyleLayoutsTest {
             R.layout.sa_dialog_header, R.layout.row_profile, R.layout.activity_profiles, R.layout.dialog_support, R.layout.sa_link_row, R.layout.credit_card, R.layout.sa_chip,
             R.layout.settings_section_item, R.layout.activity_stream_settings, R.layout.dialog_quick_bar_editor,
             R.layout.custom_key_row, R.layout.special_keys_header, R.layout.dialog_icon_picker, R.layout.custom_key_icon_item,
-            R.layout.gesture_row, R.layout.sa_choice_row, R.layout.dialog_app_style, R.layout.app_style_card,
+            R.layout.gesture_row, R.layout.sa_choice_row, R.layout.dialog_app_style,
             R.layout.dialog_game_menu_editor, R.layout.game_menu_editor_item, R.layout.dialog_custom_key_editor,
     };
 
@@ -37,16 +37,16 @@ public class StyleLayoutsTest {
     }
 
     @Test
-    public void classicStyle() {
+    public void amoledMaterialStyle() {
         Context base = ApplicationProvider.getApplicationContext();
-        inflateAll(new ContextThemeWrapper(new ContextThemeWrapper(base, R.style.AppTheme), R.style.ThemeOverlay_SuperArtemis_Classic));
+        inflateAll(new ContextThemeWrapper(new ContextThemeWrapper(base, R.style.AppTheme_MaterialYou), R.style.ThemeOverlay_SuperArtemis_Amoled));
     }
 
     @Test
-    public void classicDialogTheme() {
+    public void amoledMaterialDialogTheme() {
         Context base = ApplicationProvider.getApplicationContext();
-        Context classic = new ContextThemeWrapper(new ContextThemeWrapper(base, R.style.AppTheme), R.style.ThemeOverlay_SuperArtemis_Classic);
-        inflateAll(new ContextThemeWrapper(classic, R.style.Theme_SuperArtemis_Dialog_Classic));
+        Context amoled = new ContextThemeWrapper(new ContextThemeWrapper(base, R.style.AppTheme_MaterialYou), R.style.ThemeOverlay_SuperArtemis_Amoled);
+        inflateAll(new ContextThemeWrapper(amoled, R.style.Theme_SuperArtemis_Dialog_MaterialYou));
     }
 
     @Test

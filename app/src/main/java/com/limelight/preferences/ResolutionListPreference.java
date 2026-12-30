@@ -59,7 +59,7 @@ public class ResolutionListPreference extends ValueListPreference {
         String current = getValue();
         Context context = getContext();
         CharSequence dialogTitle = rawTitle != null ? rawTitle : getDialogTitle();
-        ChoiceList choices = new ChoiceList(ThemedDialogs.builder(context), R.drawable.ic_sa_videocam, dialogTitle, R.string.game_menu_cancel);
+        ChoiceList choices = new ChoiceList(ThemedDialogs.builder(context), R.drawable.ic_sa_videocam, dialogTitle, R.string.game_menu_cancel).useFooterCancel();
 
         String customPrefix = context.getString(R.string.resolution_prefix_custom);
         String customPrefValue = PreferenceConfiguration.readPreferences(context).customResolution;
@@ -142,9 +142,10 @@ public class ResolutionListPreference extends ValueListPreference {
 
     // The custom size dialog belongs to the Custom resolution row, so this opens it through that row
     private void openCustomResolution() {
-        androidx.preference.Preference custom = getPreferenceManager() != null ? getPreferenceManager().findPreference("edit_diy_w_h") : null;
+        CustomResolutionPreference custom = getPreferenceManager() != null
+                ? getPreferenceManager().findPreference("edit_diy_w_h") : null;
         if (custom != null) {
-            custom.performClick();
+            custom.showEditor();
         }
     }
 

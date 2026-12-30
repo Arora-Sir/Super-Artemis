@@ -1,8 +1,16 @@
 # Project context
 
+Material is the sole app style. Classic choices from installs and older backups migrate to Material while preserving other settings. Dynamic palettes remain available on Android 12 and later, and AMOLED Black remains available on supported app versions.
+
+Editors and stream menus use compact headers with a leading icon. Search replaces the title where available. Quick Menu uses Return to stream, and the gesture editor keeps Cancel in its footer. The gesture editor centers its icon and title in portrait and on tablets, keeps the title for accessibility in short phone landscape, and groups Reset with Undo in the footer. Discard and multi-step Undo use the shared draft handling.
+
 This is the handoff file for anyone (human or AI) resuming work on Super Artemis. It records what works, what is waiting, what comes next and where to start reading. The newest status is at the top, and the dated entries below it are history.
 
 ## Current state
+
+- Settings dialogs use compact choice and draft footers. The custom numeric fields retain AndroidX draft state. Custom-key replacement lives under Backup and restore and requires confirmation after validation.
+
+- The tablet Quick Menu stacks sections by default, with a side-by-side option for Grid on wide tablets. The Settings gear sits beside Search. The section layout and Show and Hide labels are translated in all 21 selectable non-English locales. Floating positions are resolved against the visible quick-action controls, and Reset menu button position is available from the Quick Menu and the quick-bar context menu. The Tab live check verified both section layouts, the Settings gear, the floating toggle, overlap recovery and drag persistence after reconnect.
 
 - 1.3.1 prepared, not released (2026-12-27): `versionName` 1.3.1, `versionCode` 5, notes in `.github/release-notes/v1.3.1.md`. Security fixes from Moonlight Android are ported (redirects, reply size, XML reading, pair state, host addresses and ports, discovery, native allocation checks, jmDNS 3.6.5), and BUG-086 to BUG-090 are fixed, with smaller Moonlight Android fixes. Desktop, Task view and previous window special keys are added, and the original baseline passed the unit suite. The UI feedback pass adds inline search, checked and highlighted choices, monitor shortcuts and editor drafts. The build version remains 1.3.1 until the owner decides whether to release the combined changes as 1.4.0.
 - Status on 2026-12-09: the latest published release is 1.3.0 (tag `v1.3.0`, signed APK, seen by Obtainium and the in-app update check). Releases 1.0.0, 1.1.0 and 1.2.0 came before it. `versionName` is 1.3.0 and `versionCode` is 4, the changes are under 1.3.0 in CHANGELOG.md, `[Unreleased]` was empty at that release, and the notes are in `.github/release-notes/v1.3.0.md`. The repository has private vulnerability reporting, SECURITY.md, a tag ruleset (`v*`, no update or delete) and a branch ruleset (no deletion or force push on `unified-main`), both with admin bypass. The Upstream watch runs monthly on the 1st and is reviewed up to 2026-12-09. CI has Build and test, Docs and credits check, and the tag triggered Release workflow (a draft that the owner approves in the `release` environment). The package IDs are `com.mohitarora.superartemis` (release) and `com.mohitarora.superartemis.debug` (debug). The unit suite has 595 tests, all passing. The dated entries below, the workstream table and the waiting lists record the road to 1.0.0 and later rounds and are kept as written.
@@ -65,7 +73,7 @@ Candidates in the order they are likely to be taken. Each one needs its own test
 - An optional daily update check, off by default (`about/UpdateChecker`, `about/UpdateDialogs`).
 - The accent color on the trackpad indicators and the on-screen touch control borders.
 - A wallpaper tile in the color picker, and a duplicate name warning in the special key editor.
-- Light mode, once the look is decided. The Classic and Material You styles are dark only today.
+- Light mode, once the look is decided. The Material appearance is dark only today.
 - A low latency AAudio audio renderer from derflacco, with AudioTrack kept as the fallback. It ships only after tests on two devices over 60 minutes, a Bluetooth headset switch and a measured latency.
 - CPU warm-up from derflacco (CPUboost), only if a 30 minute A and B run on the S24 shows a real gain. It would be off by default.
 - A native core rebase onto moonlight-common-c: the C23 const warnings, the enet update and the VideoDepacketizer lock.
@@ -81,7 +89,7 @@ Everything below is implemented with unit tests and needs the Tab and the S24, w
 - Special keys: built-in keys with icons in Send special keys, hide and show again, change an icon, reorder, reset, pin a built-in key to a bar, custom keys on the on-screen key layer.
 - Every gesture slot including double taps and swipes, gestures in pan and zoom mode, Nothing passing taps to the PC, the Windows swipes preset, trackpad mode three-finger tap.
 - Leaving the stream: Disconnect, Resume when reopened (Home, Recents, quick switch, then Recents card and app icon), picture-in-picture on Home and on a quick switch to the previous app, Connect to the last PC on app start.
-- Material You on and off from the preview picker: switches, rounded sections, search bar colors, centered rounded dialogs in both styles, in-stream menus.
+- Material color schemes and AMOLED Black: switches, rounded sections, search colors, centered dialogs and in-stream menus.
 - Settings: sticky search bar, search for "three", "pip" and "upi", the section list on the Tab, regrouped sections, floating menu button with Back Menu off.
 - Built-in keyboard: held Ctrl or Shift released when the keyboard closes, and kept when the option is off.
 - About: Support (UPI chooser and the no-app fallback, QR scanned from another phone, copy, PayPal), developer links with icons, credits cards and chips.

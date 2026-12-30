@@ -1,4 +1,5 @@
 package com.limelight.profiles;
+import androidx.appcompat.content.res.AppCompatResources;
 
 import android.app.AlertDialog;
 import android.content.Context;
@@ -57,7 +58,7 @@ public class ProfilesAdapter extends RecyclerView.Adapter<ProfilesAdapter.Profil
         // NOTE: The profile that new profiles start from carries a star after its name. A text note was cut off by the narrow name column in portrait.
         holder.profileName.setText(profile.getName());
         boolean isTemplate = profilesManager.isDefaultTemplate(profile.getUuid());
-        android.graphics.drawable.Drawable star = isTemplate ? context.getDrawable(R.drawable.ic_sa_star) : null;
+        android.graphics.drawable.Drawable star = isTemplate ? AppCompatResources.getDrawable(context, R.drawable.ic_sa_star) : null;
         if (star != null) {
             int size = (int) (18 * context.getResources().getDisplayMetrics().density);
             star = star.mutate();

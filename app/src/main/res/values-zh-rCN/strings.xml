@@ -99,7 +99,7 @@
     <string name="conn_terminated_msg">连接已被终结。</string>
     <!-- General strings -->
     <string name="ip_hint">串流电脑的IP地址</string>
-    <string name="searching_pc">在你的本地网络中搜索串流主机PC...
+    <string name="searching_pc">在你的本地网络中搜索串流主机PC&#8230;
 \n
 \n 请确保 Apollo 正在主机上运行。</string>
     <string name="yes"> 确定 </string>
@@ -155,11 +155,11 @@
     <string name="title_fps_list"> 视频帧数 </string>
     <string name="summary_fps_list">高帧数提升视频流流畅度。低帧数提升在低端设备中的串流体验。</string>
     <string name="title_seekbar_bitrate"> 视频码率 </string>
-    <string name="summary_seekbar_bitrate">高码率提升图像质量，低码率提升在较慢网络中的串流体验。</string>
+    <string name="summary_seekbar_bitrate">提高比特率可呈现更多细节，但会占用更多带宽。</string>
     <string name="title_seekbar_metered_bitrate">按流量计费网络视频码率</string>
     <string name="summary_seekbar_metered_bitrate">高码率消耗更多流量，低码率改善在按流量计费网络中的流畅度。\n设0则自动使用上方码率设置的¼。</string>
     <string name="title_resolution_scale_factor">分辨率缩放比例</string>
-    <string name="summary_resolution_scale_factor">服务端虚拟屏分辨率将会乘以此比例。串流视频分辨率不受影响。\n例如: 120% 将会使 2000x1000 变成 2400x1200。\n更高的缩放比例在某些游戏中可以改善画质。\n需要 Apollo 才能生效。</string>
+    <string name="summary_resolution_scale_factor" formatted="false">服务端虚拟屏分辨率将会乘以此比例。串流视频分辨率不受影响。\n例如: 120% 将会使 2000x1000 变成 2400x1200。\n更高的缩放比例在某些游戏中可以改善画质。\n需要 Apollo 才能生效。</string>
     <string name="title_unlock_fps"> 解锁所有可用帧数 </string>
     <string name="summary_unlock_fps">以90或120帧串流可能会减少在高端设备上的网络延迟，但会在不支持的设备上造成卡顿或崩溃</string>
     <string name="title_checkbox_disable_warnings"> 禁用错误提示 </string>
@@ -612,7 +612,7 @@
     <string name="searchpreference_no_results">无结果</string>
     <string name="game_menu_toggle_mouse_on">启用手柄鼠标模拟</string>
     <string name="summary_performance_link">查看其他设备的性能数据</string>
-    <string name="email_chooser_title">发送性能统计...</string>
+    <string name="email_chooser_title">发送性能统计&#8230;</string>
     <string name="toast_no_email_clients">找不到电子邮件客户端</string>
     <string name="email_subject">Artemistics - 性能统计</string>
     <string name="summary_share_performance_logs">与朋友或社区分享你的性能统计数据</string>
@@ -702,7 +702,7 @@
     <string name="title_render_mode_convergence_title">3D 会聚</string>
     <string name="title_render_mode_convergence_description">参考值：50 - 平衡 / 0：屏幕前 / 100：屏幕后</string>
     <string name="title_render_mode_balance_shift_title">3D 视觉平衡</string>
-    <string name="title_render_mode_balance_shift_description">参考值：50 - 双眼各分担 50% 的深度效果；0：左眼（100% 凸出）- 右眼（100% 不变）；100：左眼不变 - 右眼凸出。将数值设为 0 或 100 可获得更清晰的成像，因为中总有一侧像素保持未偏移。</string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">参考值：50 - 双眼各分担 50% 的深度效果；0：左眼（100% 凸出）- 右眼（100% 不变）；100：左眼不变 - 右眼凸出。将数值设为 0 或 100 可获得更清晰的成像，因为中总有一侧像素保持未偏移。</string>
     <string name="title_render_mode_strength_title">3D 效果强度</string>
     <string name="title_render_mode_strength_description">参考值 50。数值越高效果越强，但可能更累眼且不自然；数值越低更护眼，体验更柔和。</string>
     <string name="summary_render_mode">2D（默认） 或 SBS 3D。3D 会将画面宽度加倍并使用 AI 自动 2D 转 3D。</string>
@@ -718,4 +718,5 @@
     <string name="conn_retrying">电脑响应缓慢，正在重试（%1$d/%2$d）…</string>
     <string name="conn_error_no_answer">可以连接到电脑，但其串流服务未及时响应（尝试次数：%1$d）。电脑可能非常繁忙。\n\n请关闭电脑上占用资源较多的程序，然后点按重试。</string>
     <string name="conn_error_retry">重试</string>
+    <string name="confirm_import_custom_keys">要用此文件中的按键替换当前的自定义按键吗？</string>
 </resources>

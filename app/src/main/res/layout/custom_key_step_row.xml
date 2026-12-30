@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One step of a special key: its icon and description, tap to edit, and buttons to move or delete it -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_row"
@@ -19,14 +20,14 @@
         android:gravity="center"
         android:textAppearance="@style/TextAppearance.SuperArtemis.BodySmall" />
 
-    <ImageView
+    <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/step_icon"
         android:layout_width="22dp"
         android:layout_height="22dp"
         android:layout_marginLeft="8dp"
         android:layout_marginRight="14dp"
         android:importantForAccessibility="no"
-        android:tint="?attr/saPrimary" />
+        app:tint="?attr/saPrimary" />
 
     <TextView
         android:id="@+id/step_label"
@@ -37,30 +38,30 @@
         android:maxLines="2"
         android:textAppearance="@style/TextAppearance.SuperArtemis.BodyLarge" />
 
-    <ImageButton
+    <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/step_up"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:background="@drawable/bg_button_text"
         android:contentDescription="@string/custom_key_step_move_up"
         android:src="@drawable/ic_ck_arrow_upward"
-        android:tint="?attr/saOnSurfaceVariant" />
+        app:tint="?attr/saOnSurfaceVariant" />
 
-    <ImageButton
+    <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/step_down"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:background="@drawable/bg_button_text"
         android:contentDescription="@string/custom_key_step_move_down"
         android:src="@drawable/ic_ck_arrow_downward"
-        android:tint="?attr/saOnSurfaceVariant" />
+        app:tint="?attr/saOnSurfaceVariant" />
 
-    <ImageButton
+    <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/step_delete"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:background="@drawable/bg_button_text"
         android:contentDescription="@string/custom_key_step_delete"
         android:src="@drawable/ic_sa_delete"
-        android:tint="?attr/saOnSurfaceVariant" />
+        app:tint="?attr/saOnSurfaceVariant" />
 </LinearLayout>

@@ -28,10 +28,14 @@ public final class ChoiceList {
     private final LinearLayout list;
     private final LinearLayout root;
     private final ScrollView scroll;
+    private final int iconRes;
+    private final CharSequence title;
     private View currentChoice;
     private final List<View> rows = new ArrayList<>();
     private final List<Entry> entries = new ArrayList<>();
     private boolean searchEnabled;
+    private boolean wasSearching;
+    private int unfilteredScroll;
     private InlineSearch search;
     private Runnable addAction;
     private TextView empty;
@@ -48,10 +52,14 @@ public final class ChoiceList {
         }
     }
     private AlertDialog dialog;
+    private final int headerExitLabel;
+    private boolean footerCancel;
 
     public ChoiceList(AlertDialog.Builder builder, int iconRes, CharSequence title, int cancelRes) {
         this.builder = builder;
         this.context = builder.getContext();
+        this.iconRes = iconRes;
+        this.title = title;
         list = new LinearLayout(context);
         list.setOrientation(LinearLayout.VERTICAL);
         int side = (int) Dialogs.dp(context, 8);
@@ -61,13 +69,16 @@ public final class ChoiceList {
         root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
         root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        // NOTE: A short window, such as a phone in landscape, gets the one-line title, because the tall centered header would leave about 200 px for the choices.
-        View titleView = isShortWindow(context) && iconRes != 0
-                ? Dialogs.compactTitle(context, iconRes, title)
-                : Dialogs.header(context, iconRes, title, null);
-        builder.setCustomTitle(titleView)
-                .setView(root)
-                .setNegativeButton(cancelRes, null);
+        LinearLayout heading = Dialogs.compactTitle(context, iconRes, title);
+        headerExitLabel = cancelRes == 0 || cancelRes == R.string.game_menu_cancel
+                ? R.string.game_menu_cancel : 0;
+        if (headerExitLabel != 0) {
+            heading.addView(Dialogs.headerAction(context, headerExitLabel));
+        }
+        builder.setCustomTitle(heading).setView(root);
+        if (cancelRes != 0 && cancelRes != R.string.game_menu_cancel) {
+            builder.setNegativeButton(cancelRes, null);
+        }
     }
 
     // True when the window is under 480 dp tall, so a choice list needs the height for its rows
@@ -256,6 +267,13 @@ public final class ChoiceList {
         return this;
     }
 
+    public ChoiceList useFooterCancel() {
+        footerCancel = true;
+        builder.setCustomTitle(Dialogs.compactTitle(context, iconRes, title));
+        builder.setNegativeButton(R.string.game_menu_cancel, null);
+        return this;
+    }
+
     public ChoiceList enableSearch() {
         searchEnabled = true;
         return this;
@@ -278,7 +296,7 @@ public final class ChoiceList {
         if (addAction != null) {
             search.addAction(R.drawable.ic_gm_add, R.string.key_picker_add, addAction);
         }
-        root.addView(search, 0);
+        builder.setCustomTitle(search.compactHeader(iconRes, title, footerCancel ? 0 : headerExitLabel));
         empty = new TextView(context);
         empty.setText(R.string.find_no_results);
         empty.setGravity(android.view.Gravity.CENTER);
@@ -318,8 +336,17 @@ public final class ChoiceList {
                 any = true;
             }
         }
-        empty.setVisibility(search.isOpen() && !any ? View.VISIBLE : View.GONE);
-        scroll.scrollTo(0, 0);
+        boolean searching = search.isOpen();
+        empty.setVisibility(searching && !any ? View.VISIBLE : View.GONE);
+        if (searching && !wasSearching) {
+            unfilteredScroll = scroll.getScrollY();
+        }
+        if (searching) {
+            scroll.scrollTo(0, 0);
+        } else if (wasSearching) {
+            scroll.post(() -> scroll.scrollTo(0, unfilteredScroll));
+        }
+        wasSearching = searching;
     }
 
     private boolean filterChips(LinearLayout grid, TextView section) {
@@ -374,8 +401,13 @@ public final class ChoiceList {
             });
         }
         dialog = Dialogs.show(builder, Dialogs.WIDTH_STANDARD_DP);
+        if (footerCancel) {
+            Dialogs.styleChoiceFooter(dialog);
+        }
         if (search != null) {
             search.attach(dialog);
+        } else {
+            Dialogs.bindReturn(dialog, dialog::dismiss);
         }
         return dialog;
     }

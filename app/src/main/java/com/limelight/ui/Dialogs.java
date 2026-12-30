@@ -95,7 +95,10 @@ public final class Dialogs {
         if (android.os.Build.VERSION.SDK_INT >= 30) {
             Object service = dialog.getContext().getSystemService(Context.WINDOW_SERVICE);
             if (service instanceof WindowManager) {
-                int width = ((WindowManager) service).getCurrentWindowMetrics().getBounds().width();
+                android.view.WindowMetrics windowMetrics = ((WindowManager) service).getCurrentWindowMetrics();
+                android.graphics.Insets edges = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(
+                        android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+                int width = windowMetrics.getBounds().width() - edges.left - edges.right;
                 if (width > 0) {
                     return width;
                 }
@@ -240,11 +243,118 @@ public final class Dialogs {
 
     // NOTE: One-line title with a small tonal icon, for the large editors (bars, menu, keys).
     // NOTE: The tall centered header of the smaller dialogs would cost too much height there, above all on a phone in landscape.
-    public static View compactTitle(Context context, int iconRes, CharSequence title) {
-        View view = LayoutInflater.from(context).inflate(R.layout.sa_dialog_compact_title, null);
-        ((ImageView) view.findViewById(R.id.sa_dialog_compact_icon)).setImageResource(iconRes);
+    public static android.widget.LinearLayout compactTitle(Context context, int iconRes, CharSequence title) {
+        android.widget.LinearLayout view = (android.widget.LinearLayout) LayoutInflater.from(context)
+                .inflate(R.layout.sa_dialog_compact_title, null);
+        ImageView icon = view.findViewById(R.id.sa_dialog_compact_icon);
+        icon.setImageResource(iconRes);
+        android.content.res.Configuration configuration = context.getResources().getConfiguration();
+        boolean compact = configuration.screenWidthDp < 360 || configuration.fontScale >= 1.4f;
+        icon.setVisibility(iconRes == 0 || compact ? View.GONE : View.VISIBLE);
         ((TextView) view.findViewById(R.id.sa_dialog_compact_title)).setText(title);
         return view;
+    }
+
+
+    public static android.widget.Button outlinedAction(Context context, int label) {
+        android.widget.Button button = new android.widget.Button(context, null, android.R.attr.borderlessButtonStyle);
+        button.setText(label);
+        setOutlinedStyle(button);
+        return button;
+    }
+
+    private static void setOutlinedStyle(android.widget.Button button) {
+        Context context = button.getContext();
+        button.setAllCaps(false);
+        button.setTextColor(color(context, R.attr.saPrimary));
+        button.setMinHeight((int) dp(context, 48));
+        button.setBackgroundTintList(null);
+        button.setBackgroundResource(R.drawable.bg_gesture_action);
+    }
+
+    static void styleChoiceFooter(AlertDialog dialog) {
+        android.widget.Button cancel = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+        setOutlinedStyle(cancel);
+        padFooter(cancel);
+    }
+
+    public static void styleDraftFooter(android.widget.Button reset, android.widget.Button cancel,
+                                        android.widget.Button apply) {
+        if (reset != null) {
+            setOutlinedStyle(reset);
+        }
+        setOutlinedStyle(cancel);
+        setOutlinedStyle(apply);
+        Context context = apply.getContext();
+        apply.setBackgroundResource(R.drawable.bg_button_filled);
+        int[][] states = {{-android.R.attr.state_enabled}, {}};
+        apply.setBackgroundTintList(new android.content.res.ColorStateList(states, new int[]{
+                color(context, R.attr.saSurfaceContainerHigh), color(context, R.attr.saPrimary)
+        }));
+        apply.setTextColor(new android.content.res.ColorStateList(states, new int[]{
+                color(context, R.attr.saOnSurfaceVariant), color(context, R.attr.saOnPrimary)
+        }));
+        spaceFooter(cancel);
+    }
+
+    private static void spaceFooter(android.widget.Button cancel) {
+        if (cancel.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
+            android.view.ViewGroup.MarginLayoutParams params =
+                    (android.view.ViewGroup.MarginLayoutParams) cancel.getLayoutParams();
+            params.setMarginEnd(Math.max(params.getMarginEnd(), Math.round(dp(cancel.getContext(), 8))));
+            cancel.setLayoutParams(params);
+        }
+        padFooter(cancel);
+    }
+
+    public static void styleEditorFooter(AlertDialog dialog, android.widget.Button reset) {
+        android.widget.Button undo = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+        android.widget.Button cancel = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+        android.widget.Button save = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        setOutlinedStyle(reset);
+        setOutlinedStyle(cancel);
+        setOutlinedStyle(save);
+        save.setBackgroundResource(R.drawable.bg_button_filled);
+        save.setTextColor(color(save.getContext(), R.attr.saOnPrimary));
+        spaceFooter(cancel);
+        setOutlinedStyle(undo);
+        undo.setBackgroundResource(R.drawable.bg_button_tonal);
+        undo.setTextColor(color(undo.getContext(), R.attr.saOnSecondaryContainer));
+        fadeWhenDisabled(undo);
+
+        if (undo.getParent() instanceof android.widget.LinearLayout) {
+            android.widget.LinearLayout footer = (android.widget.LinearLayout) undo.getParent();
+            android.widget.LinearLayout.LayoutParams params =
+                    new android.widget.LinearLayout.LayoutParams(undo.getLayoutParams());
+            params.setMarginEnd(Math.round(dp(undo.getContext(), 8)));
+            footer.addView(reset, footer.indexOfChild(undo), params);
+        }
+    }
+
+    private static void padFooter(android.widget.Button cancel) {
+        Context context = cancel.getContext();
+        if (cancel.getParent() instanceof View) {
+            View panel = (View) cancel.getParent();
+            int side = Math.round(dp(context, 16));
+            int vertical = Math.round(dp(context, 8));
+            panel.setPaddingRelative(Math.max(side, panel.getPaddingStart()),
+                    Math.max(vertical, panel.getPaddingTop()),
+                    Math.max(side, panel.getPaddingEnd()),
+                    Math.max(vertical, panel.getPaddingBottom()));
+        }
+    }
+
+    public static android.widget.Button headerAction(Context context, int label) {
+        android.widget.Button button = outlinedAction(context, label);
+        button.setId(R.id.dialog_return_action);
+        return button;
+    }
+
+    public static void bindReturn(AlertDialog dialog, Runnable action) {
+        View button = dialog.findViewById(R.id.dialog_return_action);
+        if (button != null) {
+            button.setOnClickListener(view -> action.run());
+        }
     }
 
     // Resolves a color role such as R.attr.saPrimary in the context's theme

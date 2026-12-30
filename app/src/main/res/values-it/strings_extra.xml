@@ -38,7 +38,7 @@
         https://tinyurl.com/artemis-performance\n\n
     </string>
     <string name="email_subject">Artemistics - Log delle prestazioni</string>
-    <string name="email_chooser_title">Invia log delle prestazioni...</string>
+    <string name="email_chooser_title">Invia log delle prestazioni&#8230;</string>
     <string name="toast_no_email_clients">Nessun client email installato.</string>
     <string name="toast_no_logs">Non ci sono ancora dati sulle prestazioni salvati.</string>
     <string name="applist_menu_start_vdisplay">Avvia nel display virtuale</string>
@@ -52,7 +52,7 @@
     <string name="title_seekbar_metered_bitrate">Bitrate video su reti a consumo</string>
     <string name="summary_seekbar_metered_bitrate">Bitrate alti consumano più dati, bitrate più bassi migliorano la fluidità sulle reti a consumo.\nImposta 0 per usare le impostazioni di bitrate sopra.</string>
     <string name="title_resolution_scale_factor">Fattore di scala della risoluzione</string>
-    <string name="summary_resolution_scale_factor">La risoluzione dello schermo virtuale richiesta al server viene moltiplicata per questo fattore. La risoluzione dello streaming non cambia.\nEs. 120% trasforma 2000x1000 in 2400x1200.\nUn fattore più alto migliora la qualità dell\'immagine in alcuni giochi.\nRichiede Apollo per funzionare.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">La risoluzione dello schermo virtuale richiesta al server viene moltiplicata per questo fattore. La risoluzione dello streaming non cambia.\nEs. 120% trasforma 2000x1000 in 2400x1200.\nUn fattore più alto migliora la qualità dell\'immagine in alcuni giochi.\nRichiede Apollo per funzionare.</string>
     <string name="resolution_prefix_custom">Personalizzata</string>
     <string name="title_checkbox_auto_invert_video_resolution">Inversione automatica della risoluzione</string>
     <string name="summary_checkbox_auto_invert_video_resolution">Inverte automaticamente larghezza e altezza dello stream video in modalità verticale.\nAd esempio: 1920x1080 diventa 1080x1920.</string>
@@ -338,11 +338,7 @@ Per avvisi di aggiornamento automatici senza questo, segui invece l\'app con Obt
     <string name="summary_amoled_black">Finestre e dialoghi neri per gli schermi OLED, con il colore d\'accento mantenuto per interruttori e pulsanti</string>
     <string name="keywords_amoled_black">amoled, oled, nero, scuro, batteria, nero assoluto, tema, superficie, tinta, grigio, luminosità delle schede</string>
     <string name="title_app_style">Stile dell\'app</string>
-    <string name="app_style_classic">Classico</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">Imposta i colori e i controlli di Impostazioni, dialoghi e menu dello stream. Lo stream in sé non cambia mai.</string>
-    <string name="app_style_classic_description">Grigi neutri e caselle di controllo, l\'aspetto che Artemis ha sempre avuto</string>
-    <string name="app_style_material_you_description">La tua combinazione di colori, interruttori e sezioni arrotondate</string>
     <string name="app_style_scheme">Combinazione di colori (Material You)</string>
     <string name="app_style_scheme_named">Combinazione di colori: %1$s</string>
     <string name="app_style_apply">Applica</string>
@@ -369,8 +365,6 @@ Per avvisi di aggiornamento automatici senza questo, segui invece l\'app con Obt
     <string name="color_picker_preview_card">Su una scheda</string>
     <string name="color_picker_contrast">Contrasto %1$s a 1 su una scheda scura</string>
     <string name="color_picker_dark_note">Questo colore è molto scuro. L\'app lo schiarisce fino a una tonalità leggibile, quindi l\'accento nell\'app è più chiaro di questo campione.</string>
-    <string name="preview_setting_microphone">Microfono</string>
-    <string name="preview_setting_equalizer">Equalizzatore</string>
     <string name="title_background_policy">Quando esci dallo stream</string>
     <string name="background_policy_disconnect">Disconnetti</string>
     <string name="background_policy_resume">Mantieni nei Recenti, riprendi alla riapertura</string>
@@ -422,7 +416,7 @@ Per avvisi di aggiornamento automatici senza questo, segui invece l\'app con Obt
     <string name="title_customize_game_menu">Menu dello stream</string>
     <string name="summary_customize_game_menu">Scegli lo stile del menu e quali azioni mostra il menu rapido, con anteprima dal vivo</string>
     <string name="game_menu_customize">Personalizza il menu</string>
-    <string name="game_menu_editor_hint">Le azioni attive compaiono nel Menu rapido in questo ordine. Trascina la maniglia o premi a lungo una riga per riordinare. Le azioni disattivate restano in Menu avanzato. L\'occhio nasconde un\'azione da lì, o mostra lì un tasto personalizzato, perché i tasti partono nascosti. L\'interruttore anteprima mostra l\'uno o l\'altro menu. Disconnetti ed Esci restano sempre nella sezione Sessione.</string>
+    <string name="game_menu_editor_hint">Attiva le azioni per il Menu rapido. Trascinale per riordinarle.</string>
     <string name="game_menu_editor_style">Stile del menu</string>
     <string name="game_menu_editor_preview">Anteprima</string>
     <string name="game_menu_section_actions">Azioni</string>
@@ -517,7 +511,8 @@ Per avvisi di aggiornamento automatici senza questo, segui invece l\'app con Obt
     <string name="game_menu_customize_quick_bar">Personalizza la barra di azioni rapide</string>
     <string name="title_quick_bar">Barre di azioni rapide</string>
     <string name="summary_quick_bar">Fissa azioni e tasti come piccoli pulsanti ovunque sullo schermo, in righe o colonne e in set intercambiabili</string>
-    <string name="quick_bar_editor_hint">I pulsanti riempiono la griglia riga per riga a partire dall\'angolo della sua posizione. I pulsanti verdi sono attivi, una pressione prolungata su un pulsante apre il menu della barra e le barre si attenuano e si nascondono quando inattive (impostabile con il pulsante di inattività qui sopra). Disconnetti ed Esci sono esclusi, così un tocco accidentale non può terminare lo stream.</string>
+    <string name="quick_bar_preview_move_hint">Tieni premuta e trascina una barra per spostarla.</string>
+    <string name="quick_bar_editor_hint">Tieni premuto un pulsante per aprire il menu della sua barra.</string>
     <string name="quick_bar_set_label">Set</string>
     <string name="quick_bar_set_options">Opzioni del set</string>
     <string name="quick_bar_set_active">%1$s (attivo)</string>
@@ -679,7 +674,7 @@ Per avvisi di aggiornamento automatici senza questo, segui invece l\'app con Obt
     <string name="title_render_mode_convergence_title">Convergenza 3D</string>
     <string name="title_render_mode_convergence_description">Riferimento: 50 - Bilanciata / 0: davanti allo schermo / 100 - dietro lo schermo</string>
     <string name="title_render_mode_balance_shift_title">Bilanciamento degli occhi 3D</string>
-    <string name="title_render_mode_balance_shift_description">Riferimento: 50 - Entrambi gli occhi condividono il 50% dell\'effetto di profondità lontano/vicino / 0: sinistro (100% vicino) - destro (100% lontano) / 100 - sinistro lontano - destro vicino // 100 o 0 danno la massima nitidezza perché un pixel esiste sempre non spostato sull\'altro occhio </string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">Riferimento: 50 - Entrambi gli occhi condividono il 50% dell\'effetto di profondità lontano/vicino / 0: sinistro (100% vicino) - destro (100% lontano) / 100 - sinistro lontano - destro vicino // 100 o 0 danno la massima nitidezza perché un pixel esiste sempre non spostato sull\'altro occhio </string>
     <string name="title_render_mode_strength_title">Intensità dell\'effetto 3D</string>
     <string name="title_render_mode_strength_description">Riferimento: 50 - Più alto, più effetto, ma può affaticare gli occhi e risultare innaturale. Più basso, più riposante e fluido.</string>
     <string name="title_touchscreen_mode">Modalità touchscreen</string>
@@ -1113,4 +1108,16 @@ Per avvisi di aggiornamento automatici senza questo, segui invece l\'app con Obt
     <string name="editor_discard_changes">Eliminare le modifiche?</string>
     <string name="editor_keep_editing">Continua a modificare</string>
     <string name="editor_discard">Elimina</string>
+    <string name="dialog_more_actions">Altre azioni</string>
+    <string name="dialog_return">Indietro</string>
+    <string name="game_menu_return_to_stream">Torna allo streaming</string>
+    <string name="special_keys_brief">Riordina i tasti o scegli quali mostrare durante lo streaming.</string>
+    <string name="remember_floating_menu_position">Ricorda la posizione del pulsante menu</string>
+    <string name="reset_floating_menu_position">Ripristina la posizione del pulsante menu</string>
+    <string name="quick_menu_section_layout_title">Sezioni del menu rapido</string>
+    <string name="quick_menu_section_layout_summary">In modalità Griglia, sui tablet larghi le sezioni si possono affiancare.</string>
+    <string name="quick_menu_sections_stacked">Una sotto l’altra</string>
+    <string name="quick_menu_sections_side_by_side">Affiancate</string>
+    <string name="game_menu_show_floating_button">Mostra pulsante mobile</string>
+    <string name="game_menu_hide_floating_button">Nascondi pulsante mobile</string>
 </resources>

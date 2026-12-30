@@ -8,6 +8,7 @@ import android.os.Looper;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.Window;
+import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.preference.PreferenceManager;
@@ -30,6 +31,8 @@ import com.limelight.menu.GameMenuRenderer;
 import com.limelight.menu.MenuEntry;
 import com.limelight.menu.MenuSectionOrderDialog;
 import com.limelight.menu.MenuSections;
+import com.limelight.ui.Dialogs;
+import com.limelight.ui.InlineSearch;
 import com.limelight.menu.QuickBarLook;
 import com.limelight.menu.BarSets;
 import com.limelight.menu.QuickBarEditor;
@@ -147,9 +150,9 @@ public class GameMenu implements Game.GameMenuCallbacks {
         }
     }
 
-    // Menus follow the app style (Classic or Material You), not the stream activity's own theme
+    // Menus use the app's Material dialog context
     private Context themedContext() {
-        return ThemeManager.dialogContext(dialogScreenContext, game.getApplicationInfo().theme);
+        return ThemeManager.dialogContext(dialogScreenContext);
     }
 
     private void showMenuDialog(String title, List<MenuEntry> entries) {
@@ -157,38 +160,48 @@ public class GameMenu implements Game.GameMenuCallbacks {
     }
 
     private void showMenuDialog(String title, List<MenuEntry> entries, List<CustomKey> searchableKeys) {
+        showMenuDialog(title, entries, searchableKeys, 0, null);
+    }
+
+    private void showMenuDialog(String title, List<MenuEntry> entries, List<CustomKey> searchableKeys,
+                                int parentLabel, Runnable openParent) {
+        showMenuDialog(title, entries, searchableKeys, parentLabel, openParent, false);
+    }
+
+    private void showMenuDialog(String title, List<MenuEntry> entries, List<CustomKey> searchableKeys,
+                                int parentLabel, Runnable openParent, boolean rootQuickMenu) {
         Context themedContext = themedContext();
         AlertDialog.Builder builder = new AlertDialog.Builder(themedContext);
-        // Items run by position in one RecyclerView for every style, so two items with the same label never trigger each other
-        RecyclerView menuView = GameMenuRenderer.create(themedContext, GameMenuLayout.getStyle(prefs()), entry -> {
+        String style = GameMenuLayout.getStyle(prefs());
+        GameMenuRenderer.OnEntryClick onEntryClick = entry -> {
             if (currentDialog != null) {
                 currentDialog.dismiss();
             }
             run(entry);
-        });
-        com.limelight.ui.InlineSearch[] search = new com.limelight.ui.InlineSearch[1];
-        if (searchableKeys == null) {
-            builder.setTitle(title);
-            builder.setView(menuView);
-        } else {
-            search[0] = new com.limelight.ui.InlineSearch(themedContext, true, () -> {
-                List<MenuEntry> matches = entries;
-                if (search[0].isOpen()) {
-                    matches = new ArrayList<>();
-                    for (CustomKey key : searchableKeys) {
-                        com.limelight.customkeys.KeyLabels.MenuLabel label = com.limelight.customkeys.KeyLabels.menuLabel(themedContext, key);
-                        if (search[0].matches(label.shortcut, label.detail, key.keys)) {
-                            matches.add(keyEntry(key, () -> game.runKey(key)));
-                        }
-                    }
-                    if (matches.isEmpty()) {
-                        matches.add(MenuEntry.header(getString(R.string.find_no_results)));
-                    }
+        };
+        GameMenuRenderer.WideSections sections = rootQuickMenu && GameMenuLayout.wantsSideBySideSections(prefs()) &&
+                GameMenuRenderer.supportsWideSections(themedContext.getResources().getConfiguration(), style)
+                ? new GameMenuRenderer.WideSections(themedContext, onEntryClick) : null;
+        RecyclerView menuView = sections == null ? GameMenuRenderer.create(themedContext, style, onEntryClick) : null;
+        InlineSearch[] search = new InlineSearch[1];
+        search[0] = new InlineSearch(themedContext, searchableKeys != null, () -> {
+            List<MenuEntry> matches = entries;
+            if (search[0].isOpen()) {
+                matches = searchableKeys == null
+                        ? MenuSections.filter(entries, entry -> search[0].matches(entry.label, entry.description, null))
+                        : matchingKeys(themedContext, searchableKeys, search[0]);
+                if (matches.isEmpty()) {
+                    matches.add(MenuEntry.header(getString(R.string.find_no_results)));
                 }
+            }
+            if (sections != null) {
+                sections.setEntries(matches);
+            } else {
                 GameMenuRenderer.setEntries(menuView, matches);
                 menuView.scrollToPosition(0);
-            });
-            search[0].setTitle(title);
+            }
+        });
+        if (searchableKeys != null) {
             search[0].addAction(R.drawable.ic_gm_add, R.string.game_menu_add_custom_key, () -> {
                 hideMenu();
                 KeyPicker.createKey(themedContext, key -> showSpecialKeysMenu());
@@ -197,25 +210,50 @@ public class GameMenu implements Game.GameMenuCallbacks {
                 hideMenu();
                 SpecialKeysManager.show(themedContext, this::showSpecialKeysMenu);
             });
-            builder.setView(search[0].withContent(menuView));
         }
+        if (rootQuickMenu) {
+            search[0].addAction(R.drawable.ic_ck_settings, R.string.game_menu_settings, () -> {
+                hideMenu();
+                actionHost.openSettings();
+            });
+        }
+        int icon = searchableKeys == null ? R.drawable.ic_gm_customize_menu : R.drawable.ic_sa_keyboard;
+        InlineSearch header = search[0].compactHeader(icon, title, R.string.game_menu_return_to_stream);
+        int edge = (int) Dialogs.dp(themedContext, 16);
+        int vertical = (int) Dialogs.dp(themedContext, 12);
+        header.setPaddingRelative(edge, vertical, edge, vertical);
+        Button returnToStream = header.findViewById(R.id.dialog_return_action);
+        returnToStream.setBackgroundResource(R.drawable.bg_button_tonal);
+        returnToStream.setTextColor(Dialogs.color(themedContext, R.attr.saOnSecondaryContainer));
+        if (openParent != null) {
+            Button back = Dialogs.outlinedAction(themedContext, parentLabel);
+            back.setOnClickListener(view -> openParent.run());
+            header.addView(back, 1, new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        builder.setCustomTitle(header).setView(sections != null ? sections : menuView);
 
-        builder.setOnCancelListener(dialog -> hideMenu());
+        builder.setOnCancelListener(dialog -> {
+            if (openParent != null) {
+                openParent.run();
+            } else {
+                hideMenu();
+            }
+        });
 
         if (currentDialog != null) {
             currentDialog.dismiss();
         }
         currentDialog = builder.show();
-        if (search[0] != null) {
-            search[0].attach(currentDialog);
-        }
+        search[0].attach(currentDialog);
+        Dialogs.bindReturn(currentDialog, this::hideMenu);
 
         Window window = currentDialog.getWindow();
         // NOTE: A phone in landscape is wide but only about 380dp tall, so the default dialog width fit four columns and pushed the Menu section below the fold.
         // NOTE: There the menus take up to 760dp of width, so six columns fit. Every menu also gets the scroll divider of the other dialogs, which shows when more is below.
         android.util.DisplayMetrics metrics = game.getResources().getDisplayMetrics();
         boolean shortAndWide = metrics.heightPixels / metrics.density < 480 && metrics.widthPixels / metrics.density >= 600;
-        com.limelight.ui.Dialogs.fitWidth(currentDialog, shortAndWide ? 760 : com.limelight.ui.Dialogs.WIDTH_STANDARD_DP);
+        com.limelight.ui.Dialogs.fitWidth(currentDialog, sections != null || shortAndWide ? 760 : com.limelight.ui.Dialogs.WIDTH_STANDARD_DP);
 
         if (window != null) {
             View decorView = window.getDecorView();
@@ -227,8 +265,13 @@ public class GameMenu implements Game.GameMenuCallbacks {
 
                     new Handler(Looper.getMainLooper()).post(() -> {
                         if (search[0] == null || !search[0].isOpen()) {
-                            GameMenuRenderer.setEntries(menuView, entries);
-                            GameMenuRenderer.focusFirstItem(menuView);
+                            if (sections != null) {
+                                sections.setEntries(entries);
+                                sections.focusFirstItem();
+                            } else {
+                                GameMenuRenderer.setEntries(menuView, entries);
+                                GameMenuRenderer.focusFirstItem(menuView);
+                            }
                         }
                     });
                 }
@@ -237,6 +280,17 @@ public class GameMenu implements Game.GameMenuCallbacks {
     }
 
     // Keys first, then a Menu section with the More keys page, adding and managing keys, and Cancel
+    private List<MenuEntry> matchingKeys(Context context, List<CustomKey> keys, InlineSearch search) {
+        List<MenuEntry> matches = new ArrayList<>();
+        for (CustomKey key : keys) {
+            com.limelight.customkeys.KeyLabels.MenuLabel label = com.limelight.customkeys.KeyLabels.menuLabel(context, key);
+            if (search.matches(label.shortcut, label.detail, key.keys)) {
+                matches.add(keyEntry(key, () -> game.runKey(key)));
+            }
+        }
+        return matches;
+    }
+
     private void showSpecialKeysMenu() {
         List<MenuEntry> options = new ArrayList<>();
         List<MenuEntry> navigation = new ArrayList<>();
@@ -262,8 +316,6 @@ public class GameMenu implements Game.GameMenuCallbacks {
                     () -> showMoreKeysMenu(more)));
         }
 
-        navigation.add(cancelEntry());
-
         showMenuDialog(getString(R.string.game_menu_send_keys), new MenuSections(game.getResources())
                 .add(R.string.game_menu_section_keys, options)
                 .add(R.string.game_menu_section_menu, navigation)
@@ -275,14 +327,9 @@ public class GameMenu implements Game.GameMenuCallbacks {
         for (CustomKey key : keys) {
             options.add(keyEntry(key, () -> game.runKey(key)));
         }
-        List<MenuEntry> navigation = new ArrayList<>();
-        navigation.add(new MenuOption(getString(R.string.game_menu_send_keys), R.drawable.ic_ck_arrow_back, false,
-                this::showSpecialKeysMenu));
-        navigation.add(cancelEntry());
         showMenuDialog(getString(R.string.special_keys_more), new MenuSections(game.getResources())
                 .add(R.string.game_menu_section_keys, options)
-                .add(R.string.game_menu_section_menu, navigation)
-                .build(), keys);
+                .build(), keys, R.string.game_menu_send_keys, this::showSpecialKeysMenu);
     }
 
     private SharedPreferences prefs() {
@@ -299,10 +346,6 @@ public class GameMenu implements Game.GameMenuCallbacks {
         com.limelight.customkeys.KeyLabels.MenuLabel label = com.limelight.customkeys.KeyLabels.menuLabel(themedContext(), key);
         return MenuEntry.specialKey(label.shortcut, label.detail,
                 key.icon != null ? IconCatalog.drawableFor(key.icon) : 0, runnable);
-    }
-
-    private MenuEntry cancelEntry() {
-        return new MenuEntry(getString(R.string.game_menu_cancel), R.drawable.ic_gm_cancel, false, false, null);
     }
 
     void openSpecialKeys() {
@@ -354,15 +397,11 @@ public class GameMenu implements Game.GameMenuCallbacks {
         navigation.add(new MenuEntry(getString(R.string.game_menu_customize), R.drawable.ic_gm_customize_menu, false, false,
                 () -> showMenuEditor(device)));
         navigation.add(quickBarEditorEntry());
-        navigation.add(new MenuEntry(getString(R.string.game_menu_back_to_quick_menu), R.drawable.ic_gm_back, false, false,
-                () -> showMenu(device)));
-        navigation.add(cancelEntry());
-
         showMenuDialog(getString(R.string.game_menu_advanced), new MenuSections(game.getResources())
                 .add(R.string.game_menu_section_actions, actions)
                 .add(R.string.game_menu_section_controller, deviceOptions)
                 .add(R.string.game_menu_section_menu, navigation)
-                .build());
+                .build(), null, R.string.game_menu_back_to_quick_menu, () -> showMenu(device));
     }
 
     // NOTE: Opened by a long press on a quick-action bar button. Every entry works on that button's bar in the active set.
@@ -393,8 +432,13 @@ public class GameMenu implements Game.GameMenuCallbacks {
                 () -> QuickBarEditor.show(themedContext(), prefs(), game::reloadQuickActionBar, barIndex)));
         entries.add(new MenuEntry(getString(R.string.game_menu_manage_custom_keys), R.drawable.ic_gm_edit, false, false,
                 () -> SpecialKeysManager.show(themedContext(), game::reloadQuickActionBar)));
-        entries.add(cancelEntry());
+        entries.add(resetFloatingButtonEntry());
         showMenuDialog(game.getString(R.string.quick_bar_menu_title, buttonLabel, barName), entries);
+    }
+
+    private MenuEntry resetFloatingButtonEntry() {
+        return new MenuEntry(getString(R.string.reset_floating_menu_position),
+                R.drawable.ic_gm_toggle_floating_button, false, false, game::resetFloatingButtonPosition);
     }
 
     // Special keys not on this bar yet, each one tap away from being pinned
@@ -411,7 +455,6 @@ public class GameMenu implements Game.GameMenuCallbacks {
                 entries.add(keyEntry(key, () -> pinToBar(barIndex, item)));
             }
         }
-        entries.add(cancelEntry());
         showMenuDialog(getString(R.string.quick_bar_menu_pin_key), entries);
     }
 
@@ -442,8 +485,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
                     game.reloadQuickActionBar();
                 }));
             }
-            entries.add(cancelEntry());
-            showMenuDialog(getString(R.string.quick_bar_switch_set), entries);
+                showMenuDialog(getString(R.string.quick_bar_switch_set), entries);
         });
     }
 
@@ -549,17 +591,19 @@ public class GameMenu implements Game.GameMenuCallbacks {
                 () -> showAdvancedMenu(device)));
         navigation.add(new MenuEntry(getString(R.string.game_menu_customize), R.drawable.ic_gm_customize_menu, false, false,
                 () -> showMenuEditor(device)));
-        // Settings is always one tap away from the Quick Menu, and the stream reconnects when it closes
-        navigation.add(new MenuEntry(getString(R.string.game_menu_settings), R.drawable.ic_ck_settings, false, false,
-                () -> actionHost.openSettings()));
+
+        StreamAction floating = StreamActionRegistry.find(StreamActionRegistry.ID_TOGGLE_FLOATING_BUTTON);
+        navigation.add(new MenuEntry(getString(floating.labelRes(actionHost)), floating.iconRes, false, false, () -> {
+            actionHost.toggleFloatingButton();
+            showMenu(device);
+        }));
+        navigation.add(resetFloatingButtonEntry());
         // The bars are edited and switched from here too, so changing them never needs the Advanced Menu or Settings
         navigation.add(quickBarEditorEntry());
         MenuEntry switchSet = switchBarSetEntry();
         if (switchSet != null) {
             navigation.add(switchSet);
         }
-        navigation.add(cancelEntry());
-
         java.util.Map<String, List<MenuEntry>> sections = new java.util.HashMap<>();
         sections.put(GameMenuLayout.SECTION_ACTIONS, actions);
         sections.put(GameMenuLayout.SECTION_SESSION, session);
@@ -568,7 +612,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
         for (String section : GameMenuLayout.getSectionOrder(prefs())) {
             ordered.add(GameMenuLayout.sectionTitleRes(section), sections.get(section));
         }
-        showMenuDialog(getString(R.string.quick_menu_title), ordered.build());
+        showMenuDialog(getString(R.string.quick_menu_title), ordered.build(), null, 0, null, true);
     }
 
     @Override

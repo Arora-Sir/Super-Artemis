@@ -39,24 +39,17 @@ public class ThemeSchemesTest {
 
     @Test
     public void classicWrittenByTheOldDefaultMovesToMaterialYouOnce() {
-        prefs.edit().putString(ThemeManager.PREF_KEY, ThemeManager.CLASSIC).commit();
+        prefs.edit().putString(ThemeManager.PREF_KEY, "classic").commit();
         assertEquals(ThemeManager.MATERIAL_YOU, ThemeManager.currentStyle(context));
         assertEquals(ThemeManager.MATERIAL_YOU, prefs.getString(ThemeManager.PREF_KEY, null));
     }
 
     @Test
-    public void classicPickedOnPurposeStays() {
-        ThemeManager.choose(context, ThemeManager.CLASSIC, "teal");
-        assertEquals(ThemeManager.CLASSIC, ThemeManager.currentStyle(context));
-        assertTrue(prefs.getBoolean(ThemeManager.PREF_CHOSEN, false));
-    }
-
-    @Test
     public void aSchemeChangeRebuildsScreens() {
-        ThemeManager.choose(context, ThemeManager.MATERIAL_YOU, "blue");
+        ThemeManager.chooseScheme(context, "blue");
         String applied = ThemeManager.MATERIAL_YOU + ":blue";
         assertFalse(ThemeManager.needsRecreate(context, applied));
-        ThemeManager.choose(context, ThemeManager.MATERIAL_YOU, "rose");
+        ThemeManager.chooseScheme(context, "rose");
         assertTrue(ThemeManager.needsRecreate(context, applied));
     }
 
@@ -64,7 +57,7 @@ public class ThemeSchemesTest {
     public void fixedSchemesHaveASeedAndWallpaperHasNone() {
         assertEquals(null, ThemeManager.colorOptions(context, ThemeManager.SCHEME_WALLPAPER).getContentBasedSeedColor());
         assertEquals(Integer.valueOf(0xFF00897B), ThemeManager.colorOptions(context, "teal").getContentBasedSeedColor());
-        ThemeManager.choose(context, ThemeManager.MATERIAL_YOU, "not_a_scheme");
+        ThemeManager.chooseScheme(context, "not_a_scheme");
         assertEquals(ThemeManager.SCHEME_WALLPAPER, ThemeManager.currentScheme(context));
     }
 }

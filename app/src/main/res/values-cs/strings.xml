@@ -40,7 +40,7 @@
     <string name="applist_menu_hide_app">Skrýt aplikaci</string>
     <string name="title_add_pc">Přidat PC ručně</string>
     <string name="title_audio_config_list">Konfigurace prostorového zvuku</string>
-    <string name="searching_pc">Hledání PC, na kterých běží GameStream...
+    <string name="searching_pc">Hledání PC, na kterých běží GameStream&#8230;
 \n
 \nUjistěte se, že je GameStream povolen v záložce SHIELD v nastavení GeForce Experience.</string>
     <string name="applist_menu_quit">Ukončit</string>
@@ -215,7 +215,7 @@
     <string name="title_fps_list">Snímková frekvence videa</string>
     <string name="summary_fps_list">Zvyšte pro plynulejší video stream. Snižte pro lepší výkon na levnějších zařízeních.</string>
     <string name="title_seekbar_bitrate">Datový tok videa</string>
-    <string name="summary_seekbar_bitrate">Zvyšte pro lepší kvalitu obrazu. Snižte pro zlepšení výkonu u pomalých připojení.</string>
+    <string name="summary_seekbar_bitrate">Vyšší datový tok zlepšuje detaily a vyžaduje větší šířku pásma.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="resolution_prefix_native">Nativní</string>
     <string name="category_on_screen_controls_settings">Nastavení ovládání na obrazovce</string>
@@ -245,4 +245,5 @@
     <string name="conn_retrying">Počítač odpovídá pomalu. Další pokus (%1$d z %2$d)…</string>
     <string name="conn_error_no_answer">Počítač je dostupný, ale jeho streamovací služba neodpověděla včas (pokusy: %1$d). Počítač je pravděpodobně velmi vytížený.\n\nZavřete na počítači náročné programy a klepněte na Zkusit znovu.</string>
     <string name="conn_error_retry">Zkusit znovu</string>
+    <string name="confirm_import_custom_keys">Nahradit stávající vlastní klávesy klávesami z tohoto souboru?</string>
 </resources>

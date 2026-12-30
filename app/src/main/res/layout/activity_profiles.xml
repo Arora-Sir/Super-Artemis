@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Profiles: a title bar with back, the explanation, one card per profile and the add button. Colors come from the app style roles. -->
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/saBackground">
@@ -14,14 +15,14 @@
         android:paddingStart="8dp"
         android:paddingEnd="16dp">
 
-        <ImageButton
+        <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/profilesBack"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="@drawable/bg_button_text"
             android:contentDescription="@string/profile_manager_back"
             android:src="@drawable/ic_ck_arrow_back"
-            android:tint="?attr/saOnSurface" />
+            app:tint="?attr/saOnSurface" />
 
         <TextView
             android:layout_width="0dp"
@@ -66,14 +67,14 @@
         android:padding="24dp"
         android:visibility="gone">
 
-        <ImageView
+        <androidx.appcompat.widget.AppCompatImageView
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:background="@drawable/bg_icon_circle"
             android:importantForAccessibility="no"
             android:padding="14dp"
             android:src="@drawable/ic_sa_groups"
-            android:tint="?attr/saOnSecondaryContainer" />
+            app:tint="?attr/saOnSecondaryContainer" />
 
         <TextView
             android:layout_width="wrap_content"

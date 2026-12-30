@@ -37,6 +37,12 @@ public interface StreamActionHost {
 
     void toggleFloatingButton();
 
+    default boolean isFloatingButtonEnabled() {
+        return false;
+    }
+
+    void openQuickMenu();
+
     // Hides the quick bars until the same action shows them again, touch does not bring them back
     void toggleQuickBars();
 

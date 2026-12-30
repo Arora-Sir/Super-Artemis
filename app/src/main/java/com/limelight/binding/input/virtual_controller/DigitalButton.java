@@ -3,6 +3,7 @@
  */
 
 package com.limelight.binding.input.virtual_controller;
+import androidx.core.content.res.ResourcesCompat;
 
 import android.content.Context;
 import android.graphics.Canvas;
@@ -175,7 +176,7 @@ public class DigitalButton extends VirtualControllerElement {
         int oscOpacity=PreferenceConfiguration.readPreferences(getContext()).oscOpacity;
         //虚拟手柄皮肤
         if (icon != -1) {
-            Drawable d = getResources().getDrawable(isPressed()?iconPress:icon);
+            Drawable d = ResourcesCompat.getDrawable(getResources(), isPressed() ? iconPress : icon, null);
             d.setBounds(5, 5, getWidth() - 5, getHeight() - 5);
             d.setAlpha((int) (oscOpacity*2.55));
             d.draw(canvas);

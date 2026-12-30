@@ -18,16 +18,12 @@ import java.util.List;
 
 // NOTE: Applies the app style. Material You (the default on Android 12+) uses Material 3 with switches, rounded settings sections and a color scheme.
 // NOTE: The color scheme is the wallpaper colors or one of the fixed seeds below, turned into a full Material 3 palette by the same dynamic color engine.
-// NOTE: Classic adds neutral color roles and the rounded Super Artemis dialog to each activity's own theme, and stays for anyone who picks it.
 // NOTE: Activities call apply() before super.onCreate() and recreate when the style or scheme changed while they were in the background.
 public final class ThemeManager {
     public static final String PREF_KEY = "list_app_style";
     public static final String PREF_SCHEME = "list_color_scheme";
-    // Set when the user picks a style, so a stored "classic" written by the old default is told apart from a real choice
-    static final String PREF_CHOSEN = "app_style_chosen";
-    public static final String CLASSIC = "classic";
     public static final String MATERIAL_YOU = "material_you";
-    // Pure #000000 window and dialogs for OLED panels, on top of either style
+    // Pure #000000 window and dialogs for OLED panels, on top of Material
     public static final String PREF_AMOLED = "checkbox_amoled_black";
     // How far cards and fields rise from the black of Pure black, 0 flat to 9 lifted (AmoledLadder)
     public static final String PREF_AMOLED_LIFT = "amoled_surface_lift_10";
@@ -49,18 +45,13 @@ public final class ThemeManager {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
     }
 
-    // NOTE: Settings once wrote "classic" as the default value, so a stored "classic" without a recorded choice moves to Material You once.
-    // NOTE: Picking a style in the picker records the choice, so Classic picked on purpose always stays.
+    // Older installations and restored backups can still contain a Classic choice.
     public static String currentStyle(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        String style = prefs.getString(PREF_KEY, null);
-        if (style == null || (CLASSIC.equals(style) && !prefs.getBoolean(PREF_CHOSEN, false))) {
-            style = MATERIAL_YOU;
-            if (isSupported()) {
-                prefs.edit().putString(PREF_KEY, MATERIAL_YOU).apply();
-            }
+        if (!MATERIAL_YOU.equals(prefs.getString(PREF_KEY, null))) {
+            prefs.edit().putString(PREF_KEY, MATERIAL_YOU).apply();
         }
-        return isSupported() && MATERIAL_YOU.equals(style) ? MATERIAL_YOU : CLASSIC;
+        return MATERIAL_YOU;
     }
 
     public static boolean isMaterialYou(Context context) {
@@ -101,12 +92,10 @@ public final class ThemeManager {
         return SCHEMES.contains(scheme) ? scheme : SCHEME_WALLPAPER;
     }
 
-    // Stores a choice made in the style picker, which also marks the style as chosen
-    public static void choose(Context context, String style, String scheme) {
+    // Stores the selected Material palette.
+    public static void chooseScheme(Context context, String scheme) {
         PreferenceManager.getDefaultSharedPreferences(context).edit()
-                .putString(PREF_KEY, style)
                 .putString(PREF_SCHEME, SCHEMES.contains(scheme) ? scheme : SCHEME_WALLPAPER)
-                .putBoolean(PREF_CHOSEN, true)
                 .apply();
     }
 
@@ -159,15 +148,8 @@ public final class ThemeManager {
 
     // Returns what was applied (style and scheme), which the activity keeps to notice a later change
     public static String apply(Activity activity) {
-        String style = currentStyle(activity);
-        if (MATERIAL_YOU.equals(style)) {
-            activity.setTheme(R.style.AppTheme_MaterialYou);
-            DynamicColors.applyToActivityIfAvailable(activity, colorOptions(activity, currentScheme(activity)));
-        }
-        else {
-            // Classic keeps each activity's own theme and adds the color roles and the rounded dialog on top
-            activity.getTheme().applyStyle(R.style.ThemeOverlay_SuperArtemis_Classic, true);
-        }
+        activity.setTheme(R.style.AppTheme_MaterialYou);
+        DynamicColors.applyToActivityIfAvailable(activity, colorOptions(activity, currentScheme(activity)));
         if (isAmoled(activity)) {
             activity.getTheme().applyStyle(amoledOverlay(amoledLift(activity)), true);
         }
@@ -178,9 +160,8 @@ public final class ThemeManager {
         String style = currentStyle(context);
         String scheme = currentScheme(context);
         // A new custom color rebuilds open screens too, since the scheme name stays "custom"
-        String applied = MATERIAL_YOU.equals(style)
-                ? style + ":" + scheme + (SCHEME_CUSTOM.equals(scheme) ? ":" + AccentColors.toHex(customSeed(context)) : "")
-                : style;
+        String applied = style + ":" + scheme
+                + (SCHEME_CUSTOM.equals(scheme) ? ":" + AccentColors.toHex(customSeed(context)) : "");
         return isAmoled(context) ? applied + ":amoled" + amoledLift(context) : applied;
     }
 
@@ -189,19 +170,9 @@ public final class ThemeManager {
         return !applied(context).equals(appliedStyle);
     }
 
-    // Theme for dialogs shown over the stream, which follow the app style instead of the stream activity's theme
-    public static Context dialogContext(Context base, int classicTheme) {
-        if (isMaterialYou(base)) {
-            return withAmoled(materialYouContext(base, currentScheme(base)));
-        }
-        return withAmoled(new ContextThemeWrapper(new ContextThemeWrapper(base, classicTheme), R.style.ThemeOverlay_SuperArtemis_Classic));
-    }
-
-    // Context for Super Artemis dialogs opened from any screen, so they always have the color roles of the current style
+    // Context for app dialogs, including those opened over the stream.
     public static Context dialogContext(Context base) {
-        if (isMaterialYou(base)) {
-            return withAmoled(materialYouContext(base, currentScheme(base)));
-        }
-        return withAmoled(new ContextThemeWrapper(base, R.style.ThemeOverlay_SuperArtemis_Classic));
+        currentStyle(base);
+        return withAmoled(materialYouContext(base, currentScheme(base)));
     }
 }

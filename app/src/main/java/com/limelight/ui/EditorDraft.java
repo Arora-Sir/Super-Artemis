@@ -4,12 +4,10 @@ import android.app.AlertDialog;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
-import android.view.Window;
 import android.widget.Button;
 
-import androidx.appcompat.view.WindowCallbackWrapper;
-
 import com.limelight.R;
+import com.limelight.theme.ThemeManager;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -81,25 +79,22 @@ public final class EditorDraft<T> {
         if (search != null) {
             search.attach(dialog, close);
         } else {
+            Dialogs.bindReturn(dialog, close);
             InlineSearch.handleBack(dialog, close, otherKeys);
         }
 
         dialog.setCancelable(false);
-        Window window = dialog.getWindow();
-        View decor = window.getDecorView();
+        View decor = dialog.getWindow().getDecorView();
         int slop = ViewConfiguration.get(dialog.getContext()).getScaledWindowTouchSlop();
-        window.setCallback(new WindowCallbackWrapper(window.getCallback()) {
-            @Override
-            public boolean dispatchTouchEvent(MotionEvent event) {
-                int action = event.getActionMasked();
-                if (action == MotionEvent.ACTION_OUTSIDE || action == MotionEvent.ACTION_DOWN
-                        && (event.getX() < -slop || event.getY() < -slop
-                        || event.getX() > decor.getWidth() + slop || event.getY() > decor.getHeight() + slop)) {
-                    close.run();
-                    return true;
-                }
-                return super.dispatchTouchEvent(event);
+        decor.setOnTouchListener((view, event) -> {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_OUTSIDE || action == MotionEvent.ACTION_DOWN
+                    && (event.getX() < -slop || event.getY() < -slop
+                    || event.getX() > view.getWidth() + slop || event.getY() > view.getHeight() + slop)) {
+                close.run();
+                return true;
             }
+            return false;
         });
     }
 
@@ -112,11 +107,10 @@ public final class EditorDraft<T> {
             return;
         }
         confirming = true;
-        new AlertDialog.Builder(dialog.getContext())
-                .setMessage(R.string.editor_discard_changes)
+        Dialogs.show(new AlertDialog.Builder(ThemeManager.dialogContext(dialog.getContext()))
+                .setTitle(R.string.editor_discard_changes)
                 .setNegativeButton(R.string.editor_keep_editing, null)
                 .setPositiveButton(R.string.editor_discard, (prompt, which) -> dialog.dismiss())
-                .setOnDismissListener(prompt -> confirming = false)
-                .show();
+                .setOnDismissListener(prompt -> confirming = false), Dialogs.WIDTH_STANDARD_DP);
     }
 }

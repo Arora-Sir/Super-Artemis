@@ -8,6 +8,9 @@ import android.os.Build;
 import android.telephony.TelephonyCallback;
 import android.telephony.TelephonyManager;
 
+import androidx.annotation.RequiresApi;
+import androidx.core.content.ContextCompat;
+
 // NOTE: Tells the stream when a call starts or ends, so Android 12 auto-enter is turned off while the phone rings.
 // NOTE: Android 12 and later only. Older versions have no mode listener, and their manual entry paths read the mode directly through PipGuard.
 public final class CallModeWatcher {
@@ -26,7 +29,7 @@ public final class CallModeWatcher {
     }
 
     public static boolean hasPhoneStatePermission(Context context) {
-        return context.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
+        return ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
     }
 
     // NOTE: A ringing phone reads as the ringtone mode and an answered call as the call mode, so PipGuard blocks only the ringing one (BUG-079).
@@ -58,6 +61,7 @@ public final class CallModeWatcher {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.S)
     private final class PhoneListener extends TelephonyCallback implements TelephonyCallback.CallStateListener {
         @Override
         public void onCallStateChanged(int state) {

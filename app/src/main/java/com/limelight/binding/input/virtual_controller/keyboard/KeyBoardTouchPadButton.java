@@ -3,6 +3,7 @@
  */
 
 package com.limelight.binding.input.virtual_controller.keyboard;
+import androidx.core.content.res.ResourcesCompat;
 
 import android.content.Context;
 import android.graphics.Canvas;
@@ -164,7 +165,7 @@ public class KeyBoardTouchPadButton extends keyBoardVirtualControllerElement {
         canvas.drawRect(rect, paint);
 
         if (icon != -1) {
-            Drawable d = getResources().getDrawable(icon);
+            Drawable d = ResourcesCompat.getDrawable(getResources(), icon, null);
             d.setBounds(5, 5, getWidth() - 5, getHeight() - 5);
             d.draw(canvas);
         } else {

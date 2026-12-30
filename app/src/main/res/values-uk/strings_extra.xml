@@ -38,7 +38,7 @@
         https://tinyurl.com/artemis-performance\n\n
     </string>
     <string name="email_subject">Artemistics - журнал продуктивності</string>
-    <string name="email_chooser_title">Надіслати журнал продуктивності...</string>
+    <string name="email_chooser_title">Надіслати журнал продуктивності&#8230;</string>
     <string name="toast_no_email_clients">Поштових клієнтів не встановлено.</string>
     <string name="toast_no_logs">Даних про продуктивність ще не збережено.</string>
     <string name="applist_menu_start_vdisplay">Запустити на віртуальному дисплеї</string>
@@ -52,7 +52,7 @@
     <string name="title_seekbar_metered_bitrate">Бітрейт відео в мережах з обмеженим трафіком</string>
     <string name="summary_seekbar_metered_bitrate">Високий бітрейт споживає більше даних, а нижчий покращує плавність у мережах з обмеженим трафіком.\nВстановіть 0 для ¼ від наведених вище налаштувань бітрейту.</string>
     <string name="title_resolution_scale_factor">Коефіцієнт масштабу роздільної здатності</string>
-    <string name="summary_resolution_scale_factor">Запитана на сервері роздільна здатність віртуального екрана буде помножена на цей коефіцієнт. Роздільна здатність трансляції не змінюється.\nНапр., 120% перетворить 2000x1000 на 2400x1200.\nВищий коефіцієнт покращить якість зображення в деяких іграх.\nПотрібен Apollo, щоб це працювало.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">Запитана на сервері роздільна здатність віртуального екрана буде помножена на цей коефіцієнт. Роздільна здатність трансляції не змінюється.\nНапр., 120% перетворить 2000x1000 на 2400x1200.\nВищий коефіцієнт покращить якість зображення в деяких іграх.\nПотрібен Apollo, щоб це працювало.</string>
     <string name="resolution_prefix_custom">Власна</string>
     <string name="title_checkbox_auto_invert_video_resolution">Автоматично міняти орієнтацію роздільної здатності</string>
     <string name="summary_checkbox_auto_invert_video_resolution">Автоматично міняти місцями ширину й висоту відеопотоку в портретному режимі.\nНаприклад: 1920x1080 стане 1080x1920.</string>
@@ -308,11 +308,7 @@
     <string name="summary_amoled_black">Чорні вікна й діалоги для OLED-екранів, акцентний колір лишається для перемикачів і кнопок</string>
     <string name="keywords_amoled_black">amoled, oled, чорний, темний, батарея, суцільно чорний, тема, підйом поверхні, підйом, відтінок, сірий, яскравість картки</string>
     <string name="title_app_style">Стиль застосунку</string>
-    <string name="app_style_classic">Класичний</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">Задає кольори та елементи керування Налаштувань, діалогів і меню трансляції. Сама трансляція ніколи не змінюється.</string>
-    <string name="app_style_classic_description">Нейтральні сірі кольори та прапорці, вигляд, який Artemis мав завжди</string>
-    <string name="app_style_material_you_description">Ваша кольорова схема, перемикачі та округлені розділи</string>
     <string name="app_style_scheme">Кольорова схема (Material You)</string>
     <string name="app_style_scheme_named">Кольорова схема: %1$s</string>
     <string name="app_style_apply">Застосувати</string>
@@ -339,8 +335,6 @@
     <string name="color_picker_preview_card">На картці</string>
     <string name="color_picker_contrast">Контраст %1$s до 1 на темній картці</string>
     <string name="color_picker_dark_note">Цей колір дуже темний. Застосунок підніме його до читабельного тону, тож акцент у застосунку буде світлішим за цей зразок.</string>
-    <string name="preview_setting_microphone">Мікрофон</string>
-    <string name="preview_setting_equalizer">Еквалайзер</string>
     <string name="title_background_policy">Коли ви залишаєте трансляцію</string>
     <string name="background_policy_disconnect">Відключитися</string>
     <string name="background_policy_resume">Залишити в нещодавніх, відновити після повторного відкриття</string>
@@ -392,7 +386,7 @@
     <string name="title_customize_game_menu">Меню трансляції</string>
     <string name="summary_customize_game_menu">Виберіть стиль меню та дії, які показує швидке меню, з попереднім переглядом</string>
     <string name="game_menu_customize">Налаштувати меню</string>
-    <string name="game_menu_editor_hint">Ввімкнені дії з\'являються у Швидкому меню в цьому порядку. Перетягніть маркер або довго натисніть рядок, щоб змінити порядок. Вимкнені дії залишаються в Розширеному меню. Око приховує дію звідти або показує там користувацьку клавішу, бо клавіші спочатку приховані. Перемикач попереднього перегляду показує будь-яке з меню. Відключення та Вихід завжди залишаються в розділі Сесія.</string>
+    <string name="game_menu_editor_hint">Увімкніть дії для швидкого меню. Перетягніть, щоб змінити порядок.</string>
     <string name="game_menu_editor_style">Стиль меню</string>
     <string name="game_menu_editor_preview">Попередній перегляд</string>
     <string name="game_menu_section_actions">Дії</string>
@@ -487,7 +481,8 @@
     <string name="game_menu_customize_quick_bar">Налаштувати панель швидких дій</string>
     <string name="title_quick_bar">Панелі швидких дій</string>
     <string name="summary_quick_bar">Закріплюйте дії та клавіші як малі кнопки будь-де на екрані, у рядках або стовпцях і з перемикними наборами</string>
-    <string name="quick_bar_editor_hint">Кнопки заповнюють сітку рядок за рядком від кута її позиції. Зелені кнопки ввімкнені, довге натискання кнопки відкриває меню її панелі, а панелі затемнюються й приховуються за бездіяльності (налаштовується кнопкою бездіяльності вище). Відключення та Вихід пропущено, щоб випадковий дотик не міг завершити потік.</string>
+    <string name="quick_bar_preview_move_hint">Утримуйте та перетягуйте панель, щоб перемістити її.</string>
+    <string name="quick_bar_editor_hint">Утримуйте кнопку, щоб відкрити меню панелі.</string>
     <string name="quick_bar_set_label">Набір</string>
     <string name="quick_bar_set_options">Параметри набору</string>
     <string name="quick_bar_set_active">%1$s (активний)</string>
@@ -652,7 +647,7 @@
     <string name="title_render_mode_convergence_title">3D-конвергенція</string>
     <string name="title_render_mode_convergence_description">Орієнтир: 50 - збалансовано / 0: перед екраном / 100 - за екраном</string>
     <string name="title_render_mode_balance_shift_title">3D-баланс очей</string>
-    <string name="title_render_mode_balance_shift_description">Орієнтир: 50 - обидва ока ділять 50% depth-ефекту далеко/вперед / 0: ліве (100% вперед) - праве (100% далеко) / 100 - ліве далеко - праве вперед. 100 або 0 дають найкращу різкість, бо один піксель завжди лишається незсунутим на іншому оці</string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">Орієнтир: 50 - обидва ока ділять 50% depth-ефекту далеко/вперед / 0: ліве (100% вперед) - праве (100% далеко) / 100 - ліве далеко - праве вперед. 100 або 0 дають найкращу різкість, бо один піксель завжди лишається незсунутим на іншому оці</string>
     <string name="title_render_mode_strength_title">Сила 3D-ефекту</string>
     <string name="title_render_mode_strength_description">Орієнтир: 50 - вище значення дає більше ефекту, але може напружувати очі та виглядати неприродно. Нижче значення легше для очей і плавніше.</string>
     <string name="title_touchscreen_mode">Режим сенсорного екрана</string>
@@ -1122,4 +1117,16 @@
     <string name="editor_discard_changes">Відхилити зміни?</string>
     <string name="editor_keep_editing">Продовжити редагування</string>
     <string name="editor_discard">Відхилити</string>
+    <string name="dialog_more_actions">Більше дій</string>
+    <string name="dialog_return">Назад</string>
+    <string name="game_menu_return_to_stream">Повернутися до трансляції</string>
+    <string name="special_keys_brief">Змініть порядок клавіш або виберіть, які з них відображати під час трансляції.</string>
+    <string name="remember_floating_menu_position">Запам’ятовувати положення кнопки меню</string>
+    <string name="reset_floating_menu_position">Скинути положення кнопки меню</string>
+    <string name="quick_menu_section_layout_title">Розділи швидкого меню</string>
+    <string name="quick_menu_section_layout_summary">На широких планшетах у режимі сітки розділи можна показувати поруч.</string>
+    <string name="quick_menu_sections_stacked">Один під одним</string>
+    <string name="quick_menu_sections_side_by_side">Поруч</string>
+    <string name="game_menu_show_floating_button">Показати плаваючу кнопку</string>
+    <string name="game_menu_hide_floating_button">Приховати плаваючу кнопку</string>
 </resources>

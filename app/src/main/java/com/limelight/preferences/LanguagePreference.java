@@ -41,10 +41,10 @@ public class LanguagePreference extends ListPreference {
             return;
         }
         String current = getValue();
-        ChoiceList choices = new ChoiceList(ThemedDialogs.builder(getContext()), R.drawable.ic_sa_language, getTitle(), R.string.game_menu_cancel);
+        ChoiceList choices = new ChoiceList(ThemedDialogs.builder(getContext()), R.drawable.ic_sa_language, getTitle(), R.string.game_menu_cancel).useFooterCancel().enableSearch();
         for (int i = 0; i < names.length && i < values.length; i++) {
             String value = values[i].toString();
-            choices.add(R.drawable.ic_sa_language, names[i], value.equals(current), () -> {
+            choices.add(0, names[i], value.equals(current), () -> {
                 if (callChangeListener(value)) {
                     setValue(value);
                 }

@@ -868,3 +868,10 @@ The test JVM ran with Gradle's default 512 MB heap. Robolectric with this many l
 - The preset stores raw key combinations. The picker previously checked for an equal stored ID, so this selection had no tick or matching name.
 - The editor now matches the exact key codes to a visible built-in or custom shortcut. When there is no match, it lists the raw shortcut as the current choice. The preset still uses raw bindings, so hiding a key leaves the gesture working.
 - GesturesTest verifies the preset label and raw preference. ChoiceListTest covers selection, highlight and initial scroll.
+
+## BUG-092: The floating menu button can get trapped behind a quick-action bar
+
+- **Symptom:** A remembered floating button overlapped the upper-left quick-action controls and could not reliably be tapped or dragged again.
+- **Root Cause:** The button was only clamped to the screen. Quick bars were layered above it, and a fixed corner cutoff could also change a bar's placement while the button moved.
+- **Correction:** Measure visible quick-action controls and resolve the floating button clear of them after layout and on release. Keep configured bar anchors and saved offsets. Reset is reachable through the Quick Menu or the context menu for a bar.
+- **Status:** Verified on the Tab. The saved overlap moved clear of the bar without moving its controls. The button responded to taps and its new dragged position persisted after reconnect.

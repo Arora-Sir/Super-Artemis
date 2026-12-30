@@ -8,6 +8,7 @@ import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.util.AttributeSet;
 
 import androidx.annotation.NonNull;
@@ -77,7 +78,7 @@ public class HeartPreference extends Preference {
         @Override
         public boolean setVisible(boolean visible, boolean restart) {
             boolean changed = super.setVisible(visible, restart);
-            if (visible && ValueAnimator.areAnimatorsEnabled()) {
+            if (visible && (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled())) {
                 if (!animator.isStarted()) {
                     animator.start();
                 }

@@ -11,6 +11,7 @@ import androidx.test.core.app.ApplicationProvider;
 
 import com.limelight.menu.GameMenuLayout;
 import com.limelight.shadows.ShadowMoonBridge;
+import com.limelight.theme.ThemeManager;
 import com.limelight.utils.AppLanguage;
 
 import org.junit.Before;
@@ -58,5 +59,26 @@ public class BackupNewSettingsTest {
         assertTrue(defaults.getBoolean("keyboard_show_f13_f24_row", false));
         assertEquals(false, defaults.getBoolean("keyboard_render_on_top", true));
         assertEquals(false, defaults.getBoolean("checkbox_auto_resume_network", true));
+    }
+
+    @Test
+    public void restoringAClassicBackupMigratesTheThemeAndKeepsSettings() throws Exception {
+        defaults.edit()
+                .putString(ThemeManager.PREF_KEY, "classic")
+                .putBoolean("app_style_chosen", true)
+                .putString(ThemeManager.PREF_SCHEME, "teal")
+                .putString(AppLanguage.PREF_KEY, "de")
+                .putString("quick_bar_style", "handle")
+                .commit();
+        BackupFile backup = BackupCodec.validate(BackupCodec.create(context, false));
+        defaults.edit().clear().commit();
+
+        BackupRestoreManager.applyBackup(context, backup);
+        assertEquals("classic", defaults.getString(ThemeManager.PREF_KEY, null));
+        assertEquals(ThemeManager.MATERIAL_YOU, ThemeManager.currentStyle(context));
+        assertEquals(ThemeManager.MATERIAL_YOU, defaults.getString(ThemeManager.PREF_KEY, null));
+        assertEquals("teal", ThemeManager.currentScheme(context));
+        assertEquals("de", AppLanguage.choice(context));
+        assertEquals("handle", defaults.getString("quick_bar_style", null));
     }
 }

@@ -32,7 +32,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowLooper;
 
-// NOTE: Opens every Super Artemis dialog and editor in both app styles and lays it out, the way a tap in Settings or the stream does.
+// NOTE: Opens every Super Artemis dialog and editor in standard and AMOLED Material and lays it out, the way a tap in Settings or the stream does.
 // NOTE: A view cast that no longer matches its layout (a CheckBox turned into a Switch) or a missing theme attr crashes here instead of on a device.
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33, shadows = {ShadowMoonBridge.class})
@@ -42,15 +42,12 @@ public class EditorsSmokeTest {
     }
 
     // The style goes on before the activity is created, as ThemeManager does in a real activity
-    private static AppCompatActivity activity(boolean materialYou) {
+    private static AppCompatActivity activity(boolean amoled) {
         ActivityController<AppCompatActivity> controller = Robolectric.buildActivity(AppCompatActivity.class);
         AppCompatActivity activity = controller.get();
-        if (materialYou) {
-            activity.setTheme(R.style.AppTheme_MaterialYou);
-        }
-        else {
-            activity.setTheme(R.style.AppTheme);
-            activity.getTheme().applyStyle(R.style.ThemeOverlay_SuperArtemis_Classic, true);
+        activity.setTheme(R.style.AppTheme_MaterialYou);
+        if (amoled) {
+            activity.getTheme().applyStyle(R.style.ThemeOverlay_SuperArtemis_Amoled, true);
         }
         return controller.setup().get();
     }
@@ -58,7 +55,7 @@ public class EditorsSmokeTest {
     // The S24 Ultra in portrait and in landscape (wide but short), and a tablet like the Tab S10 Ultra, so compact, short and wide layouts all run
     private static final String[] SCREENS = {"w411dp-h891dp-xxhdpi", "w832dp-h384dp-land-xxhdpi", "w1480dp-h924dp-xhdpi"};
 
-    private static void openInBothStyles(Opener opener) {
+    private static void openInMaterialAppearances(Opener opener) {
         for (String screen : SCREENS) {
             org.robolectric.RuntimeEnvironment.setQualifiers(screen);
             openOnThisScreen(opener);
@@ -66,8 +63,8 @@ public class EditorsSmokeTest {
     }
 
     private static void openOnThisScreen(Opener opener) {
-        for (boolean materialYou : new boolean[] {false, true}) {
-            AppCompatActivity activity = activity(materialYou);
+        for (boolean amoled : new boolean[] {false, true}) {
+            AppCompatActivity activity = activity(amoled);
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
             opener.open(activity, prefs);
             ShadowLooper.idleMainLooper();
@@ -134,32 +131,32 @@ public class EditorsSmokeTest {
 
     @Test
     public void quickBarEditorOpens() {
-        openInBothStyles((activity, prefs) -> QuickBarEditor.show(activity, prefs, () -> { }));
+        openInMaterialAppearances((activity, prefs) -> QuickBarEditor.show(activity, prefs, () -> { }));
     }
 
     @Test
     public void quickMenuEditorOpens() {
-        openInBothStyles((activity, prefs) -> GameMenuEditor.show(activity, prefs, () -> { }));
+        openInMaterialAppearances((activity, prefs) -> GameMenuEditor.show(activity, prefs, () -> { }));
     }
 
     @Test
     public void menuSectionOrderDialogOpens() {
-        openInBothStyles(MenuSectionOrderDialog::show);
+        openInMaterialAppearances(MenuSectionOrderDialog::show);
     }
 
     @Test
     public void gestureEditorOpens() {
-        openInBothStyles(GestureEditor::show);
+        openInMaterialAppearances(GestureEditor::show);
     }
 
     @Test
     public void specialKeysManagerOpens() {
-        openInBothStyles((activity, prefs) -> SpecialKeysManager.show(activity, () -> { }));
+        openInMaterialAppearances((activity, prefs) -> SpecialKeysManager.show(activity, () -> { }));
     }
 
     @Test
     public void customKeyEditorOpens() {
-        openInBothStyles((activity, prefs) -> CustomKeyEditor.show(activity, null, key -> { }));
+        openInMaterialAppearances((activity, prefs) -> CustomKeyEditor.show(activity, null, key -> { }));
     }
 
     @Test
@@ -172,7 +169,7 @@ public class EditorsSmokeTest {
                 com.limelight.customkeys.KeyStep.release(0xA0),
                 com.limelight.customkeys.KeyStep.repeat(2),
                 com.limelight.customkeys.KeyStep.action("pan_zoom")));
-        openInBothStyles((activity, prefs) -> {
+        openInMaterialAppearances((activity, prefs) -> {
             CustomKeyEditor.show(activity, flow, key -> { });
             android.widget.LinearLayout steps = ShadowDialog.getLatestDialog().findViewById(R.id.custom_key_steps);
             org.junit.Assert.assertEquals(7, steps.getChildCount());
@@ -182,7 +179,7 @@ public class EditorsSmokeTest {
     // NOTE: Done and Set once showed a light label on a light fill. An AppCompat inflater turns the layout Button into a MaterialButton, which tinted the tonal fill with the primary color.
     @Test
     public void tonalEditorButtonsKeepTheirFillAndStayReadable() {
-        openInBothStyles((activity, prefs) -> {
+        openInMaterialAppearances((activity, prefs) -> {
             CustomKeyEditor.show(activity, null, key -> { });
             Dialog dialog = ShadowDialog.getLatestDialog();
             for (int id : new int[] {R.id.custom_key_record_done, R.id.custom_key_hotkey_set}) {
@@ -240,8 +237,8 @@ public class EditorsSmokeTest {
 
     @Test
     public void colorPickerOpensAndTakesAHexCode() {
-        for (boolean materialYou : new boolean[] {false, true}) {
-            AppCompatActivity activity = activity(materialYou);
+        for (boolean amoled : new boolean[] {false, true}) {
+            AppCompatActivity activity = activity(amoled);
             int[] picked = {0};
             com.limelight.theme.ColorPickerDialog.show(activity, 0xFF3D6FD8, color -> picked[0] = color);
             Dialog dialog = ShadowDialog.getLatestDialog();
@@ -258,20 +255,20 @@ public class EditorsSmokeTest {
 
     @Test
     public void presetDialogsOpen() {
-        openInBothStyles((activity, prefs) -> com.limelight.presets.PresetsDialog.show(activity, () -> { }));
-        openInBothStyles((activity, prefs) -> com.limelight.presets.PresetsDialog.showDetails(activity,
+        openInMaterialAppearances((activity, prefs) -> com.limelight.presets.PresetsDialog.show(activity, () -> { }));
+        openInMaterialAppearances((activity, prefs) -> com.limelight.presets.PresetsDialog.showDetails(activity,
                 com.limelight.presets.PresetCatalog.load(activity).get(0), () -> { }));
     }
 
     @Test
     public void appStylePickerOpens() {
-        openInBothStyles((activity, prefs) -> {
-            AppStylePicker.show(activity, "classic", (style, scheme) -> { });
+        openInMaterialAppearances((activity, prefs) -> {
+            AppStylePicker.show(activity, scheme -> { });
             android.view.ViewGroup swatches = ShadowDialog.getLatestDialog().findViewById(R.id.app_style_schemes);
             // Wallpaper, the eight schemes and the custom tile make ten tiles, on one line or in two rows, with or without a saved custom color
             org.junit.Assert.assertEquals(com.limelight.theme.ThemeManager.SCHEMES.size(), tiles(swatches).size());
             com.limelight.theme.ThemeManager.chooseCustomColor(activity, 0xFFAA3355);
-            AppStylePicker.show(activity, "classic", (style, scheme) -> { });
+            AppStylePicker.show(activity, scheme -> { });
             android.view.ViewGroup withCustom = ShadowDialog.getLatestDialog().findViewById(R.id.app_style_schemes);
             org.junit.Assert.assertEquals(com.limelight.theme.ThemeManager.SCHEMES.size(), tiles(withCustom).size());
             prefs.edit().remove(com.limelight.theme.ThemeManager.PREF_CUSTOM_COLOR).commit();
@@ -280,7 +277,7 @@ public class EditorsSmokeTest {
 
     @Test
     public void quickBarEditorOpensOnAGivenBarOfASet() {
-        openInBothStyles((activity, prefs) -> {
+        openInMaterialAppearances((activity, prefs) -> {
             com.limelight.menu.BarSets.save(prefs, new com.limelight.menu.BarSets.State(java.util.Arrays.asList(
                     new com.limelight.menu.BarSets.Set("Desktop", java.util.Arrays.asList(
                             new com.limelight.menu.BarSets.Bar(com.limelight.menu.BarSets.TOP_LEFT, 3, false, 0, 0, java.util.Arrays.asList("microphone", "zoom")),
@@ -297,19 +294,19 @@ public class EditorsSmokeTest {
 
     @Test
     public void logSendOptionsOpen() {
-        openInBothStyles((activity, prefs) -> com.limelight.diagnostics.CrashReporter.showSendOptions(activity, "Super Artemis Java crash"));
+        openInMaterialAppearances((activity, prefs) -> com.limelight.diagnostics.CrashReporter.showSendOptions(activity, "Super Artemis Java crash"));
     }
 
     @Test
     public void aboutDialogsOpen() {
-        openInBothStyles((activity, prefs) -> SupportDialog.show(activity));
-        openInBothStyles((activity, prefs) -> AboutDialogs.showProfiles(activity));
-        openInBothStyles((activity, prefs) -> AboutDialogs.showCredits(activity));
+        openInMaterialAppearances((activity, prefs) -> SupportDialog.show(activity));
+        openInMaterialAppearances((activity, prefs) -> AboutDialogs.showProfiles(activity));
+        openInMaterialAppearances((activity, prefs) -> AboutDialogs.showCredits(activity));
     }
 
     @Test
     public void lockKeyHelpOpensWithTheScript() {
-        openInBothStyles((activity, prefs) -> {
+        openInMaterialAppearances((activity, prefs) -> {
             com.limelight.hosthelp.LockKeyHelp.show(activity);
             android.widget.TextView script = ShadowDialog.getLatestDialog().findViewById(R.id.lock_help_script);
             org.junit.Assert.assertTrue(script.getText().toString().contains("LockWorkStation"));
@@ -339,7 +336,7 @@ public class EditorsSmokeTest {
         for (int i = 0; i < screens.length; i++) {
             org.robolectric.RuntimeEnvironment.setQualifiers(screens[i]);
             AppCompatActivity activity = activity(true);
-            AppStylePicker.show(activity, "material_you", (style, scheme) -> { });
+            AppStylePicker.show(activity, scheme -> { });
             ShadowLooper.idleMainLooper();
             android.view.ViewGroup swatches = ShadowDialog.getLatestDialog().findViewById(R.id.app_style_schemes);
             java.util.List<android.view.View> tiles = tiles(swatches);
@@ -358,11 +355,8 @@ public class EditorsSmokeTest {
     public void appStylePickerAppliesOnlyOnTheButton() {
         // The Apply button closes the dialog, so this test opens it by hand instead of through the open and stay harness
         AppCompatActivity activity = activity(false);
-        String[] picked = new String[2];
-        AppStylePicker.show(activity, "classic", (style, scheme) -> {
-            picked[0] = style;
-            picked[1] = scheme;
-        });
+        String[] picked = new String[1];
+        AppStylePicker.show(activity, scheme -> picked[0] = scheme);
         android.app.AlertDialog dialog = (android.app.AlertDialog) ShadowDialog.getLatestDialog();
         android.view.ViewGroup swatches = dialog.findViewById(R.id.app_style_schemes);
         // The Wallpaper dot keeps Robolectric away from the dynamic color overlay it cannot apply
@@ -373,13 +367,12 @@ public class EditorsSmokeTest {
         dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
         // The dialog hands button clicks to its handler, which runs when the looper idles
         ShadowLooper.idleMainLooper();
-        org.junit.Assert.assertEquals("material_you", picked[0]);
-        org.junit.Assert.assertEquals(com.limelight.theme.ThemeManager.SCHEMES.get(0), picked[1]);
+        org.junit.Assert.assertEquals(com.limelight.theme.ThemeManager.SCHEMES.get(0), picked[0]);
     }
 
     @Test
     public void surfaceLiftOpensWithAPreviewAndTenLevels() {
-        openInBothStyles((activity, prefs) -> {
+        openInMaterialAppearances((activity, prefs) -> {
             com.limelight.theme.SurfaceLiftDialog.show(activity, () -> { });
             android.app.AlertDialog dialog = (android.app.AlertDialog) ShadowDialog.getLatestDialog();
             com.limelight.theme.LiftSlider slider = dialog.findViewById(R.id.surface_lift_slider);

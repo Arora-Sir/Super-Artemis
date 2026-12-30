@@ -67,7 +67,7 @@
     <string name="resolution_prefix_native">Natív</string>
     <string name="category_audio_settings">Hangbeállítások</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
-    <string name="summary_seekbar_bitrate">Növelje a jobb képminőség érdekében. Csökkenjen a lassabb kapcsolatok teljesítményének javítása érdekében.</string>
+    <string name="summary_seekbar_bitrate">A nagyobb bitráta részletesebb képet ad, és több sávszélességet használ.</string>
     <string name="title_seekbar_bitrate">Videó bitráta</string>
     <string name="summary_fps_list">Növelje a gördülékenyebb videofolyamot. Csökkenjen a jobb teljesítmény érdekében az alsó kategóriás eszközökön.</string>
     <string name="title_fps_list">Videó képkockasebessége</string>
@@ -117,7 +117,7 @@
     <string name="lost_connection">Megszakadt a kapcsolat a PC-vel</string>
     <string name="no">Nem</string>
     <string name="yes">Igen</string>
-    <string name="searching_pc">A helyi hálózaton lévő PC-k keresése...
+    <string name="searching_pc">A helyi hálózaton lévő PC-k keresése&#8230;
 \n
 \nGyőződj meg róla, hogy a Sunshine fut a gazdaszámítógépen, vagy a GameStream engedélyezve van a GeForce Experience SHIELD beállításaiban.</string>
     <string name="ip_hint">A számítógép IP-címe</string>
@@ -257,4 +257,5 @@
     <string name="conn_retrying">A számítógép lassan válaszol. Újrapróbálkozás (%1$d/%2$d)…</string>
     <string name="conn_error_no_answer">A számítógép elérhető, de a streaming szolgáltatása nem válaszolt időben (próbálkozások: %1$d). A számítógép valószínűleg nagyon leterhelt.\n\nZárja be a nagy erőforrásigényű programokat a számítógépen, majd koppintson az Újra gombra.</string>
     <string name="conn_error_retry">Újra</string>
+    <string name="confirm_import_custom_keys">Lecseréli a jelenlegi egyéni billentyűket a fájlban lévőkre?</string>
 </resources>

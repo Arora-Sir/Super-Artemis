@@ -136,7 +136,7 @@
 
     <string name="email_recipient">artemistics.logs@gmail.com</string>
     <string name="email_subject">Artemistics - журнал производительности</string>
-    <string name="email_chooser_title">Отправить журнал производительности...</string>
+    <string name="email_chooser_title">Отправить журнал производительности&#8230;</string>
     <string name="toast_no_email_clients">Почтовые клиенты не установлены.</string>
     <string name="toast_no_logs">Данные о производительности отсутствуют.</string>
 
@@ -186,12 +186,12 @@
     <string name="title_fps_list">Частота кадров</string>
     <string name="summary_fps_list">Увеличьте для более плавного видеопотока. Уменьшите для лучшей производительности на более слабых устройствах.</string>
     <string name="title_seekbar_bitrate">Битрейт видео</string>
-    <string name="summary_seekbar_bitrate">Увеличьте для лучшего качества изображения. Уменьшите, чтобы улучшить производительность при более медленных соединениях.</string>
+    <string name="summary_seekbar_bitrate">Более высокий битрейт улучшает детализацию и требует большей пропускной способности.</string>
     <string name="title_seekbar_metered_bitrate">Битрейт в лимитных сетях</string>
     <string name="summary_seekbar_metered_bitrate">Высокий битрейт расходует больше трафика, низкий — повышает плавность в лимитных сетях.\nУстановите 0, чтобы использовать ¼ от битрейта, заданного выше.</string> <!-- no-dash-lint -->
     <string name="suffix_seekbar_bitrate_mbps">Мбит/с</string>
     <string name="title_resolution_scale_factor">Коэффициент масштабирования разрешения</string>
-    <string name="summary_resolution_scale_factor">Запрашиваемое на сервере виртуальное разрешение экрана будет умножено на этот коэффициент. Разрешение стрима не изменяется.\nПример: 120% превратит 2000×1000 в 2400×1200.\nПовышение коэффициента может улучшить качество изображения в некоторых играх.\nРаботает только с Apollo.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">Запрашиваемое на сервере виртуальное разрешение экрана будет умножено на этот коэффициент. Разрешение стрима не изменяется.\nПример: 120% превратит 2000×1000 в 2400×1200.\nПовышение коэффициента может улучшить качество изображения в некоторых играх.\nРаботает только с Apollo.</string>
     <string name="resolution_prefix_native">Нативное</string>
     <string name="resolution_prefix_native_fullscreen">Родной полноэкранный режим</string>
     <string name="resolution_prefix_native_landscape">(Горизонтальный)</string>
@@ -501,11 +501,7 @@
     <string name="summary_amoled_black">Чёрные окна и диалоги для OLED-экранов; акцентный цвет остаётся у переключателей и кнопок</string>
     <string name="keywords_amoled_black">amoled, oled, чёрный, тёмный, батарея, глубокий чёрный, тема, подъём поверхностей, подъём, оттенок, серый, яркость карточек</string>
     <string name="title_app_style">Стиль приложения</string>
-    <string name="app_style_classic">Классический</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">Задаёт цвета и элементы управления в настройках, диалогах и меню во время стрима. Сам стрим не меняется.</string>
-    <string name="app_style_classic_description">Нейтральные серые тона и флажки — привычный вид Artemis</string> <!-- no-dash-lint -->
-    <string name="app_style_material_you_description">Ваша цветовая схема, переключатели и скруглённые разделы</string>
     <string name="app_style_scheme">Цветовая схема (Material You)</string>
     <string name="app_style_scheme_named">Цветовая схема: %1$s</string>
     <string name="app_style_apply">Применить</string>
@@ -532,8 +528,6 @@
     <string name="color_picker_preview_card">На карточке</string>
     <string name="color_picker_contrast">Контрастность %1$s к 1 на тёмной карточке</string>
     <string name="color_picker_dark_note">Этот цвет очень тёмный. Приложение осветляет его до читаемого тона, поэтому акцентный цвет в приложении светлее этого образца.</string>
-    <string name="preview_setting_microphone">Микрофон</string>
-    <string name="preview_setting_equalizer">Эквалайзер</string>
     <string name="title_background_policy">При выходе из стрима</string>
     <string name="background_policy_disconnect">Отключиться</string>
     <string name="background_policy_resume">Оставить в недавних, возобновить при возврате</string>
@@ -544,7 +538,7 @@
     <string name="title_auto_connect_last">Подключаться к последнему ПК при запуске</string>
     <string name="summary_auto_connect_last">При открытии приложения из лаунчера сразу запускается последний стрим</string>
     <string name="title_gestures">Жесты несколькими пальцами</string>
-    <string name="summary_gestures">Выберите, что делают касания, двойные касания, удержания и свайпы несколькими пальцами. Переключатель отключает их все, и тогда каждое касание обрабатывается режимом сенсора.</string>
+    <string name="summary_gestures">Назначьте действия касаниям, удержаниям и свайпам. Отключите, чтобы все касания обрабатывались текущим сенсорным режимом.</string>
     <string name="gesture_editor_hint">Нажмите на жест, чтобы выбрать его действие, а чтобы изменить клавишу, удерживайте жест, который запускает клавишу или сценарий. Жесты со значением «Ничего» передаются на ПК как обычное касание. Если для какого-то числа пальцев назначен свайп или удержание, приложение забирает такие касания себе. Двойное касание выжидает момент, прежде чем сработает одиночное касание тем же числом пальцев.</string>
     <string name="gesture_tap">Касание %1$d пальцами</string>
     <string name="gesture_double_tap">Двойное касание %1$d пальцами</string>
@@ -585,7 +579,7 @@
     <string name="title_customize_game_menu">Меню во время стрима</string>
     <string name="summary_customize_game_menu">Выберите стиль меню и действия, которые показывает быстрое меню, с предпросмотром в реальном времени</string>
     <string name="game_menu_customize">Настроить меню</string>
-    <string name="game_menu_editor_hint">Включенные действия появляются в Быстром меню в этом порядке. Перетащите маркер или удерживайте строку, чтобы изменить порядок. Выключенные действия остаются в Расширенном меню. Глаз скрывает действие оттуда или показывает там пользовательскую клавишу, потому что клавиши изначально скрыты. Переключатель предпросмотра показывает любое из меню. Отключение и Выход всегда остаются в разделе Сессия.</string>
+    <string name="game_menu_editor_hint">Включите действия для быстрого меню. Перетащите их для сортировки.</string>
     <string name="game_menu_editor_style">Стиль меню</string>
     <string name="game_menu_editor_preview">Предпросмотр</string>
     <string name="game_menu_section_actions">Действия</string>
@@ -681,7 +675,8 @@
     <string name="game_menu_customize_quick_bar">Настроить панель быстрых действий</string>
     <string name="title_quick_bar">Панели быстрых действий</string>
     <string name="summary_quick_bar">Закрепляйте действия и клавиши маленькими кнопками в любом месте экрана — строками или столбцами, в переключаемых наборах</string> <!-- no-dash-lint -->
-    <string name="quick_bar_editor_hint">Кнопки заполняют сетку строка за строкой от угла ее позиции. Зеленые кнопки включены, долгое нажатие на кнопку открывает меню ее панели, а панели затемняются и скрываются при бездействии (настраивается кнопкой бездействия выше). Отключение и Выход исключены, чтобы случайное касание не могло завершить поток.</string>
+    <string name="quick_bar_preview_move_hint">Удерживайте и перетаскивайте панель, чтобы переместить её.</string>
+    <string name="quick_bar_editor_hint">Удерживайте кнопку, чтобы открыть меню панели.</string>
     <string name="quick_bar_set_label">Набор</string>
     <string name="quick_bar_set_options">Параметры набора</string>
     <string name="quick_bar_set_active">%1$s (активный)</string>
@@ -1004,7 +999,7 @@
     <string name="title_render_mode_convergence_title">3D конвергенция</string>
     <string name="title_render_mode_convergence_description">Ориентир: 50 — сбалансировано / 0 — перед экраном / 100 — за экраном</string> <!-- no-dash-lint -->
     <string name="title_render_mode_balance_shift_title">Баланс глаз 3D</string>
-    <string name="title_render_mode_balance_shift_description">Ориентир: 50 — оба глаза делят эффект глубины 50/50 (объём/удаление) / 0 — левый 100% объём, правый 100% удаление / 100 — левый удаление, правый объём // Значения 100 или 0 обеспечивают максимальную чёткость, так как один пиксель остаётся неизменным для другого глаза</string> <!-- no-dash-lint -->
+    <string name="title_render_mode_balance_shift_description" formatted="false">Ориентир: 50 — оба глаза делят эффект глубины 50/50 (объём/удаление) / 0 — левый 100% объём, правый 100% удаление / 100 — левый удаление, правый объём // Значения 100 или 0 обеспечивают максимальную чёткость, так как один пиксель остаётся неизменным для другого глаза</string> <!-- no-dash-lint -->
     <string name="title_render_mode_strength_title">Сила 3D-эффекта</string>
     <string name="title_render_mode_strength_description">Ориентир: 50. Чем выше, тем сильнее эффект, но возможны усталость глаз и неестественная картинка. Чем ниже, тем легче для глаз и плавнее восприятие.</string>
     <string name="title_touchscreen_mode">Режим сенсора</string>
@@ -1398,4 +1393,5 @@
     <string name="conn_retrying">ПК отвечает медленно. Повторная попытка (%1$d из %2$d)…</string>
     <string name="conn_error_no_answer">ПК доступен, но его служба трансляции не ответила вовремя (попыток: %1$d). Вероятно, ПК сильно загружен.\n\nЗакройте ресурсоёмкие программы на ПК и нажмите Повторить.</string>
     <string name="conn_error_retry">Повторить</string>
+    <string name="confirm_import_custom_keys">Заменить текущие пользовательские клавиши клавишами из этого файла?</string>
 </resources>

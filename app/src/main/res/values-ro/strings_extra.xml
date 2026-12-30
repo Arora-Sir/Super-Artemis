@@ -77,7 +77,7 @@
     <string name="summary_seekbar_metered_bitrate">Bitrate-urile mari consumă mai multe date, cele mici îmbunătățesc fluiditatea în rețelele cu taxare.\nSetează 0 pentru ¼ din setările de bitrate de mai sus.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="title_resolution_scale_factor">Factor de scalare a rezoluției</string>
-    <string name="summary_resolution_scale_factor">Rezoluția ecranului virtual cerută de server va fi înmulțită cu acest factor. Rezoluția transmisiei nu este afectată.\nde ex. 120% înseamnă că 2000x1000 devine 2400x1200.\nUn factor de scalare mai mare va îmbunătăți calitatea imaginii în unele jocuri.\nNecesită Apollo pentru a funcționa.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">Rezoluția ecranului virtual cerută de server va fi înmulțită cu acest factor. Rezoluția transmisiei nu este afectată.\nde ex. 120% înseamnă că 2000x1000 devine 2400x1200.\nUn factor de scalare mai mare va îmbunătăți calitatea imaginii în unele jocuri.\nNecesită Apollo pentru a funcționa.</string>
     <string name="resolution_prefix_native">Nativă</string>
     <string name="resolution_prefix_native_fullscreen">Nativă pe tot ecranul</string>
     <string name="resolution_prefix_native_landscape">(Peisaj)</string>
@@ -341,11 +341,7 @@ Pentru alerte automate de actualizare fără aceasta, urmărește aplicația cu 
     <string name="summary_amoled_black">Ferestre și dialoguri negre pentru ecrane OLED, cu accentul păstrat pentru comutatoare și butoane</string>
     <string name="keywords_amoled_black">amoled, oled, negru, întunecat, baterie, negru intens, temă, ridicare suprafață, ridicare, nuanță, gri, luminozitate card</string>
     <string name="title_app_style">Stilul aplicației</string>
-    <string name="app_style_classic">Clasic</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">Stabilește culorile și controalele din Setări, dialoguri și meniurile din transmisie. Transmisia în sine nu se schimbă niciodată.</string>
-    <string name="app_style_classic_description">Gri neutre și căsuțe de bifat, aspectul pe care Artemis l-a avut mereu</string>
-    <string name="app_style_material_you_description">Schema ta de culori, comutatoare și secțiuni rotunjite</string>
     <string name="app_style_scheme">Schemă de culori (Material You)</string>
     <string name="app_style_scheme_named">Schemă de culori: %1$s</string>
     <string name="app_style_apply">Aplică</string>
@@ -372,8 +368,6 @@ Pentru alerte automate de actualizare fără aceasta, urmărește aplicația cu 
     <string name="color_picker_preview_card">Pe un card</string>
     <string name="color_picker_contrast">Contrast %1$s la 1 pe un card întunecat</string>
     <string name="color_picker_dark_note">Această culoare este foarte închisă. Aplicația o luminează la o nuanță lizibilă, deci accentul din aplicație este mai deschis decât această mostră.</string>
-    <string name="preview_setting_microphone">Microfon</string>
-    <string name="preview_setting_equalizer">Egalizator</string>
     <string name="title_background_policy">Când părăsești transmisia</string>
     <string name="background_policy_disconnect">Deconectează</string>
     <string name="background_policy_resume">Păstrează în Recente, reia la redeschidere</string>
@@ -425,7 +419,7 @@ Pentru alerte automate de actualizare fără aceasta, urmărește aplicația cu 
     <string name="title_customize_game_menu">Meniu în transmisie</string>
     <string name="summary_customize_game_menu">Alege stilul meniului și acțiunile afișate de Meniul rapid, cu previzualizare în direct</string>
     <string name="game_menu_customize">Personalizează meniul</string>
-    <string name="game_menu_editor_hint">Acțiunile activate apar în Meniul rapid în această ordine. Trage mânerul sau apasă lung pe un rând pentru a reordona. Acțiunile dezactivate rămân în Meniul avansat. Ochiul ascunde de acolo o acțiune sau afișează acolo o tastă personalizată, deoarece tastele pornesc ascunse. Comutatorul de previzualizare afișează oricare dintre meniuri. Deconectare și Ieșire rămân întotdeauna în secțiunea Sesiune.</string>
+    <string name="game_menu_editor_hint">Activează acțiunile pentru Meniul rapid. Trage pentru a le reordona.</string>
     <string name="game_menu_editor_style">Stilul meniului</string>
     <string name="game_menu_editor_preview">Previzualizare</string>
     <string name="game_menu_section_actions">Acțiuni</string>
@@ -520,7 +514,8 @@ Pentru alerte automate de actualizare fără aceasta, urmărește aplicația cu 
     <string name="game_menu_customize_quick_bar">Personalizează bara de acțiuni rapide</string>
     <string name="title_quick_bar">Bare de acțiuni rapide</string>
     <string name="summary_quick_bar">Fixează acțiuni și taste ca butoane mici oriunde pe ecran, în rânduri sau coloane și în seturi comutabile</string>
-    <string name="quick_bar_editor_hint">Butoanele umplu grila rând cu rând din colțul poziției sale. Butoanele verzi sunt activate, o apăsare lungă pe un buton deschide meniul barei sale, iar barele se estompează și se ascund când sunt inactive (se setează cu butonul de inactivitate de mai sus). Deconectare și Ieșire sunt omise, astfel încât o atingere accidentală să nu poată încheia fluxul.</string>
+    <string name="quick_bar_preview_move_hint">Ține apăsată bara și trage-o pentru a o muta.</string>
+    <string name="quick_bar_editor_hint">Ține apăsat un buton pentru a deschide meniul barei.</string>
     <string name="quick_bar_set_label">Set</string>
     <string name="quick_bar_set_options">Opțiunile setului</string>
     <string name="quick_bar_set_active">%1$s (activ)</string>
@@ -743,7 +738,7 @@ Pentru alerte automate de actualizare fără aceasta, urmărește aplicația cu 
     <string name="title_render_mode_convergence_title">Convergență 3D</string>
     <string name="title_render_mode_convergence_description">Referință: 50 înseamnă echilibrat / 0: în fața ecranului / 100: în spatele ecranului</string>
     <string name="title_render_mode_balance_shift_title">Echilibrul ochilor 3D</string>
-    <string name="title_render_mode_balance_shift_description">Referință: 50 înseamnă că ambii ochi împart 50% din efectul de adâncime departe/aproape / 0: stânga (aproape 100%), dreapta (departe 100%) / 100: stânga departe, dreapta aproape. 100 sau 0 oferă cea mai bună claritate, deoarece un pixel există mereu nedeplasat pe celălalt ochi</string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">Referință: 50 înseamnă că ambii ochi împart 50% din efectul de adâncime departe/aproape / 0: stânga (aproape 100%), dreapta (departe 100%) / 100: stânga departe, dreapta aproape. 100 sau 0 oferă cea mai bună claritate, deoarece un pixel există mereu nedeplasat pe celălalt ochi</string>
     <string name="title_render_mode_strength_title">Intensitatea efectului 3D</string>
     <string name="title_render_mode_strength_description">Referință: 50. Mai mare înseamnă efect mai puternic, dar poate obosi ochii și poate părea nenatural. Mai mic înseamnă ochi mai odihniți și o experiență mai lină.</string>
     <string name="title_touchscreen_mode">Mod ecran tactil</string>
@@ -1207,4 +1202,16 @@ Pentru alerte automate de actualizare fără aceasta, urmărește aplicația cu 
     <string name="editor_discard_changes">Renunțați la modificări?</string>
     <string name="editor_keep_editing">Continuă editarea</string>
     <string name="editor_discard">Renunță</string>
+    <string name="dialog_more_actions">Mai multe acțiuni</string>
+    <string name="dialog_return">Înapoi</string>
+    <string name="game_menu_return_to_stream">Înapoi la streaming</string>
+    <string name="special_keys_brief">Schimbă ordinea tastelor sau alege ce taste apar în timpul streamingului.</string>
+    <string name="remember_floating_menu_position">Memorează poziția butonului de meniu</string>
+    <string name="reset_floating_menu_position">Resetează poziția butonului de meniu</string>
+    <string name="quick_menu_section_layout_title">Secțiunile meniului rapid</string>
+    <string name="quick_menu_section_layout_summary">În afișarea Grilă, secțiunile pot sta una lângă alta pe tabletele cu ecran lat.</string>
+    <string name="quick_menu_sections_stacked">Una sub alta</string>
+    <string name="quick_menu_sections_side_by_side">Una lângă alta</string>
+    <string name="game_menu_show_floating_button">Afișează butonul flotant</string>
+    <string name="game_menu_hide_floating_button">Ascunde butonul flotant</string>
 </resources>

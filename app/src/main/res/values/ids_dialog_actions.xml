@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="dialog_return_action" type="id" />
+    <item name="dialog_search_header" type="id" />
+    <item name="gesture_editor_scroll" type="id" />
+</resources>

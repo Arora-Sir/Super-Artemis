@@ -1,6 +1,9 @@
 package com.limelight.menu;
 
 import android.content.Context;
+import android.content.res.Configuration;
+import android.widget.LinearLayout;
+import androidx.core.widget.NestedScrollView;
 import android.content.res.ColorStateList;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -46,6 +49,8 @@ public final class GameMenuRenderer {
         view.setAdapter(adapter);
         view.setItemAnimator(null);
         view.setClipToPadding(false);
+        int inset = (int) (16 * density);
+        view.setPaddingRelative(inset, 0, inset, (int) (12 * density));
 
         if (GameMenuLayout.STYLE_GRID.equals(style)) {
             AutoFitGridLayoutManager layoutManager = new AutoFitGridLayoutManager(context, (int) (GRID_COLUMN_WIDTH_DP * density));
@@ -56,13 +61,9 @@ public final class GameMenuRenderer {
                 }
             });
             view.setLayoutManager(layoutManager);
-            int padding = (int) (8 * density);
-            view.setPadding(padding, padding, padding, padding);
         }
         else {
             view.setLayoutManager(new LinearLayoutManager(context));
-            int padding = (int) (8 * density);
-            view.setPadding(0, padding, 0, padding);
         }
         return view;
     }
@@ -84,6 +85,61 @@ public final class GameMenuRenderer {
                     }
                 });
                 return;
+            }
+        }
+    }
+
+    public static boolean supportsWideSections(Configuration config, String style) {
+        return GameMenuLayout.STYLE_GRID.equals(style) && config.smallestScreenWidthDp >= 600
+                && config.screenWidthDp >= 840 && config.fontScale <= 1.15f;
+    }
+
+    public static final class WideSections extends NestedScrollView {
+        private final LinearLayout columns;
+        private final OnEntryClick onClick;
+        private final int gutter;
+
+        public WideSections(Context context, OnEntryClick onClick) {
+            super(context);
+            this.onClick = onClick;
+            float density = getResources().getDisplayMetrics().density;
+            int inset = Math.round(16 * density);
+            gutter = Math.round(12 * density);
+            columns = new LinearLayout(context);
+            columns.setOrientation(LinearLayout.HORIZONTAL);
+            columns.setPaddingRelative(inset, 0, inset, gutter);
+            addView(columns, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+        }
+
+        public void setEntries(List<MenuEntry> entries) {
+            columns.removeAllViews();
+            List<MenuEntry> section = new ArrayList<>();
+            for (MenuEntry entry : entries) {
+                if (entry.header && !section.isEmpty()) {
+                    addColumn(section);
+                    section.clear();
+                }
+                section.add(entry);
+            }
+            if (!section.isEmpty()) {
+                addColumn(section);
+            }
+            scrollTo(0, 0);
+        }
+
+        private void addColumn(List<MenuEntry> entries) {
+            RecyclerView column = create(getContext(), GameMenuLayout.STYLE_GRID, onClick);
+            column.setNestedScrollingEnabled(false);
+            column.setPadding(0, 0, 0, 0);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1);
+            params.setMarginStart(columns.getChildCount() == 0 ? 0 : gutter);
+            columns.addView(column, params);
+            GameMenuRenderer.setEntries(column, entries);
+        }
+
+        public void focusFirstItem() {
+            if (columns.getChildCount() > 0) {
+                GameMenuRenderer.focusFirstItem((RecyclerView) columns.getChildAt(0));
             }
         }
     }
@@ -210,7 +266,8 @@ public final class GameMenuRenderer {
 
             if (holder.icon != null) {
                 boolean showIcon = entry.iconRes != 0 && !GameMenuLayout.STYLE_LIST.equals(style);
-                holder.icon.setVisibility(showIcon ? View.VISIBLE : View.GONE);
+                int emptyIcon = GameMenuLayout.STYLE_GRID.equals(style) ? View.INVISIBLE : View.GONE;
+                holder.icon.setVisibility(showIcon ? View.VISIBLE : emptyIcon);
                 if (showIcon) {
                     holder.icon.setImageResource(entry.iconRes);
                 }

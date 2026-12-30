@@ -70,7 +70,7 @@
     <string name="title_seekbar_metered_bitrate">종량제 네트워크의 비디오 비트레이트</string>
     <string name="summary_seekbar_metered_bitrate">비트레이트가 높으면 데이터를 더 많이 사용하고, 낮으면 종량제 네트워크에서 더 부드럽게 재생됩니다.\n위 비트레이트 설정의 ¼로 하려면 0으로 설정하세요.</string>
     <string name="title_resolution_scale_factor">해상도 배율</string>
-    <string name="summary_resolution_scale_factor">서버에서 요청하는 가상 화면 해상도에 이 배율이 곱해집니다. 스트리밍 해상도에는 영향이 없습니다.\n예: 120%로 하면 2000x1000이 2400x1200이 됩니다.\n배율을 높이면 일부 게임에서 화질이 좋아집니다.\n적용하려면 Apollo가 필요합니다.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">서버에서 요청하는 가상 화면 해상도에 이 배율이 곱해집니다. 스트리밍 해상도에는 영향이 없습니다.\n예: 120%로 하면 2000x1000이 2400x1200이 됩니다.\n배율을 높이면 일부 게임에서 화질이 좋아집니다.\n적용하려면 Apollo가 필요합니다.</string>
     <string name="resolution_prefix_custom">사용자 지정</string>
     <string name="title_checkbox_auto_invert_video_resolution">해상도 자동 반전</string>
     <string name="summary_checkbox_auto_invert_video_resolution">세로 모드에서 비디오 스트림의 가로와 세로를 자동으로 바꿉니다.\n예: 1920x1080은 1080x1920이 됩니다.</string>
@@ -326,11 +326,7 @@
     <string name="summary_amoled_black">OLED 화면용 검은 창과 대화상자. 강조색은 스위치와 버튼에 유지됩니다</string>
     <string name="keywords_amoled_black">amoled, oled, 검정, 블랙, 다크, 배터리, 완전 검정, 테마, 표면 밝기, 밝기, 틴트, 회색, 카드 밝기</string>
     <string name="title_app_style">앱 스타일</string>
-    <string name="app_style_classic">클래식</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">설정, 대화상자, 스트림 중 메뉴의 색상과 컨트롤을 정합니다. 스트림 자체는 변하지 않습니다.</string>
-    <string name="app_style_classic_description">중립적인 회색과 체크박스, Artemis의 변함없는 모습</string>
-    <string name="app_style_material_you_description">내 색상 구성표, 스위치, 둥근 섹션</string>
     <string name="app_style_scheme">색상 구성표 (Material You)</string>
     <string name="app_style_scheme_named">색상 구성표: %1$s</string>
     <string name="app_style_apply">적용</string>
@@ -357,8 +353,6 @@
     <string name="color_picker_preview_card">카드 위</string>
     <string name="color_picker_contrast">어두운 카드에서 대비 %1$s 대 1</string>
     <string name="color_picker_dark_note">이 색은 매우 어둡습니다. 앱이 읽기 쉬운 톤으로 밝게 조정하므로 앱의 강조색은 이 견본보다 밝습니다.</string>
-    <string name="preview_setting_microphone">마이크</string>
-    <string name="preview_setting_equalizer">이퀄라이저</string>
     <string name="title_background_policy">스트림에서 나갈 때</string>
     <string name="background_policy_disconnect">연결 해제</string>
     <string name="background_policy_resume">최근 앱에 유지하고 다시 열면 재개</string>
@@ -410,7 +404,7 @@
     <string name="title_customize_game_menu">스트림 중 메뉴</string>
     <string name="summary_customize_game_menu">메뉴 스타일과 빠른 메뉴에 표시할 동작을 실시간 미리보기와 함께 고릅니다</string>
     <string name="game_menu_customize">메뉴 사용자 지정</string>
-    <string name="game_menu_editor_hint">켜진 동작은 이 순서대로 빠른 메뉴에 나타납니다. 핸들을 드래그하거나 행을 길게 눌러 순서를 바꿉니다. 꺼진 동작은 고급 메뉴에 남습니다. 눈 아이콘은 그곳에서 동작을 숨기거나 사용자 지정 키를 표시합니다. 키는 처음에 숨겨져 있기 때문입니다. 미리보기 스위치로 두 메뉴 중 하나를 볼 수 있습니다. 연결 끊기와 종료는 항상 세션 섹션에 남습니다.</string>
+    <string name="game_menu_editor_hint">빠른 메뉴에 표시할 작업을 켜세요. 드래그하여 순서를 바꾸세요.</string>
     <string name="game_menu_editor_style">메뉴 스타일</string>
     <string name="game_menu_editor_preview">미리보기</string>
     <string name="game_menu_section_actions">동작</string>
@@ -505,7 +499,8 @@
     <string name="game_menu_customize_quick_bar">빠른 동작 바 사용자 지정</string>
     <string name="title_quick_bar">빠른 동작 바</string>
     <string name="summary_quick_bar">동작과 키를 작은 버튼으로 화면 어디에나 고정하고, 행이나 열과 전환 가능한 세트로 구성합니다</string>
-    <string name="quick_bar_editor_hint">버튼은 해당 위치의 모서리에서 시작해 한 줄씩 격자를 채웁니다. 초록색 버튼은 켜진 상태이며, 버튼을 길게 누르면 해당 바의 메뉴가 열리고, 바는 유휴 상태에서 흐려지고 숨겨집니다(위의 유휴 버튼으로 지정). 실수로 탭해서 스트림이 종료되지 않도록 연결 끊기와 종료는 제외됩니다.</string>
+    <string name="quick_bar_preview_move_hint">막대를 길게 누른 채 끌어서 이동하세요.</string>
+    <string name="quick_bar_editor_hint">버튼을 길게 눌러 해당 바의 메뉴를 여세요.</string>
     <string name="quick_bar_set_label">세트</string>
     <string name="quick_bar_set_options">세트 옵션</string>
     <string name="quick_bar_set_active">%1$s (활성)</string>
@@ -667,7 +662,7 @@
     <string name="title_render_mode_convergence_title">3D 수렴</string>
     <string name="title_render_mode_convergence_description">기준: 50 - 균형 / 0: 화면 앞 / 100 - 화면 뒤</string>
     <string name="title_render_mode_balance_shift_title">3D 양안 균형</string>
-    <string name="title_render_mode_balance_shift_description">기준: 50 - 양쪽 눈이 50% depth의 원근 효과를 공유 / 0: 왼쪽 (100% 돌출) - 오른쪽 (100% 원경) / 100 - 왼쪽 원경 - 오른쪽 돌출 // 100 또는 0은 다른 쪽 눈에 이동되지 않은 픽셀이 항상 존재하므로 가장 선명합니다 </string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">기준: 50 - 양쪽 눈이 50% depth의 원근 효과를 공유 / 0: 왼쪽 (100% 돌출) - 오른쪽 (100% 원경) / 100 - 왼쪽 원경 - 오른쪽 돌출 // 100 또는 0은 다른 쪽 눈에 이동되지 않은 픽셀이 항상 존재하므로 가장 선명합니다 </string>
     <string name="title_render_mode_strength_title">3D 효과 강도</string>
     <string name="title_render_mode_strength_description">기준: 50 - 높을수록 효과가 크지만 눈이 피로하고 부자연스러울 수 있습니다. 낮을수록 눈이 편하고 더 부드럽습니다.</string>
     <string name="title_touchscreen_mode">터치스크린 모드</string>
@@ -1101,4 +1096,16 @@
     <string name="editor_discard_changes">변경사항을 버리시겠습니까?</string>
     <string name="editor_keep_editing">계속 수정</string>
     <string name="editor_discard">버리기</string>
+    <string name="dialog_more_actions">추가 작업</string>
+    <string name="dialog_return">돌아가기</string>
+    <string name="game_menu_return_to_stream">스트리밍으로 돌아가기</string>
+    <string name="special_keys_brief">키 순서를 바꾸거나 스트리밍 중에 표시할 키를 선택하세요.</string>
+    <string name="remember_floating_menu_position">메뉴 버튼 위치 기억</string>
+    <string name="reset_floating_menu_position">메뉴 버튼 위치 초기화</string>
+    <string name="quick_menu_section_layout_title">빠른 메뉴 섹션</string>
+    <string name="quick_menu_section_layout_summary">화면이 넓은 태블릿에서는 격자 보기에서 섹션을 나란히 배치할 수 있습니다.</string>
+    <string name="quick_menu_sections_stacked">세로로 배치</string>
+    <string name="quick_menu_sections_side_by_side">나란히 배치</string>
+    <string name="game_menu_show_floating_button">플로팅 버튼 표시</string>
+    <string name="game_menu_hide_floating_button">플로팅 버튼 숨기기</string>
 </resources>

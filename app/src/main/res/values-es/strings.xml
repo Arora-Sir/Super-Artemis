@@ -48,7 +48,7 @@
     <string name="conn_terminated_msg">La conexión ha finalizado.</string>
     <!-- General strings -->
     <string name="ip_hint">Dirección IP del host del ordenador</string>
-    <string name="searching_pc">Buscando el hostal del PC en tu red local...
+    <string name="searching_pc">Buscando el hostal del PC en tu red local&#8230;
 \n
 \n Asegúrate de que Sunshine se está ejecutando en el PC anfitrión o de que GameStream está activado en los ajustes de GeForce Experience SHIELD.</string>
     <string name="yes">Si</string>
@@ -79,7 +79,7 @@
     <string name="title_resolution_list">Seleccionar resolución</string>
     <string name="summary_resolution_list">Establecer unos valores demasiado altos puede causar retraso o cierres inesperados.</string>
     <string name="title_seekbar_bitrate">Seleccionar bitrate de vídeo</string>
-    <string name="summary_seekbar_bitrate">Usa bitrate bajo para reducir "parpadeo". Incrementa el bitrate para mayor calidad de imagen.</string>
+    <string name="summary_seekbar_bitrate">Una tasa de bits más alta mejora el detalle y usa más ancho de banda.</string>
     <string name="title_checkbox_stretch_video">Ajustar vídeo a pantalla completa</string>
     <string name="title_checkbox_disable_warnings">Desactivar mensajes de advertencia</string>
     <string name="summary_checkbox_disable_warnings">Desactivar mensajes de advertencia en pantalla durante la transmisión</string>
@@ -296,4 +296,5 @@
     <string name="conn_retrying">Tu PC tarda en responder. Reintentando (%1$d de %2$d)…</string>
     <string name="conn_error_no_answer">Se puede acceder a tu PC, pero su servicio de streaming no respondió a tiempo (intentos: %1$d). Probablemente el PC está muy ocupado.\n\nCierra los programas pesados en el PC y toca Reintentar.</string>
     <string name="conn_error_retry">Reintentar</string>
+    <string name="confirm_import_custom_keys">¿Reemplazar las teclas personalizadas actuales por las de este archivo?</string>
 </resources>

@@ -76,7 +76,7 @@
     <string name="title_fps_list">Ρυθμός καρέ βίντεο</string>
     <string name="summary_fps_list">Αύξηση για πιο ομαλή ροή βίντεο. Μειώστε για καλύτερες επιδόσεις σε συσκευές χαμηλότερων προδιαγραφών.</string>
     <string name="title_seekbar_bitrate">Ρυθμός bit βίντεο</string>
-    <string name="summary_seekbar_bitrate">Αυξήστε για καλύτερη ποιότητα εικόνας. Μείωση για τη βελτίωση των επιδόσεων σε πιο αργές συνδέσεις.</string>
+    <string name="summary_seekbar_bitrate">Ο υψηλότερος ρυθμός μετάδοσης βελτιώνει τη λεπτομέρεια και απαιτεί περισσότερο εύρος ζώνης.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="resolution_prefix_native">Εγγενής</string>
     <string name="resolution_prefix_native_fullscreen">Εγγενής πλήρης οθόνη</string>
@@ -155,7 +155,7 @@
     <string name="addpc_wrong_sitelocal">Αυτή η διεύθυνση δεν φαίνεται σωστή. Πρέπει να χρησιμοποιείτε τη δημόσια διεύθυνση IP του δρομολογητή σας για ροή μέσω του Διαδικτύου.</string>
     <string name="conn_error_title">Σφάλμα σύνδεσης</string>
     <string name="conn_error_msg">Απέτυχε η εκκίνηση</string>
-    <string name="searching_pc">Αναζήτηση για υπολογιστές με GameStream σε λειτουργία...
+    <string name="searching_pc">Αναζήτηση για υπολογιστές με GameStream σε λειτουργία&#8230;
 \n
 \n Βεβαιωθείτε ότι το GameStream είναι ενεργοποιημένο στις ρυθμίσεις GeForce Experience SHIELD.</string>
     <string name="no">Οχι</string>
@@ -210,4 +210,5 @@
     <string name="conn_retrying">Ο υπολογιστής αργεί να απαντήσει. Νέα προσπάθεια (%1$d από %2$d)…</string>
     <string name="conn_error_no_answer">Ο υπολογιστής είναι προσβάσιμος, αλλά η υπηρεσία μετάδοσης δεν απάντησε εγκαίρως (προσπάθειες: %1$d). Ο υπολογιστής είναι πιθανότατα πολύ απασχολημένος.\n\nΚλείστε τα βαριά προγράμματα στον υπολογιστή και πατήστε Επανάληψη.</string>
     <string name="conn_error_retry">Επανάληψη</string>
+    <string name="confirm_import_custom_keys">Να αντικατασταθούν τα τρέχοντα προσαρμοσμένα πλήκτρα με αυτά του αρχείου;</string>
 </resources>

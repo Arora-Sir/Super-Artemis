@@ -75,7 +75,7 @@
     <string name="title_resolution_list">解像度とフレームレート</string>
     <string name="summary_resolution_list">品質が高いほどラグとクラッシュが発生しやすくなります</string>
     <string name="title_seekbar_bitrate">映像のビットレート</string>
-    <string name="summary_seekbar_bitrate">ビットレートを低くすればカクつきが抑制され、高くすれば画質が向上します</string>
+    <string name="summary_seekbar_bitrate">ビットレートを上げると細部が鮮明になり、より多くの帯域幅を使います。</string>
     <string name="title_checkbox_stretch_video">映像を全画面に拡大</string>
     <string name="title_checkbox_disable_warnings">警告を無効化</string>
     <string name="summary_checkbox_disable_warnings">ストリーミング中に画面に警告メッセージを表示しない</string>
@@ -186,4 +186,5 @@
     <string name="conn_retrying">PCの応答が遅れています。再試行中（%1$d/%2$d）…</string>
     <string name="conn_error_no_answer">PCには接続できますが、ストリーミングサービスが時間内に応答しませんでした（試行回数: %1$d）。PCの負荷が非常に高い可能性があります。\n\nPCで重いプログラムを終了してから、再試行をタップしてください。</string>
     <string name="conn_error_retry">再試行</string>
+    <string name="confirm_import_custom_keys">現在のカスタムキーをこのファイルのキーに置き換えますか？</string>
 </resources>

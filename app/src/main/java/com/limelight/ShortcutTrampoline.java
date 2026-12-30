@@ -41,10 +41,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 
 public class ShortcutTrampoline extends AppCompatActivity {
+    public static final String EXTRA_RESUME_WITHOUT_QUITTING = "resumeWithoutQuitting";
     private PreferenceConfiguration prefConfig;
     private String uuidString;
     private NvApp app;
@@ -53,6 +53,7 @@ public class ShortcutTrampoline extends AppCompatActivity {
     private int wakeHostTries = 10;
     private ComputerDetails computer;
     private SpinnerDialog blockingLoadSpinner;
+    private boolean handledComputerUpdate;
 
     private ComputerManagerService.ComputerManagerBinder managerBinder;
 
@@ -128,6 +129,10 @@ public class ShortcutTrampoline extends AppCompatActivity {
                                 runOnUiThread(new Runnable() {
                                     @Override
                                     public void run() {
+                                        if (handledComputerUpdate || isFinishing() || isDestroyed()) {
+                                            return;
+                                        }
+                                        handledComputerUpdate = true;
                                         // Stop showing the spinner
                                         if (blockingLoadSpinner != null) {
                                             blockingLoadSpinner.dismiss();
@@ -145,7 +150,8 @@ public class ShortcutTrampoline extends AppCompatActivity {
                                             
                                             // Launch game if provided app ID, otherwise launch app view
                                             if (app != null) {
-                                                if (details.runningGameId == 0 || details.runningGameId == app.getAppId() || Objects.equals(details.runningGameUUID, app.getAppUUID())) {
+                                                if (canStartWithoutQuitting(details.runningGameId, details.runningGameUUID,
+                                                        app.getAppId(), app.getAppUUID())) {
                                                     intentStack.add(ServerHelper.createStartIntent(ShortcutTrampoline.this, app, details, managerBinder, prefConfig.useVirtualDisplay));
 
                                                     // Close this activity
@@ -153,6 +159,8 @@ public class ShortcutTrampoline extends AppCompatActivity {
 
                                                     // Now start the activities
                                                     startActivities(intentStack.toArray(new Intent[]{}));
+                                                } else if (getIntent().getBooleanExtra(EXTRA_RESUME_WITHOUT_QUITTING, false)) {
+                                                    showPcList();
                                                 } else {
                                                     // Create the start intent immediately, so we can safely unbind the managerBinder
                                                     // below before we return.
@@ -169,13 +177,7 @@ public class ShortcutTrampoline extends AppCompatActivity {
                                                             // Now start the activities
                                                             startActivities(intentStack.toArray(new Intent[]{}));
                                                         }
-                                                    }, new Runnable() {
-                                                        @Override
-                                                        public void run() {
-                                                            // Close this activity
-                                                            finish();
-                                                        }
-                                                    });
+                                                    }, ShortcutTrampoline.this::showPcList);
                                                 }
                                             } else {
                                                 // Add the PC view at the back (and clear the task)
@@ -237,6 +239,18 @@ public class ShortcutTrampoline extends AppCompatActivity {
             managerBinder = null;
         }
     };
+
+    static boolean canStartWithoutQuitting(int runningId, String runningUuid, int requestedId, String requestedUuid) {
+        return runningId == 0 || runningId == requestedId
+                || runningUuid != null && !runningUuid.isEmpty() && runningUuid.equals(requestedUuid);
+    }
+
+    private void showPcList() {
+        Intent pcList = new Intent(this, PcView.class).setAction(Intent.ACTION_VIEW)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(pcList);
+        finish();
+    }
 
     protected boolean validateHostInput(String hostUUID, String hostName) {
         // Validate PC UUID/Name

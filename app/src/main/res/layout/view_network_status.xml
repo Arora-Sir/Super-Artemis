@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Connection status card at the top of the stream: a dropped network while the stream still waits, and the automatic reconnect after it ended -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/networkStatusCard"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
@@ -24,13 +25,13 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <ImageView
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/networkStatusIcon"
             android:layout_width="28dp"
             android:layout_height="28dp"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_ck_wifi_off"
-            android:tint="#FFFFFFFF" />
+            app:tint="#FFFFFFFF" />
 
         <LinearLayout
             android:layout_width="0dp"

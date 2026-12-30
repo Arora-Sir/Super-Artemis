@@ -9,12 +9,28 @@ All notable changes to Super Artemis are listed here. The format follows [Keep a
 - Win + Shift + Right moves the current window to the right monitor. The matching left shortcut now names the left monitor.
 - The special keys manager, gesture editor, menu editor, quick-action bar editor and custom key editor keep edits in a draft with Save, Undo and a discard prompt.
 
+- Add Open Quick Menu to any quick-action bar. Show or hide the floating menu button during a stream. It can remember where you drag it and stays clear of quick-action controls.
+- Move a whole quick-action bar by dragging it in the editor preview. Fine-tune its position with the existing offset controls. Grid tiles wrap long labels so their actions remain readable. Translate the Quick Menu layout and floating-button labels in all selectable languages.
+
 ### Changed
+
+- Use the same Apply and Cancel footer for custom bitrate and refresh rate. Invalid custom bitrate text leaves the saved value intact. Custom-key import validates the file and asks before replacing saved keys.
+
+- Editor and stream menus use compact headers with inline search where available. Multi-finger gestures keeps Cancel and a labeled Reset. Quick Menu uses Return to stream to resume play.
+- Material is now the app style. Existing Classic selections move to Material on upgrade or restore, and other settings carry over. Wallpaper, preset and custom colors remain available where Android supports dynamic palettes, and AMOLED Black is still available.
+
+- Multi-finger gestures groups Reset and Undo in a spaced footer. Short phone landscape hides the visible heading to fit more rows and keeps the dialog title for accessibility. Selected picker rows use a softer highlight.
 
 - Long key and action lists put Search and available actions in a fixed icon header. Search filters inside the list, with press-the-keys mode where key codes are available.
 - Send special keys places Search, Add and Manage beside the title. Shortcut labels wrap at key boundaries and show descriptions below the keys.
 
+- Quick Menu stacks its sections by default and shows Settings beside Search. Choose side by side for Grid on wide tablets.
+- Settings search keeps matches in their original categories. Open a result to see the original setting.
+
 ### Fixed
+
+- Discard confirmations use the same themed dialog and responsive width as the editor that opened them.
+- A remembered stream returns to the PC list if another host app is running. Explicit quit confirmations use the Material dialog.
 
 - Gesture pickers highlight and scroll to the selected choice. Windows preset shortcuts match their named key when available and remain usable if the matching key is hidden (BUG-091).
 - A named shortcut such as Win + Tab (Recent Apps) only displays its key chord once.

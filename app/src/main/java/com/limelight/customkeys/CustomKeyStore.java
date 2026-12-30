@@ -81,6 +81,18 @@ public final class CustomKeyStore {
         return null;
     }
 
+    public static void validateImport(String json) throws FormatException {
+        try {
+            if (new org.json.JSONObject(json).optJSONArray("data") == null) {
+                throw new FormatException("Custom keys must contain a data array");
+            }
+        }
+        catch (org.json.JSONException e) {
+            throw new FormatException("Custom keys are not valid JSON");
+        }
+        parse(json);
+    }
+
     static List<CustomKey> parse(String json) throws FormatException {
         List<CustomKey> keys = new ArrayList<>();
         if (TextUtils.isEmpty(json)) {

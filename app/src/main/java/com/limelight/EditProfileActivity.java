@@ -57,7 +57,7 @@ public class EditProfileActivity extends AppCompatActivity implements com.limeli
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Classic or Material You, applied before any view is inflated
+        // Apply Material before inflating any views
         appliedStyle = ThemeManager.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_edit_profile);

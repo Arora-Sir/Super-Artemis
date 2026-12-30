@@ -92,6 +92,9 @@ public class SearchPreferenceFragment extends Fragment implements SearchPreferen
         adapter = new SearchPreferenceAdapter();
         adapter.setSearchConfiguration(searchConfiguration);
         adapter.setOnItemClickListener(this);
+        if (getActivity() instanceof SearchPreferenceResultListener) {
+            adapter.setResultListener((SearchPreferenceResultListener) getActivity(), this::hideKeyboard);
+        }
         viewHolder.recyclerView.setAdapter(adapter);
 
         viewHolder.searchView.addTextChangedListener(textWatcher);
@@ -220,6 +223,16 @@ public class SearchPreferenceFragment extends Fragment implements SearchPreferen
         }
 
         results = searcher.searchFor(keyword, searchConfiguration.isFuzzySearchEnabled());
+        if (getActivity() instanceof SearchPreferenceResultListener) {
+            SearchPreferenceResultListener listener = (SearchPreferenceResultListener) getActivity();
+            List<PreferenceItem> visible = new ArrayList<>();
+            for (PreferenceItem result : results) {
+                if (listener.isSearchResultVisible(result.key)) {
+                    visible.add(result);
+                }
+            }
+            results = visible;
+        }
         adapter.setContent(new ArrayList<>(results));
 
         setEmptyViewShown(results.isEmpty());
@@ -257,7 +270,7 @@ public class SearchPreferenceFragment extends Fragment implements SearchPreferen
 
             try {
                 final SearchPreferenceResultListener callback = (SearchPreferenceResultListener) getActivity();
-                PreferenceItem r = results.get(position);
+                PreferenceItem r = (PreferenceItem) item;
                 addHistoryEntry(r.title);
                 String screen = null;
                 if (!r.keyBreadcrumbs.isEmpty()) {

@@ -57,7 +57,7 @@
     <string name="conn_terminated_title">Koneksi dihentikan</string>
     <string name="conn_terminated_msg">Koneksi telah terputus.</string>
     <string name="ip_hint">Alamat IP komputer host</string>
-    <string name="searching_pc">Mencari komputer yang menjalankan GameStream...
+    <string name="searching_pc">Mencari komputer yang menjalankan GameStream&#8230;
 \n
 \nPastikan GameStream diaktifkan pada pengaturan SHIELD GeForce Experience.</string>
     <string name="yes">Ya</string>
@@ -102,7 +102,7 @@
     <string name="title_fps_list">Kecepatan bingkai video</string>
     <string name="summary_fps_list">Tingkatkan untuk streaming video yang lebih lancar. Turunkan untuk kinerja yang lebih baik pada perangkat kelas bawah.</string>
     <string name="title_seekbar_bitrate">Kecepatan bit video</string>
-    <string name="summary_seekbar_bitrate">Tingkatkan untuk kualitas gambar yang lebih baik. Kurangi untuk meningkatkan kinerja pada koneksi yang lebih lambat.</string>
+    <string name="summary_seekbar_bitrate">Laju bit yang lebih tinggi meningkatkan detail dan memakai lebih banyak lebar pita.</string>
     <string name="title_checkbox_flip_face_buttons">Balikkan tombol wajah</string>
     <string name="summary_checkbox_flip_face_buttons">Mengalihkan tombol wajah A/B dan X/Y untuk gamepad dan kontrol di layar</string>
     <string name="title_only_l3r3">Hanya tampilkan L3 dan R3</string>
@@ -208,4 +208,5 @@
     <string name="conn_retrying">PC Anda lambat merespons. Mencoba lagi (%1$d dari %2$d)…</string>
     <string name="conn_error_no_answer">PC Anda dapat dijangkau, tetapi layanan streamingnya tidak merespons tepat waktu (percobaan: %1$d). PC kemungkinan sangat sibuk.\n\nTutup program berat di PC, lalu ketuk Coba lagi.</string>
     <string name="conn_error_retry">Coba lagi</string>
+    <string name="confirm_import_custom_keys">Ganti tombol kustom saat ini dengan tombol dari file ini?</string>
 </resources>

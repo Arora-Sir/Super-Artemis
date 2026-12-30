@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Settings: a sticky search bar, an optional section list on wide screens, the settings list, and an overlay for the search page -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/settings_root"
     android:layout_width="match_parent"
@@ -30,12 +31,12 @@
             android:paddingLeft="16dp"
             android:paddingRight="16dp">
 
-            <ImageView
+            <androidx.appcompat.widget.AppCompatImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_sa_search"
-                android:tint="?attr/saOnSurfaceVariant" />
+                app:tint="?attr/saOnSurfaceVariant" />
 
             <TextView
                 android:layout_width="0dp"

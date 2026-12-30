@@ -15,6 +15,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 // NOTE: Finds settings in a backup that this device cannot use as they are, such as a resolution above its screen or HDR on a screen without it.
 // NOTE: The restore preview lists them unticked, so by default this device keeps its own value for each of them.
@@ -139,7 +140,7 @@ public final class DeviceCompatibility {
         if (value == null) {
             return null;
         }
-        String[] parts = value.toLowerCase().split("x");
+        String[] parts = value.toLowerCase(Locale.ROOT).split("x");
         if (parts.length != 2) {
             return null;
         }

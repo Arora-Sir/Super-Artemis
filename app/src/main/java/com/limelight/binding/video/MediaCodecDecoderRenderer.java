@@ -6,6 +6,7 @@ import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -1838,9 +1839,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                             sb.append(context.getString(R.string.perf_overlay_lite_bandwidth) + ": ");
                             float realtimeNetData=(netData-lastNetDataNum)/1024f;
                             if(realtimeNetData>=1000){
-                                sb.append(String.format("%.2f", realtimeNetData/1024f) +"M/s\t ");
+                                sb.append(String.format(Locale.ROOT, "%.2f", realtimeNetData/1024f) +"M/s\t ");
                             }else{
-                                sb.append(String.format("%.2f", realtimeNetData) +"K/s\t ");
+                                sb.append(String.format(Locale.ROOT, "%.2f", realtimeNetData) +"K/s\t ");
                             }
                         }
                         lastNetDataNum=netData;
@@ -1898,9 +1899,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                             sb.append(context.getString(R.string.perf_overlay_lite_bandwidth) + ": ");
                             float realtimeNetData=(netData-lastNetDataNum)/1024f;
                             if(realtimeNetData>=1000){
-                                sb.append(String.format("%.2f", realtimeNetData/1024f) +"M/s\n");
+                                sb.append(String.format(Locale.ROOT, "%.2f", realtimeNetData/1024f) +"M/s\n");
                             }else{
-                                sb.append(String.format("%.2f", realtimeNetData) +"K/s\n");
+                                sb.append(String.format(Locale.ROOT, "%.2f", realtimeNetData) +"K/s\n");
                             }
                         }
                         lastNetDataNum=netData;
@@ -2451,7 +2452,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     private boolean isMTKDecoderName(String name) {
         if (name == null) return false;
-        String n = name.toLowerCase();
+        String n = name.toLowerCase(Locale.ROOT);
         return n.startsWith("c2.mtk") || n.startsWith("omx.mtk");
     }
 

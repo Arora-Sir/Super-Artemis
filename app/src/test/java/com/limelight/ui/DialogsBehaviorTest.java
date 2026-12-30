@@ -100,6 +100,52 @@ public class DialogsBehaviorTest {
     }
 
     @Test
+    public void theDraftFooterKeepsItsActionsReachableAndDimsDisabledApply() {
+        AppCompatActivity activity = Robolectric.buildActivity(AppCompatActivity.class).setup().get();
+        AlertDialog dialog = ThemedDialogs.show(ThemedDialogs.builder(activity)
+                .setNeutralButton("Reset", null)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Apply", null));
+        android.widget.Button reset = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+        android.widget.Button cancel = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+        android.widget.Button apply = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        boolean[] applied = {false};
+        apply.setOnClickListener(view -> applied[0] = true);
+
+        Dialogs.styleDraftFooter(reset, cancel, apply);
+
+        int touchHeight = (int) Dialogs.dp(activity, 48);
+        assertEquals(touchHeight, reset.getMinHeight());
+        assertEquals(touchHeight, cancel.getMinHeight());
+        assertEquals(touchHeight, apply.getMinHeight());
+        android.content.res.ColorStateList applyBackground = apply.getBackgroundTintList();
+        assertNotEquals(applyBackground.getDefaultColor(),
+                applyBackground.getColorForState(new int[0], applyBackground.getDefaultColor()));
+        apply.performClick();
+        assertTrue(applied[0]);
+    }
+
+    @Test
+    public void surfaceLiftResetOnlyChangesTheDraftUntilApply() {
+        AppCompatActivity activity = Robolectric.buildActivity(AppCompatActivity.class).setup().get();
+        com.limelight.theme.ThemeManager.setAmoledLift(activity, 0);
+        boolean[] applied = {false};
+        com.limelight.theme.SurfaceLiftDialog.show(activity, () -> applied[0] = true);
+        AlertDialog dialog = (AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+
+        com.limelight.theme.LiftSlider slider = dialog.findViewById(com.limelight.R.id.surface_lift_slider);
+        assertEquals(com.limelight.theme.AmoledLadder.RECOMMENDED, slider.getProgress());
+        assertEquals(0, com.limelight.theme.ThemeManager.amoledLift(activity));
+
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+
+        assertEquals(0, com.limelight.theme.ThemeManager.amoledLift(activity));
+        assertFalse(applied[0]);
+    }
+
+    @Test
     public void theSearchBoxNeverAsksForAFullscreenKeyboard() {
         AppCompatActivity activity = Robolectric.buildActivity(AppCompatActivity.class).setup().get();
         EditText field = SearchField.create(activity, query -> { });

@@ -80,7 +80,7 @@
     <string name="title_checkbox_stretch_video">Video uitrekken naar volledig scherm</string>
     <string name="summary_resolution_list">Te hoge instellingen kunnen crashes en haperingen veroorzaken.</string>
     <string name="title_seekbar_bitrate">Selecteer doel video bitsnelheid</string>
-    <string name="summary_seekbar_bitrate">Verlaag bitsnelheid om haperingen te verminderen. Verhoog de bitsnelheid voor een betere videokwaliteit.</string>
+    <string name="summary_seekbar_bitrate">Een hogere bitrate geeft meer detail en gebruikt meer bandbreedte.</string>
     <string name="title_checkbox_disable_warnings">Verberg waarschuwingsberichten</string>
     <string name="summary_checkbox_disable_warnings">Verberg on-screen verbindingswaarschuwingen tijdens het streamen</string>
     <string name="category_audio_settings">Geluidsinstellingen</string>
@@ -221,4 +221,5 @@
     <string name="conn_retrying">Je pc reageert traag. Nieuwe poging (%1$d van %2$d)…</string>
     <string name="conn_error_no_answer">Je pc is bereikbaar, maar de streamingdienst reageerde niet op tijd (pogingen: %1$d). De pc is waarschijnlijk erg druk.\n\nSluit zware programma\'s op de pc en tik op Opnieuw.</string>
     <string name="conn_error_retry">Opnieuw</string>
+    <string name="confirm_import_custom_keys">Je huidige aangepaste toetsen vervangen door de toetsen uit dit bestand?</string>
 </resources>

@@ -25,6 +25,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 
 import com.limelight.R;
+import com.limelight.ui.Dialogs;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +45,6 @@ public class CustomResolutionPreference extends Preference {
     // Below this screen height in dp (a phone in landscape) everything in the dialog is a little smaller, so it fits whole
     private static final int SHORT_SCREEN_DP = 480;
     // Sizes on a short screen: title and field text in sp, the minus and plus buttons, the ratio buttons and rectangles in dp
-    private static final int SHORT_TITLE_SP = 18;
     private static final int SHORT_FIELD_SP = 18;
     private static final int SHORT_BUTTON_DP = 34;
     private static final int SHORT_RATIO_BUTTON_DP = 34;
@@ -77,7 +77,13 @@ public class CustomResolutionPreference extends Preference {
 
     @Override
     protected void onClick() {
-        new Dialog(getContext()).show();
+        showEditor();
+    }
+
+    void showEditor() {
+        if (isEnabled() && isSelectable()) {
+            new Dialog(getContext()).show();
+        }
     }
 
     // The screen in the pixels it shows now (real metrics), the longer side first
@@ -209,21 +215,11 @@ public class CustomResolutionPreference extends Preference {
             layout.addView(row, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
             AlertDialog.Builder b = new AlertDialog.Builder(context);
-            if (shortScreen) {
-                // A smaller title on a short screen; its left edge stays on the dialog's text indent
-                TextView title = new TextView(context);
-                title.setText(getTitle());
-                title.setTextSize(TypedValue.COMPLEX_UNIT_SP, SHORT_TITLE_SP);
-                title.setTextColor(text);
-                title.setSingleLine(true);
-                title.setPadding(dp(24), dp(14), dp(24), dp(2));
-                b.setCustomTitle(title);
-            } else {
-                b.setTitle(getTitle());
-            }
+            b.setCustomTitle(Dialogs.compactTitle(context,
+                    shortScreen ? 0 : R.drawable.ic_sa_videocam, getTitle()));
             b.setView(scroll);
-            b.setPositiveButton(android.R.string.ok, (d, w) -> save());
-            b.setNegativeButton(context.getString(R.string.cancel), (d, w) -> d.dismiss());
+            b.setPositiveButton(R.string.app_style_apply, (d, w) -> save());
+            b.setNegativeButton(R.string.game_menu_cancel, (d, w) -> d.dismiss());
             dialog = b.create();
             // create() builds the buttons, so the bar can take their accent colour before the dialog is shown
             dialog.create();
@@ -250,8 +246,9 @@ public class CustomResolutionPreference extends Preference {
             layout.addView(reason);
 
             dialog.setOnShowListener(d -> {
-                StepperViews.pillButtons(dialog);
-                StepperViews.matchTitleIndent(dialog, null);
+                Dialogs.fitWidth(dialog, Dialogs.WIDTH_STANDARD_DP);
+                Dialogs.styleDraftFooter(null, dialog.getButton(AlertDialog.BUTTON_NEGATIVE),
+                        dialog.getButton(AlertDialog.BUTTON_POSITIVE));
                 update();
             });
 

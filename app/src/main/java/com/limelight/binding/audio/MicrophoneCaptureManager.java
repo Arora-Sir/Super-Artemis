@@ -12,6 +12,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 
+import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 
 import com.limelight.LimeLog;
@@ -445,6 +446,7 @@ public class MicrophoneCaptureManager {
         return "MIC";
     }
 
+    @RequiresApi(Build.VERSION_CODES.M)
     private static String describeDevice(AudioDeviceInfo deviceInfo) {
         switch (deviceInfo.getType()) {
             case AudioDeviceInfo.TYPE_BUILTIN_MIC:

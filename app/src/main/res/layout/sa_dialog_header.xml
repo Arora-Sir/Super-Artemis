@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Material 3 dialog header: tonal icon, centered title and an optional supporting line -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_horizontal"
@@ -10,7 +11,7 @@
     android:paddingRight="24dp"
     android:paddingBottom="16dp">
 
-    <ImageView
+    <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/sa_dialog_header_icon"
         android:layout_width="48dp"
         android:layout_height="48dp"
@@ -19,7 +20,7 @@
         android:importantForAccessibility="no"
         android:padding="12dp"
         android:scaleType="fitCenter"
-        android:tint="?attr/saOnSecondaryContainer" />
+        app:tint="?attr/saOnSecondaryContainer" />
 
     <TextView
         android:id="@+id/sa_dialog_header_title"

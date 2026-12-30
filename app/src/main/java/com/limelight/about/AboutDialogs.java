@@ -1,4 +1,5 @@
 package com.limelight.about;
+import androidx.appcompat.content.res.AppCompatResources;
 
 import android.app.AlertDialog;
 import android.content.Context;
@@ -121,7 +122,7 @@ public final class AboutDialogs {
         Context context = row.getContext();
         TextView chip = (TextView) LayoutInflater.from(context).inflate(R.layout.sa_chip, row, false);
         chip.setText(text);
-        Drawable icon = context.getDrawable(iconRes);
+        Drawable icon = AppCompatResources.getDrawable(context, iconRes);
         if (icon != null) {
             int size = (int) Dialogs.dp(context, 16);
             icon.setBounds(0, 0, size, size);
@@ -227,7 +228,7 @@ public final class AboutDialogs {
             for (CreditsRepository.Link link : entry.links) {
                 TextView chip = (TextView) LayoutInflater.from(context).inflate(R.layout.sa_chip, holder.links, false);
                 chip.setText(link.label);
-                Drawable icon = context.getDrawable(R.drawable.ic_sa_link);
+                Drawable icon = AppCompatResources.getDrawable(context, R.drawable.ic_sa_link);
                 if (icon != null) {
                     int size = (int) Dialogs.dp(context, 16);
                     icon.setBounds(0, 0, size, size);

@@ -24,6 +24,28 @@ import java.util.Collections;
 @Config(sdk = 33, shadows = {ShadowMoonBridge.class})
 public class SpecialKeyMenuTest {
     @Test
+    public void wideQuickMenuKeepsSectionsInConfiguredOrder() {
+        AppCompatActivity activity = Robolectric.buildActivity(AppCompatActivity.class).setup().get();
+        activity.setTheme(R.style.AppTheme_MaterialYou);
+        GameMenuRenderer.WideSections menu = new GameMenuRenderer.WideSections(activity, entry -> { });
+        menu.setEntries(java.util.Arrays.asList(MenuEntry.header("Session"),
+                MenuEntry.specialKey("A", "Action", R.drawable.ic_sa_keyboard, () -> { }),
+                MenuEntry.header("Menu")));
+        android.widget.LinearLayout columns = (android.widget.LinearLayout) menu.getChildAt(0);
+        menu.measure(View.MeasureSpec.makeMeasureSpec(760, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(240, View.MeasureSpec.AT_MOST));
+        menu.layout(0, 0, 760, menu.getMeasuredHeight());
+
+        assertEquals(2, columns.getChildCount());
+        RecyclerView session = (RecyclerView) columns.getChildAt(0);
+        RecyclerView actions = (RecyclerView) columns.getChildAt(1);
+        assertEquals(2, session.getAdapter().getItemCount());
+        assertEquals(1, actions.getAdapter().getItemCount());
+        assertEquals(session.getTop(), actions.getTop());
+        org.junit.Assert.assertTrue(actions.getLeft() >= session.getRight());
+    }
+
+    @Test
     public void aShortcutTileKeepsKeyBoundariesAndOffersItsFullName() {
         AppCompatActivity activity = Robolectric.buildActivity(AppCompatActivity.class).setup().get();
         activity.setTheme(R.style.AppTheme_MaterialYou);

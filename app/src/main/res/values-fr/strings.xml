@@ -167,12 +167,12 @@
     <string name="title_fps_list">Fréquence d\'images vidéo</string>
     <string name="summary_fps_list">Augmentez pour un flux vidéo plus fluide. Diminuez pour de meilleures performances sur les appareils bas de gamme.</string>
     <string name="title_seekbar_bitrate">Débit vidéo</string>
-    <string name="summary_seekbar_bitrate">Augmentez-le pour une meilleure qualité d\'image. Diminuez-le pour améliorer les performances sur les connexions plus lentes.</string>
+    <string name="summary_seekbar_bitrate">Un débit plus élevé améliore les détails et utilise plus de bande passante.</string>
     <string name="title_seekbar_metered_bitrate">Débit vidéo sur les réseaux limités</string>
     <string name="summary_seekbar_metered_bitrate">Un débit élevé consomme plus de données, un débit plus faible améliore la fluidité sur les réseaux limités.\nDéfinissez sur 0 pour ¼ de la valeur ci-dessus.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="title_resolution_scale_factor">Facteur d\'échelle de la résolution</string>
-    <string name="summary_resolution_scale_factor">La résolution de l\'écran virtuel demandée côté serveur sera multipliée par ce facteur. Le streaming résolution ne sera pas affecté.\nPar exemple, 120 % transformera 2000x1000 en 2400x1200.\nL\'utilisation d\'un facteur d\'échelle plus élevé améliorera la qualité de l\'image pour certains jeux.\nNécessite Apollo pour prendre effet.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">La résolution de l\'écran virtuel demandée côté serveur sera multipliée par ce facteur. Le streaming résolution ne sera pas affecté.\nPar exemple, 120 % transformera 2000x1000 en 2400x1200.\nL\'utilisation d\'un facteur d\'échelle plus élevé améliorera la qualité de l\'image pour certains jeux.\nNécessite Apollo pour prendre effet.</string>
     <string name="resolution_prefix_native">Native</string>
     <string name="resolution_prefix_native_fullscreen">Plein-écran natif</string>
     <string name="resolution_prefix_native_landscape">(Paysage)</string>
@@ -604,4 +604,5 @@
     <string name="conn_retrying">Votre PC tarde à répondre. Nouvel essai (%1$d sur %2$d)…</string>
     <string name="conn_error_no_answer">Votre PC est joignable, mais son service de streaming n\'a pas répondu à temps (essais : %1$d). Le PC est probablement très occupé.\n\nFermez les programmes lourds sur le PC, puis touchez Réessayer.</string>
     <string name="conn_error_retry">Réessayer</string>
+    <string name="confirm_import_custom_keys">Remplacer vos touches personnalisées actuelles par celles de ce fichier ?</string>
 </resources>

@@ -107,12 +107,11 @@ final class IconPicker {
         String[] selected = {key.icon};
         View body = LayoutInflater.from(dialogContext).inflate(R.layout.dialog_icon_picker, null);
         attach(body.findViewById(R.id.icon_picker_grid), body.findViewById(R.id.icon_picker_search), selected);
-        builder.setCustomTitle(Dialogs.header(dialogContext, IconCatalog.drawableFor(key.icon), key.name,
-                        context.getString(R.string.special_key_icon_hint)))
+        builder.setCustomTitle(Dialogs.compactTitle(dialogContext, IconCatalog.drawableFor(key.icon), key.name))
                 .setView(body)
                 .setPositiveButton(R.string.game_menu_editor_save, (d, which) -> onPicked.onPicked(selected[0]))
                 .setNegativeButton(R.string.game_menu_cancel, null);
-        Dialogs.show(builder, Dialogs.WIDTH_STANDARD_DP);
+        AlertDialog dialog = Dialogs.show(builder, Dialogs.WIDTH_STANDARD_DP);
     }
 
     // The rows of the grid for a search: a section title before the icons of each group, or one message when nothing matches

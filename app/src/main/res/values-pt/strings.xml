@@ -56,7 +56,7 @@
     <string name="conn_terminated_title">Conexão Encerrada</string>
     <string name="conn_terminated_msg">A conexão foi encerrada</string>
     <string name="ip_hint">Endereço de IP do PC GeForce</string>
-    <string name="searching_pc">Procurando por PCs a executar o GameStream...
+    <string name="searching_pc">Procurando por PCs a executar o GameStream&#8230;
 \n
 \nCertifique-se de que o GameStream esteja ativado nas configurações do SHIELD do GeForce Experience.</string>
     <string name="perf_overlay_renderingfps">Taxa de quadros renderizando: %1$.2f FPS</string>
@@ -276,5 +276,6 @@
     <string name="profile_manager_template_name">%1$s (base para novos perfis)</string>
     <string name="profile_manager_template_is_set">Os novos perfis passam a partir de %1$s</string>
     <string name="profile_manager_template_cleared">Os novos perfis voltam a partir das definições atuais</string>
+    <string name="quick_bar_preview_move_hint">Mantenha uma barra premida e arraste-a para a mover.</string>
     <string name="quick_bar_editor_hint">Os botões preenchem a grelha linha por linha a partir do canto da sua posição. Os botões verdes estão ativados, um toque longo num botão abre o menu da barra, e as barras escurecem e ficam ocultas quando estão inativas (definido com o botão de inatividade acima). Desligar e Sair ficam de fora, para que um toque acidental não possa terminar a transmissão.</string>
 </resources>

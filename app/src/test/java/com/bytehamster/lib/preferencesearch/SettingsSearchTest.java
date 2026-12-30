@@ -77,6 +77,45 @@ public class SettingsSearchTest {
     }
 
     @Test
+    public void gestureSearchAcceptsSpacesAndHyphens() {
+        List<String> expected = keys("multi-finger gestures");
+        assertTrue(expected.contains("checkbox_gestures_enabled"));
+        assertEquals(expected, keys("multi finger gestures"));
+    }
+
+    @Test
+    public void quickGroupsEachCategoryWhilePreservingItsRankedItems() {
+        List<PreferenceItem> raw = parser.searchFor("quick", false);
+        List<ListItem> grouped = SearchPreferenceAdapter.groupPreferenceItems(new ArrayList<>(raw));
+        assertEquals(raw.size(), grouped.size());
+        assertTrue(keys("quick").contains("checkbox_enable_floating_button"));
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        String previous = null;
+        for (ListItem item : grouped) {
+            String category = ((PreferenceItem) item).breadcrumbs;
+            if (!java.util.Objects.equals(previous, category)) {
+                assertTrue(seen.add(category));
+                previous = category;
+            }
+        }
+        for (String category : seen) {
+            List<PreferenceItem> expected = new ArrayList<>();
+            List<ListItem> actual = new ArrayList<>();
+            for (PreferenceItem item : raw) {
+                if (java.util.Objects.equals(category, item.breadcrumbs)) {
+                    expected.add(item);
+                }
+            }
+            for (ListItem item : grouped) {
+                if (java.util.Objects.equals(category, ((PreferenceItem) item).breadcrumbs)) {
+                    actual.add(item);
+                }
+            }
+            assertEquals(expected, actual);
+        }
+    }
+
+    @Test
     public void directMatchesRankBeforeSynonymMatches() {
         List<String> keys = keys("cursor");
         int localCursor = keys.indexOf("checkbox_mouse_local_cursor");

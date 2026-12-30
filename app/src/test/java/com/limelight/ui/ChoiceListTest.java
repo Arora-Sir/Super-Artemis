@@ -68,6 +68,27 @@ public class ChoiceListTest {
     }
 
     @Test
+    public void settingsPickerCancelAppearsOnlyInTheFooterAndDoesNotSelect() {
+        AppCompatActivity activity = Robolectric.buildActivity(AppCompatActivity.class).setup().get();
+        activity.setTheme(R.style.AppTheme);
+        List<String> selected = new ArrayList<>();
+        ChoiceList choices = new ChoiceList(ThemedDialogs.builder(activity), 0, "Choices",
+                R.string.game_menu_cancel).useFooterCancel().enableSearch();
+        choices.add(0, "First", true, () -> selected.add("first"));
+        AlertDialog dialog = choices.show();
+        ShadowLooper.idleMainLooper();
+
+        org.junit.Assert.assertNull(dialog.findViewById(R.id.dialog_return_action));
+        android.widget.Button cancel = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+        assertEquals(activity.getString(R.string.game_menu_cancel), cancel.getText().toString());
+        assertTrue(cancel.getMinHeight() >= Math.round(Dialogs.dp(activity, 48)));
+        cancel.performClick();
+        ShadowLooper.idleMainLooper();
+        assertFalse(dialog.isShowing());
+        assertTrue(selected.isEmpty());
+    }
+
+    @Test
     public void openingAListScrollsTheCurrentChoiceIntoView() {
         AppCompatActivity activity = Robolectric.buildActivity(AppCompatActivity.class).setup().get();
         activity.setTheme(R.style.AppTheme);
@@ -103,11 +124,21 @@ public class ChoiceListTest {
                 View.FIND_VIEWS_WITH_TEXT | View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
         assertEquals(1, buttons.size());
         assertEquals(2, choices.list().getChildCount());
+        View header = dialog.findViewById(R.id.dialog_search_header);
+        int width = View.MeasureSpec.makeMeasureSpec((int) Dialogs.dp(activity, 360), View.MeasureSpec.EXACTLY);
+        int wrap = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        header.measure(width, wrap);
+        int closedHeight = header.getMeasuredHeight();
         buttons.get(0).performClick();
+        header.measure(width, wrap);
+        assertEquals("inline search must share the title row", closedHeight, header.getMeasuredHeight());
         assertEquals(dialog, org.robolectric.shadows.ShadowDialog.getLatestDialog());
 
         android.widget.EditText field = dialog.findViewById(R.id.find_field_host)
                 .findViewWithTag("inline_search_field");
+        org.junit.Assert.assertNull(field.getCompoundDrawablesRelative()[0]);
+        assertEquals(activity.getString(R.string.find_close), buttons.get(0).getContentDescription());
+        assertTrue(field.hasFocus());
         field.setText("clip");
         assertEquals(View.GONE, choices.list().getChildAt(0).getVisibility());
         assertEquals(View.VISIBLE, choices.list().getChildAt(1).getVisibility());

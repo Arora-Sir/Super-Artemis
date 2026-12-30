@@ -33,7 +33,7 @@
     <string name="keywords_auto_resume_network">återanslut, återuppta, wifi, wi-fi, nätverksavbrott, anslutning bruten, automatisk, starta om</string>
     <string name="perf_overlay_drawdelay"> Fördröjning: %1$.2f ms</string>
     <string name="email_subject">Artemistics - Prestandalogg</string>
-    <string name="email_chooser_title">Skicka prestandalogg...</string>
+    <string name="email_chooser_title">Skicka prestandalogg&#8230;</string>
     <string name="toast_no_email_clients">Ingen e-postklient är installerad.</string>
     <string name="toast_no_logs">Det finns inga sparade prestandadata ännu.</string>
     <string name="applist_menu_start_vdisplay">Starta på virtuell skärm</string>
@@ -47,7 +47,7 @@
     <string name="title_seekbar_metered_bitrate">Videobitrate på uppmätta nätverk</string>
     <string name="summary_seekbar_metered_bitrate">Höga bitrates förbrukar mer data, lägre bitrates ger jämnare uppspelning på uppmätta nätverk.\nAnge 0 för ¼ av ovanstående bitrate-inställningar.</string>
     <string name="title_resolution_scale_factor">Skalfaktor för upplösning</string>
-    <string name="summary_resolution_scale_factor">Den virtuella skärmupplösning som servern begär multipliceras med den här faktorn. Strömmens upplösning påverkas inte.\nT.ex. gör 120% att 2000x1000 blir 2400x1200.\nEn högre skalfaktor förbättrar bildkvaliteten i vissa spel.\nKräver Apollo för att fungera.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">Den virtuella skärmupplösning som servern begär multipliceras med den här faktorn. Strömmens upplösning påverkas inte.\nT.ex. gör 120% att 2000x1000 blir 2400x1200.\nEn högre skalfaktor förbättrar bildkvaliteten i vissa spel.\nKräver Apollo för att fungera.</string>
     <string name="resolution_prefix_custom">Anpassad</string>
     <string name="title_checkbox_auto_invert_video_resolution">Vänd upplösning automatiskt</string>
     <string name="summary_checkbox_auto_invert_video_resolution">Byt automatiskt bredd och höjd på videoströmmen i porträttläge.\nTill exempel blir 1920x1080 till 1080x1920.</string>
@@ -308,11 +308,7 @@ För automatiska uppdateringsaviseringar utan detta kan du följa appen med Obta
     <string name="summary_amoled_black">Svarta fönster och dialoger för OLED-skärmar, med accentfärgen kvar på reglage och knappar</string>
     <string name="keywords_amoled_black">amoled, oled, svart, mörk, batteri, becksvart, tema, ytlyft, lyft, ton, grå, kortljusstyrka</string>
     <string name="title_app_style">Appstil</string>
-    <string name="app_style_classic">Klassisk</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">Styr färger och kontroller i Inställningar, dialoger och menyerna under strömmen. Själva strömmen ändras aldrig.</string>
-    <string name="app_style_classic_description">Neutrala gråtoner och kryssrutor, utseendet Artemis alltid haft</string>
-    <string name="app_style_material_you_description">Ditt färgschema, reglage och rundade sektioner</string>
     <string name="app_style_scheme">Färgschema (Material You)</string>
     <string name="app_style_scheme_named">Färgschema: %1$s</string>
     <string name="app_style_apply">Tillämpa</string>
@@ -339,8 +335,6 @@ För automatiska uppdateringsaviseringar utan detta kan du följa appen med Obta
     <string name="color_picker_preview_card">På ett kort</string>
     <string name="color_picker_contrast">Kontrast %1$s till 1 på ett mörkt kort</string>
     <string name="color_picker_dark_note">Den här färgen är mycket mörk. Appen ljusar upp den till en läsbar ton, så accenten i appen är ljusare än det här provet.</string>
-    <string name="preview_setting_microphone">Mikrofon</string>
-    <string name="preview_setting_equalizer">Equalizer</string>
     <string name="title_background_policy">När du lämnar strömmen</string>
     <string name="background_policy_disconnect">Koppla från</string>
     <string name="background_policy_resume">Behåll i Senaste, återuppta när den öppnas igen</string>
@@ -392,7 +386,7 @@ För automatiska uppdateringsaviseringar utan detta kan du följa appen med Obta
     <string name="title_customize_game_menu">Meny under strömmen</string>
     <string name="summary_customize_game_menu">Välj menystil och vilka åtgärder snabbmenyn visar, med liveförhandsvisning</string>
     <string name="game_menu_customize">Anpassa menyn</string>
-    <string name="game_menu_editor_hint">Påslagna åtgärder visas i Snabbmeny i den här ordningen. Dra i handtaget eller tryck länge på en rad för att ändra ordning. Avslagna åtgärder finns kvar under Avancerad meny. Ögat döljer en åtgärd därifrån, eller visar en anpassad tangent där, eftersom tangenter börjar dolda. Förhandsgranskningsknappen visar den ena eller andra menyn. Koppla från och Avsluta finns alltid kvar i avsnittet Session.</string>
+    <string name="game_menu_editor_hint">Aktivera åtgärder för snabbmenyn. Dra för att ändra ordningen.</string>
     <string name="game_menu_editor_style">Menystil</string>
     <string name="game_menu_editor_preview">Förhandsvisning</string>
     <string name="game_menu_section_actions">Åtgärder</string>
@@ -487,7 +481,8 @@ För automatiska uppdateringsaviseringar utan detta kan du följa appen med Obta
     <string name="game_menu_customize_quick_bar">Anpassa snabbåtgärdsfält</string>
     <string name="title_quick_bar">Snabbåtgärdsfält</string>
     <string name="summary_quick_bar">Fäst åtgärder och tangenter som små knappar var som helst på skärmen, i rader eller kolumner och i växlingsbara uppsättningar</string>
-    <string name="quick_bar_editor_hint">Knapparna fyller rutnätet rad för rad från hörnet av sin position. Gröna knappar är påslagna, ett långt tryck på en knapp öppnar fältets meny, och fälten dimmas och döljs när de är inaktiva (ställs in med inaktivitetsknappen ovan). Koppla från och Avsluta utelämnas, så att ett oavsiktligt tryck inte kan avsluta strömmen.</string>
+    <string name="quick_bar_preview_move_hint">Håll ned och dra en rad för att flytta den.</string>
+    <string name="quick_bar_editor_hint">Håll ned en knapp för att öppna fältets meny.</string>
     <string name="quick_bar_set_label">Uppsättning</string>
     <string name="quick_bar_set_options">Uppsättningsalternativ</string>
     <string name="quick_bar_set_active">%1$s (aktiv)</string>
@@ -652,7 +647,7 @@ För automatiska uppdateringsaviseringar utan detta kan du följa appen med Obta
     <string name="title_render_mode_convergence_title">3D-konvergens</string>
     <string name="title_render_mode_convergence_description">Referens: 50 - Balanserad / 0: Framför skärmen / 100 - Bakom skärmen</string>
     <string name="title_render_mode_balance_shift_title">3D-ögonbalans</string>
-    <string name="title_render_mode_balance_shift_description">Referens: 50 - Båda ögonen delar 50% depth far/pop-djupeffekt / 0: Vänster (100% Pop) - Höger (100% Far) / 100 - Vänster Far - Höger Pop // 100 eller 0 ger bäst skärpa eftersom en pixel alltid finns oförskjuten i det andra ögat</string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">Referens: 50 - Båda ögonen delar 50% depth far/pop-djupeffekt / 0: Vänster (100% Pop) - Höger (100% Far) / 100 - Vänster Far - Höger Pop // 100 eller 0 ger bäst skärpa eftersom en pixel alltid finns oförskjuten i det andra ögat</string>
     <string name="title_render_mode_strength_title">3D-effektstyrka</string>
     <string name="title_render_mode_strength_description">Referens: 50 - Högre ger mer effekt, men kan anstränga ögonen och kännas onaturligt. Lägre är skonsammare för ögonen och ger en jämnare upplevelse.</string>
     <string name="title_touchscreen_mode">Pekskärmsläge</string>
@@ -1110,4 +1105,16 @@ För automatiska uppdateringsaviseringar utan detta kan du följa appen med Obta
     <string name="editor_discard_changes">Vill du kasta ändringarna?</string>
     <string name="editor_keep_editing">Fortsätt redigera</string>
     <string name="editor_discard">Kasta</string>
+    <string name="dialog_more_actions">Fler åtgärder</string>
+    <string name="dialog_return">Tillbaka</string>
+    <string name="game_menu_return_to_stream">Tillbaka till strömmen</string>
+    <string name="special_keys_brief">Ändra ordningen på tangenterna eller välj vilka som visas under strömning.</string>
+    <string name="remember_floating_menu_position">Kom ihåg menyknappens position</string>
+    <string name="reset_floating_menu_position">Återställ menyknappens position</string>
+    <string name="quick_menu_section_layout_title">Avsnitt i snabbmenyn</string>
+    <string name="quick_menu_section_layout_summary">I rutnätsvyn kan avsnitten visas sida vid sida på breda surfplattor.</string>
+    <string name="quick_menu_sections_stacked">Under varandra</string>
+    <string name="quick_menu_sections_side_by_side">Sida vid sida</string>
+    <string name="game_menu_show_floating_button">Visa flytande knapp</string>
+    <string name="game_menu_hide_floating_button">Dölj flytande knapp</string>
 </resources>

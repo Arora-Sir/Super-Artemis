@@ -6,11 +6,12 @@ import android.view.View;
 
 import androidx.preference.CheckBoxPreference;
 import androidx.preference.PreferenceViewHolder;
+import androidx.preference.TwoStatePreference;
 
 import com.limelight.R;
 
 // NOTE: A settings row with two targets, like the Wi-Fi row in Android settings. The row opens its editor and the switch after the divider turns the feature on or off.
-// NOTE: It extends CheckBoxPreference so it shows the Material You switch or the Classic checkbox exactly like every other setting.
+// NOTE: It extends CheckBoxPreference so it uses the same switch as the other settings.
 // NOTE: The editor opens through the usual click listener, and the switch toggles through callChangeListener, so change listeners and search still work.
 public class SwitchTargetPreference extends CheckBoxPreference {
     public SwitchTargetPreference(Context context, AttributeSet attrs) {
@@ -36,11 +37,16 @@ public class SwitchTargetPreference extends CheckBoxPreference {
         widgetFrame.setClickable(true);
         widgetFrame.setFocusable(true);
         widgetFrame.setContentDescription(getTitle());
-        widgetFrame.setOnClickListener(v -> {
-            boolean value = !isChecked();
-            if (callChangeListener(value)) {
-                setChecked(value);
-            }
-        });
+        widgetFrame.setOnClickListener(v -> toggle(this));
+    }
+
+    static void toggle(TwoStatePreference preference) {
+        if (!preference.isEnabled() || !preference.isSelectable()) {
+            return;
+        }
+        boolean value = !preference.isChecked();
+        if (preference.callChangeListener(value)) {
+            preference.setChecked(value);
+        }
     }
 }

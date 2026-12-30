@@ -94,7 +94,7 @@
     <string name="title_resolution_list">Risoluzione video</string>
     <string name="summary_resolution_list">Aumentare per migliorare la nitidezza dell\'immagine. Diminuire per aumentare le prestazioni su dispositivi di fascia più bassa e reti più lente.</string>
     <string name="title_seekbar_bitrate">Velocità di trasmissione video</string>
-    <string name="summary_seekbar_bitrate">Aumentare per migliorare la qualità dell\'immagine. Diminuire per aumentare le prestazioni su reti più lente.</string>
+    <string name="summary_seekbar_bitrate">Un bitrate più alto migliora i dettagli e usa più banda.</string>
     <string name="title_checkbox_stretch_video">Forza video a schermo intero</string>
     <string name="title_checkbox_disable_warnings">Disabilita messaggi di warning</string>
     <string name="summary_checkbox_disable_warnings">Disabilita i messaggi di warning sullo schermo durante lo streaming</string>
@@ -292,4 +292,5 @@
     <string name="conn_retrying">Il PC risponde lentamente. Nuovo tentativo (%1$d di %2$d)…</string>
     <string name="conn_error_no_answer">Il PC è raggiungibile, ma il suo servizio di streaming non ha risposto in tempo (tentativi: %1$d). Il PC è probabilmente molto occupato.\n\nChiudi i programmi pesanti sul PC, poi tocca Riprova.</string>
     <string name="conn_error_retry">Riprova</string>
+    <string name="confirm_import_custom_keys">Sostituire i tasti personalizzati attuali con quelli di questo file?</string>
 </resources>

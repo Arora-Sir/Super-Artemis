@@ -52,6 +52,14 @@ public class QuickBarPreviewTest {
     }
 
     @Test
+    public void droppingABarChoosesTheNearestAnchorInReadingDirection() {
+        assertEquals(BarSets.TOP_LEFT, QuickBarPreview.dropAnchor(0.1f, 0.2f, false));
+        assertEquals(BarSets.TOP_RIGHT, QuickBarPreview.dropAnchor(0.1f, 0.2f, true));
+        assertEquals(BarSets.CENTER, QuickBarPreview.dropAnchor(0.5f, 0.5f, false));
+        assertEquals(BarSets.BOTTOM_RIGHT, QuickBarPreview.dropAnchor(1f, 1f, false));
+    }
+
+    @Test
     public void theLargestScaleThatKeepsTheWholeScreenInTheRoomWins() {
         assertEquals(0.5f, QuickBarPreview.fitScale(1000, 1000, 2000, 1000), 0.0001f);
         assertEquals(0.5f, QuickBarPreview.fitScale(2000, 500, 2000, 1000), 0.0001f);

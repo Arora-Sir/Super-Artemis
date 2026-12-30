@@ -32,6 +32,7 @@ public final class StreamActionRegistry {
     public static final String ID_SEND_KEYS = "send_keys";
     public static final String ID_TOUCH_SENSITIVITY = "touch_sensitivity";
     public static final String ID_SETTINGS = "settings";
+    public static final String ID_OPEN_QUICK_MENU = "open_quick_menu";
     public static final String ID_MOUSE_LEFT = "mouse_left";
     public static final String ID_MOUSE_RIGHT = "mouse_right";
     public static final String ID_MOUSE_MIDDLE = "mouse_middle";
@@ -74,7 +75,9 @@ public final class StreamActionRegistry {
             StreamAction.builder(ID_TOGGLE_HUD, R.string.game_menu_toggle_hud, R.drawable.ic_gm_toggle_hud,
                     StreamActionHost::toggleHud).build(),
             StreamAction.builder(ID_TOGGLE_FLOATING_BUTTON, R.string.game_menu_toggle_floating_button, R.drawable.ic_gm_toggle_floating_button,
-                    StreamActionHost::toggleFloatingButton).build(),
+                    StreamActionHost::toggleFloatingButton)
+                    .labels(R.string.game_menu_show_floating_button, R.string.game_menu_hide_floating_button)
+                    .activeWhen(StreamActionHost::isFloatingButtonEnabled).build(),
             StreamAction.builder(ID_TOGGLE_QUICK_BAR, R.string.game_menu_toggle_quick_bar, R.drawable.ic_sa_widgets,
                     StreamActionHost::toggleQuickBars).build(),
             StreamAction.builder(ID_TOGGLE_KEYBOARD_MODEL, R.string.game_menu_toggle_keyboard_model, R.drawable.ic_gm_toggle_keyboard_model,
@@ -114,7 +117,9 @@ public final class StreamActionRegistry {
                     StreamActionHost::openMenuSectionOrder).withoutGameFocus().build(),
             // Leaves the stream for Settings and comes back by itself, so it is not a session ender like Disconnect
             StreamAction.builder(ID_SETTINGS, R.string.game_menu_settings, R.drawable.ic_ck_settings,
-                    StreamActionHost::openSettings).withoutGameFocus().build()
+                    StreamActionHost::openSettings).withoutGameFocus().build(),
+            StreamAction.builder(ID_OPEN_QUICK_MENU, R.string.gesture_action_quick_menu, R.drawable.ic_sa_menu_open,
+                    StreamActionHost::openQuickMenu).withoutGameFocus().build()
     ));
 
     private StreamActionRegistry() {

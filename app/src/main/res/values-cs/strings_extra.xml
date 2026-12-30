@@ -56,7 +56,7 @@
     <string name="title_seekbar_metered_bitrate">Bitrate videa v měřených sítích</string>
     <string name="summary_seekbar_metered_bitrate">Vysoký bitrate spotřebuje více dat, nižší bitrate zlepší plynulost v měřených sítích.\nNastavením 0 použijete ¼ výše uvedených nastavení bitrate.</string>
     <string name="title_resolution_scale_factor">Faktor měřítka rozlišení</string>
-    <string name="summary_resolution_scale_factor">Rozlišení virtuální obrazovky požadované serverem se vynásobí tímto faktorem. Rozlišení streamu to neovlivní.\nNapř. 120 % změní 2000x1000 na 2400x1200.\nVyšší faktor měřítka zlepší kvalitu obrazu v některých hrách.\nVyžaduje, aby to Apollo podporovalo.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">Rozlišení virtuální obrazovky požadované serverem se vynásobí tímto faktorem. Rozlišení streamu to neovlivní.\nNapř. 120 % změní 2000x1000 na 2400x1200.\nVyšší faktor měřítka zlepší kvalitu obrazu v některých hrách.\nVyžaduje, aby to Apollo podporovalo.</string>
     <string name="resolution_prefix_custom">Vlastní</string>
     <string name="fps_suffix_fps">FPS</string>
     <string name="title_native_fps_dialog">Upozornění na nativní FPS</string>
@@ -446,7 +446,7 @@
     <string name="title_render_mode_convergence_title">3D konvergence</string>
     <string name="title_render_mode_convergence_description">Reference: 50 - vyvážené / 0: před obrazovkou / 100 - za obrazovkou</string>
     <string name="title_render_mode_balance_shift_title">3D vyvážení očí</string>
-    <string name="title_render_mode_balance_shift_description">Reference: 50 - obě oči sdílejí 50% dojem hloubky ve vzdálenosti/vystoupení / 0: levé (100% vystoupení) - pravé (100% vzdálenost) / 100 - levé vzdálené - pravé vystoupené // 100 nebo 0 poskytují nejlepší ostrost, protože jeden pixel vždy existuje neposunutý na druhém oku</string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">Reference: 50 - obě oči sdílejí 50% dojem hloubky ve vzdálenosti/vystoupení / 0: levé (100% vystoupení) - pravé (100% vzdálenost) / 100 - levé vzdálené - pravé vystoupené // 100 nebo 0 poskytují nejlepší ostrost, protože jeden pixel vždy existuje neposunutý na druhém oku</string>
     <string name="title_render_mode_strength_title">Síla 3D efektu</string>
     <string name="title_render_mode_strength_description">Reference: 50 - vyšší hodnota dává větší efekt, ale může namáhat oči a působit nepřirozeně. Nižší je šetrnější k očím a plynulejší.</string>
     <string name="title_touchscreen_mode">Režim dotykové obrazovky</string>
@@ -883,11 +883,7 @@ Pro automatická upozornění na aktualizace bez toho místo toho sledujte aplik
     <string name="summary_amoled_black">Černá okna a dialogy pro OLED obrazovky, s akcentem ponechaným pro přepínače a tlačítka</string>
     <string name="keywords_amoled_black">amoled, oled, černá, tmavý, baterie, úplně černá, motiv, zvýšení povrchů, zvýšení, odstín, šedá, jas karet</string>
     <string name="title_app_style">Styl aplikace</string>
-    <string name="app_style_classic">Klasický</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">Nastavuje barvy a ovládací prvky Nastavení, dialogů a nabídek během streamu. Samotný stream se nikdy nemění.</string>
-    <string name="app_style_classic_description">Neutrální šedé a zaškrtávací políčka, vzhled, který Artemis měl vždy</string>
-    <string name="app_style_material_you_description">Vaše barevné schéma, přepínače a zaoblené sekce</string>
     <string name="app_style_scheme">Barevné schéma (Material You)</string>
     <string name="app_style_scheme_named">Barevné schéma: %1$s</string>
     <string name="app_style_apply">Použít</string>
@@ -914,8 +910,6 @@ Pro automatická upozornění na aktualizace bez toho místo toho sledujte aplik
     <string name="color_picker_preview_card">Na kartě</string>
     <string name="color_picker_contrast">Kontrast %1$s ku 1 na tmavé kartě</string>
     <string name="color_picker_dark_note">Tato barva je velmi tmavá. Aplikace ji zesvětlí na čitelný odstín, takže akcent v aplikaci je světlejší než tento vzorek.</string>
-    <string name="preview_setting_microphone">Mikrofon</string>
-    <string name="preview_setting_equalizer">Ekvalizér</string>
     <string name="title_background_policy">Když opustíte stream</string>
     <string name="background_policy_disconnect">Odpojit</string>
     <string name="background_policy_resume">Ponechat v Nedávných, po znovuotevření obnovit</string>
@@ -967,7 +961,7 @@ Pro automatická upozornění na aktualizace bez toho místo toho sledujte aplik
     <string name="title_customize_game_menu">Nabídka během streamu</string>
     <string name="summary_customize_game_menu">Vyberte styl nabídky a akce, které Rychlá nabídka zobrazuje, s živým náhledem</string>
     <string name="game_menu_customize">Přizpůsobit nabídku</string>
-    <string name="game_menu_editor_hint">Zapnuté akce se zobrazují v Rychlé nabídce v tomto pořadí. Přetažením úchytu nebo dlouhým stisknutím řádku změníte pořadí. Vypnuté akce zůstávají v Pokročilé nabídce. Oko odtud akci skryje, nebo tam zobrazí vlastní klávesu, protože klávesy jsou zprvu skryté. Přepínač náhledu zobrazí jednu nebo druhou nabídku. Odpojit a Ukončit vždy zůstávají v sekci Relace.</string>
+    <string name="game_menu_editor_hint">Zapněte akce pro Rychlou nabídku. Přetažením změníte pořadí.</string>
     <string name="game_menu_editor_style">Styl nabídky</string>
     <string name="game_menu_editor_preview">Náhled</string>
     <string name="game_menu_section_actions">Akce</string>
@@ -1062,7 +1056,8 @@ Pro automatická upozornění na aktualizace bez toho místo toho sledujte aplik
     <string name="game_menu_customize_quick_bar">Přizpůsobit panel rychlých akcí</string>
     <string name="title_quick_bar">Panely rychlých akcí</string>
     <string name="summary_quick_bar">Připínejte akce a klávesy jako malá tlačítka kamkoli na obrazovku, v řádcích nebo sloupcích a přepínatelných sadách</string>
-    <string name="quick_bar_editor_hint">Tlačítka vyplňují mřížku řádek po řádku od rohu její pozice. Zelená tlačítka jsou zapnutá, dlouhé stisknutí tlačítka otevře nabídku jeho lišty a lišty se při nečinnosti ztlumí a skryjí (nastavuje se tlačítkem nečinnosti výše). Odpojit a Ukončit jsou vynechány, aby náhodné klepnutí nemohlo ukončit stream.</string>
+    <string name="quick_bar_preview_move_hint">Podržením a přetažením přesunete lištu.</string>
+    <string name="quick_bar_editor_hint">Podržením tlačítka otevřete nabídku lišty.</string>
     <string name="quick_bar_set_label">Sada</string>
     <string name="quick_bar_set_options">Možnosti sady</string>
     <string name="quick_bar_set_active">%1$s (aktivní)</string>
@@ -1151,4 +1146,16 @@ Pro automatická upozornění na aktualizace bez toho místo toho sledujte aplik
     <string name="editor_discard_changes">Zahodit změny?</string>
     <string name="editor_keep_editing">Pokračovat v úpravách</string>
     <string name="editor_discard">Zahodit</string>
+    <string name="dialog_more_actions">Další akce</string>
+    <string name="dialog_return">Zpět</string>
+    <string name="game_menu_return_to_stream">Zpět ke streamu</string>
+    <string name="special_keys_brief">Změňte pořadí kláves nebo vyberte, které se zobrazí při streamování.</string>
+    <string name="remember_floating_menu_position">Zapamatovat polohu tlačítka nabídky</string>
+    <string name="reset_floating_menu_position">Obnovit polohu tlačítka nabídky</string>
+    <string name="quick_menu_section_layout_title">Sekce rychlé nabídky</string>
+    <string name="quick_menu_section_layout_summary">V režimu mřížky lze na širokých tabletech zobrazit sekce vedle sebe.</string>
+    <string name="quick_menu_sections_stacked">Pod sebou</string>
+    <string name="quick_menu_sections_side_by_side">Vedle sebe</string>
+    <string name="game_menu_show_floating_button">Zobrazit plovoucí tlačítko</string>
+    <string name="game_menu_hide_floating_button">Skrýt plovoucí tlačítko</string>
 </resources>

@@ -21,8 +21,11 @@ import java.io.OutputStream;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 public class ShortcutHelper {
+    private static final Executor SHORTCUT_WORKER = Executors.newSingleThreadExecutor();
 
     private final ShortcutManager sm;
     private final Activity context;
@@ -153,16 +156,48 @@ public class ShortcutHelper {
     }
 
     public void createAppViewShortcutForOnlineHost(ComputerDetails details) {
-        createAppViewShortcut(details, false, false);
+        ComputerDetails host = new ComputerDetails(details);
+        SHORTCUT_WORKER.execute(() -> createAppViewShortcut(host, false, false));
+    }
+
+    public void disableComputerShortcutAsync(ComputerDetails computer, CharSequence reason) {
+        ComputerDetails host = new ComputerDetails(computer);
+        SHORTCUT_WORKER.execute(() -> disableComputerShortcut(host, reason));
+    }
+
+    public void disableAppShortcutAsync(ComputerDetails computer, NvApp app, CharSequence reason) {
+        ComputerDetails host = new ComputerDetails(computer);
+        NvApp shortcutApp = snapshot(app);
+        SHORTCUT_WORKER.execute(() -> disableAppShortcut(host, shortcutApp, reason));
+    }
+
+    public void enableAppShortcutAsync(ComputerDetails computer, NvApp app) {
+        ComputerDetails host = new ComputerDetails(computer);
+        NvApp shortcutApp = snapshot(app);
+        SHORTCUT_WORKER.execute(() -> enableAppShortcut(host, shortcutApp));
+    }
+
+    public void pinGameShortcutAsync(ComputerDetails computer, NvApp app, Bitmap iconBits) {
+        ComputerDetails host = new ComputerDetails(computer);
+        NvApp shortcutApp = snapshot(app);
+        SHORTCUT_WORKER.execute(() -> {
+            if (!createPinnedGameShortcut(host, shortcutApp, iconBits)) {
+                context.runOnUiThread(() ->
+                        Toast.makeText(context, R.string.unable_to_pin_shortcut, Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
+    private static NvApp snapshot(NvApp app) {
+        return new NvApp(app.getAppName(), app.getAppUUID(), app.getAppId(), app.isHdrSupported());
     }
 
     private String getShortcutIdForGame(ComputerDetails computer, NvApp app) {
         return computer.uuid + app.getAppId();
     }
 
-    @TargetApi(Build.VERSION_CODES.O)
     public boolean createPinnedGameShortcut(ComputerDetails computer, NvApp app, Bitmap iconBits) {
-        if (sm.isRequestPinShortcutSupported()) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && sm != null && sm.isRequestPinShortcutSupported()) {
             Icon appIcon;
 
             if (iconBits != null) {

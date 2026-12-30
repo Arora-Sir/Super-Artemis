@@ -20,6 +20,7 @@ import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.SocketException;
 import java.util.Enumeration;
+import java.util.Locale;
 import static android.Manifest.permission.ACCESS_WIFI_STATE;
 import static android.Manifest.permission.CHANGE_WIFI_STATE;
 import static android.content.Context.WIFI_SERVICE;
@@ -116,7 +117,7 @@ public final class DeviceUtils {
 
     private static boolean getWifiEnabled(Context context) {
         @SuppressLint("WifiManagerLeak")
-        WifiManager manager = (WifiManager) context.getSystemService(WIFI_SERVICE);
+        WifiManager manager = (WifiManager) context.getApplicationContext().getSystemService(WIFI_SERVICE);
         if (manager == null) return false;
         return manager.isWifiEnabled();
     }
@@ -130,7 +131,7 @@ public final class DeviceUtils {
     @RequiresPermission(CHANGE_WIFI_STATE)
     private static void setWifiEnabled(Context context,final boolean enabled) {
         @SuppressLint("WifiManagerLeak")
-        WifiManager manager = (WifiManager) context.getSystemService(WIFI_SERVICE);
+        WifiManager manager = (WifiManager) context.getApplicationContext().getSystemService(WIFI_SERVICE);
         if (manager == null) return;
         if (enabled == manager.isWifiEnabled()) return;
         manager.setWifiEnabled(enabled);
@@ -325,8 +326,8 @@ public final class DeviceUtils {
      */
     public static boolean isEmulator(Context context) {
         boolean checkProperty = Build.FINGERPRINT.startsWith("generic")
-                || Build.FINGERPRINT.toLowerCase().contains("vbox")
-                || Build.FINGERPRINT.toLowerCase().contains("test-keys")
+                || Build.FINGERPRINT.toLowerCase(Locale.ROOT).contains("vbox")
+                || Build.FINGERPRINT.toLowerCase(Locale.ROOT).contains("test-keys")
                 || Build.MODEL.contains("google_sdk")
                 || Build.MODEL.contains("Emulator")
                 || Build.MODEL.contains("Android SDK built for x86")
@@ -343,7 +344,7 @@ public final class DeviceUtils {
                 operatorName = name;
             }
         }
-        boolean checkOperatorName = operatorName.toLowerCase().equals("android");
+        boolean checkOperatorName = operatorName.toLowerCase(Locale.ROOT).equals("android");
         if (checkOperatorName) return true;
 
         String url = "tel:" + "123456";
@@ -390,7 +391,7 @@ public final class DeviceUtils {
                 sb.append(readLine);
             }
             responseReader.close();
-            result = sb.toString().toLowerCase();
+            result = sb.toString().toLowerCase(Locale.ROOT);
         } catch (IOException ignored) {
         }
         return result;

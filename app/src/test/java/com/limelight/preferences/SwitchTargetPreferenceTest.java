@@ -27,6 +27,27 @@ import org.robolectric.annotation.Config;
 @Config(sdk = 33, shadows = {ShadowMoonBridge.class})
 public class SwitchTargetPreferenceTest {
     @Test
+    public void searchAndSettingsRespectVetoAndDisabledState() {
+        Context context = new android.view.ContextThemeWrapper(ApplicationProvider.getApplicationContext(),
+                R.style.AppTheme_MaterialYou);
+        SwitchTargetPreference preference = new SwitchTargetPreference(context, null);
+        preference.setPersistent(false);
+        preference.setChecked(true);
+        preference.setOnPreferenceChangeListener((setting, value) -> false);
+        SwitchTargetPreference.toggle(preference);
+        assertTrue(preference.isChecked());
+
+        preference.setOnPreferenceChangeListener((setting, value) -> true);
+        preference.setEnabled(false);
+        SwitchTargetPreference.toggle(preference);
+        assertTrue(preference.isChecked());
+
+        preference.setEnabled(true);
+        SwitchTargetPreference.toggle(preference);
+        assertFalse(preference.isChecked());
+    }
+
+    @Test
     public void rowOpensTheEditorAndOnlyTheSwitchSideToggles() {
         Context context = new android.view.ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.AppTheme_MaterialYou);
         PreferenceManager manager = new PreferenceManager(context);

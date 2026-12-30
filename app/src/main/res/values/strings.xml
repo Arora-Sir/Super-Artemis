@@ -9,6 +9,20 @@
 
     <string name="menu_button">Menu</string>
     <string name="quick_menu_title">Quick Menu</string>
+    <string name="quick_menu_section_layout_title">Quick Menu sections</string>
+    <string name="quick_menu_section_layout_summary">Side by side is available in Grid on wide tablets.</string>
+    <string name="quick_menu_sections_stacked">Stacked</string>
+    <string name="quick_menu_sections_side_by_side">Side by side</string>
+    <string-array name="quick_menu_section_layout_labels">
+        <item>@string/quick_menu_sections_stacked</item>
+        <item>@string/quick_menu_sections_side_by_side</item>
+    </string-array>
+    <string-array name="quick_menu_section_layout_values" translatable="false">
+        <item>stacked</item>
+        <item>side_by_side</item>
+    </string-array>
+    <string name="game_menu_show_floating_button">Show floating button</string>
+    <string name="game_menu_hide_floating_button">Hide floating button</string>
     <string name="configuration_mode_move_buttons">Move buttons mode</string>
     <string name="configuration_mode_resize_buttons">Resize buttons mode</string>
     <string name="configuration_mode_disable_enable_buttons">Enable/Disable buttons mode</string>
@@ -156,7 +170,7 @@
 
     <string name="email_recipient" translatable="false">artemistics.logs@gmail.com</string>
     <string name="email_subject">Artemistics - Performance Log</string>
-    <string name="email_chooser_title">Send performance log...</string>
+    <string name="email_chooser_title">Send performance log&#8230;</string>
     <string name="toast_no_email_clients">No email clients installed.</string>
     <string name="toast_no_logs">There is no performance data stored yet.</string>
 
@@ -204,12 +218,12 @@
     <string name="title_fps_list">Video frame rate</string>
     <string name="summary_fps_list">Increase for a smoother video stream. Decrease for better performance on lower end devices.</string>
     <string name="title_seekbar_bitrate">Video bitrate</string>
-    <string name="summary_seekbar_bitrate">Increase for better image quality. Decrease to improve performance on slower connections.</string>
+    <string name="summary_seekbar_bitrate">Higher bitrate improves detail and uses more bandwidth.</string>
     <string name="title_seekbar_metered_bitrate">Video bitrate on metered networks</string>
     <string name="summary_seekbar_metered_bitrate">High bitrates consume more data, lower bitrates improve smoothness in metered networks.\nSet 0 for ¼ of the above bitrate settings.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="title_resolution_scale_factor">Resolution Scale Factor</string>
-    <string name="summary_resolution_scale_factor">Server side requested virtual screen resolution will be multiplied by this factor. Streaming resolution are not affected.\ne.g. 120% will make 2000x1000 become 2400x1200.\nSetting a higher scale factor will improve image quality for some games.\nRequires Apollo to take effect.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">Server side requested virtual screen resolution will be multiplied by this factor. Streaming resolution are not affected.\ne.g. 120% will make 2000x1000 become 2400x1200.\nSetting a higher scale factor will improve image quality for some games.\nRequires Apollo to take effect.</string>
     <string name="resolution_prefix_native">Native</string>
     <string name="resolution_prefix_native_fullscreen">Native Full-Screen</string>
     <string name="resolution_prefix_native_landscape">(Landscape)</string>
@@ -393,7 +407,7 @@
     <string name="keywords_game_menu">quick menu, in-stream menu, menu style, grid, list, compact, customize, layout, actions, section order, reorder sections</string>
     <string name="keywords_special_keys">special keys, custom keys, shortcut, hotkey, key combination, macro, keyboard shortcut, esc, alt f4, ctrl, icons</string>
     <string name="keywords_back_menu">back button, back key, back gesture, menu</string>
-    <string name="keywords_floating_button">menu button, floating, bubble, overlay button</string>
+    <string name="keywords_floating_button">quick menu, menu button, floating, bubble, overlay button</string>
     <string name="keywords_background">background, recents, resume, reconnect, picture in picture, pip, home, minimize, leave, battery, disconnect</string>
     <string name="keywords_auto_connect">auto connect, autoconnect, start, startup, last pc, launch</string>
     <string name="keywords_app_style">theme, material you, material 3, dynamic color, wallpaper, colors, dark, switches, style, look, classic</string>
@@ -500,11 +514,7 @@ For automatic update alerts without this, follow the app with Obtainium instead.
     <string name="summary_amoled_black">Black windows and dialogs for OLED screens, with the accent kept for switches and buttons</string>
     <string name="keywords_amoled_black">amoled, oled, black, dark, battery, pitch black, theme, surface lift, lift, tint, grey, card brightness</string>
     <string name="title_app_style">App style</string>
-    <string name="app_style_classic">Classic</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">Sets the colors and controls of Settings, dialogs and the in-stream menus. The stream itself never changes.</string>
-    <string name="app_style_classic_description">Neutral greys and checkboxes, the look Artemis has always had</string>
-    <string name="app_style_material_you_description">Your color scheme, switches and rounded sections</string>
     <string name="app_style_scheme">Color scheme (Material You)</string>
     <string name="app_style_scheme_named">Color scheme: %1$s</string>
     <string name="app_style_apply">Apply</string>
@@ -531,8 +541,6 @@ For automatic update alerts without this, follow the app with Obtainium instead.
     <string name="color_picker_preview_card">On a card</string>
     <string name="color_picker_contrast">Contrast %1$s to 1 on a dark card</string>
     <string name="color_picker_dark_note">This color is very dark. The app lifts it to a readable tone, so the accent in the app is lighter than this swatch.</string>
-    <string name="preview_setting_microphone">Microphone</string>
-    <string name="preview_setting_equalizer">Equalizer</string>
     <string name="title_background_policy">When you leave the stream</string>
     <string name="background_policy_disconnect">Disconnect</string>
     <string name="background_policy_resume">Keep in Recents, resume when reopened</string>
@@ -543,7 +551,11 @@ For automatic update alerts without this, follow the app with Obtainium instead.
     <string name="title_auto_connect_last">Connect to the last PC on app start</string>
     <string name="summary_auto_connect_last">Opening the app from the launcher starts your last stream right away</string>
     <string name="title_gestures">Multi-finger gestures</string>
-    <string name="summary_gestures">Choose what multi-finger taps, double taps, holds and swipes do. The switch turns them all off, so every touch reaches the touch mode.</string>
+    <string name="summary_gestures">Assign actions to taps, holds and swipes. Turn off to pass all touches to the active touch mode.</string>
+    <string name="dialog_return">Return</string>
+    <string name="game_menu_return_to_stream">Return to stream</string>
+    <string name="dialog_more_actions">More actions</string>
+    <string name="special_keys_brief">Reorder keys or choose which ones appear while streaming.</string>
     <string name="gesture_editor_hint">Tap a gesture to choose what it does, and hold one that runs a key or flow to edit that key. Gestures set to Nothing reach the PC like any other touch. Once a swipe or a hold is set for a number of fingers, the app keeps those touches. A double tap waits a moment before a single tap with the same fingers runs.</string>
     <string name="gesture_tap">%1$d-finger tap</string>
     <string name="gesture_double_tap">%1$d-finger double tap</string>
@@ -584,7 +596,7 @@ For automatic update alerts without this, follow the app with Obtainium instead.
     <string name="title_customize_game_menu">In-stream menu</string>
     <string name="summary_customize_game_menu">Pick the menu style and which actions the Quick Menu shows, with a live preview</string>
     <string name="game_menu_customize">Customize menu</string>
-    <string name="game_menu_editor_hint">Switched on actions appear in the Quick Menu in this order. Drag the handle or long press a row to reorder. Switched off actions stay under Advanced Menu. The eye hides an action from there, or shows a custom key there, because keys start hidden. The preview switch shows either menu. Disconnect and Quit always stay in the Session section.</string>
+    <string name="game_menu_editor_hint">Turn on actions for Quick Menu. Drag to reorder. Use the eye to change visibility in Advanced Menu.</string>
     <string name="game_menu_editor_style">Menu style</string>
     <string name="game_menu_editor_preview">Preview</string>
     <string name="game_menu_section_actions">Actions</string>
@@ -680,7 +692,8 @@ For automatic update alerts without this, follow the app with Obtainium instead.
     <string name="game_menu_customize_quick_bar">Customize quick-action bar</string>
     <string name="title_quick_bar">Quick-action bars</string>
     <string name="summary_quick_bar">Pin actions and keys as small buttons anywhere on screen, in rows or columns and switchable sets</string>
-    <string name="quick_bar_editor_hint">Buttons fill the grid row by row from the corner of its position. Green buttons are switched on, a long press on a button opens its bar menu, and the bars dim and hide when idle (set with the idle button above). Disconnect and Quit are left out, so a stray tap cannot end the stream.</string>
+    <string name="quick_bar_preview_move_hint">Hold and drag a bar to move it.</string>
+    <string name="quick_bar_editor_hint">Hold a button during a stream to open its bar menu.</string>
     <string name="quick_bar_set_label">Set</string>
     <string name="quick_bar_set_options">Set options</string>
     <string name="quick_bar_set_active">%1$s (active)</string>
@@ -1029,7 +1042,7 @@ For automatic update alerts without this, follow the app with Obtainium instead.
     <string name="title_render_mode_convergence_title">3D Convergence</string>
     <string name="title_render_mode_convergence_description">Reference: 50 - Balanced / 0: InFrontOfScreen /  100 - BehindOfScreen</string>
     <string name="title_render_mode_balance_shift_title">3D Eye Balance</string>
-    <string name="title_render_mode_balance_shift_description">Reference: 50 - Both eyes share 50% depth far/pop depth effect / 0: Left (100% Pop) - Right (100% Far) /  100 - Left Far - Right Pop // 100 or 0 provide best sharpness as one pixel always exist unshifted on the other eye </string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">Reference: 50 - Both eyes share 50% depth far/pop depth effect / 0: Left (100% Pop) - Right (100% Far) /  100 - Left Far - Right Pop // 100 or 0 provide best sharpness as one pixel always exist unshifted on the other eye </string>
     <string name="title_render_mode_strength_title">3D Effect Strength</string>
     <string name="title_render_mode_strength_description">Reference: 50 - Higher more effect, but maybe strain on eyes and unnatural. Lower, easier on eyes and smoother expierence.</string>
     <string name="title_touchscreen_mode">Touchscreen Mode</string>
@@ -1053,6 +1066,8 @@ For automatic update alerts without this, follow the app with Obtainium instead.
     <string name="title_quit_dialog">Back Menu</string>
     <string name="summary_quit_dialog">The back button during a stream opens a menu with the soft keyboard, performance overlay, touch mode and special keys.</string>
     <string name="title_floating_button">Floating menu button</string>
+    <string name="remember_floating_menu_position">Remember menu button position</string>
+    <string name="reset_floating_menu_position">Reset menu button position</string>
     <string name="summary_floating_button">A small button over the stream that opens the Quick Menu, even with Back Menu off</string>
     <string name="dialog_custom_resolution">The new resolution applies when you leave Settings.</string>
     <string name="custom_resolution_error_empty">Enter width and height</string>
@@ -1064,6 +1079,7 @@ For automatic update alerts without this, follow the app with Obtainium instead.
     <string name="title_auto_orientation">Auto Orientation</string>
     <string name="summary_auto_orientation">The streaming screen will be displayed according to the device\'s orientation when the stream begins.</string>
     <string name="title_import_special_button">Import Custom Keys</string>
+    <string name="confirm_import_custom_keys">Replace your current custom keys with the keys in this file?</string>
     <string name="summary_import_special_button">Available in Back Menu and special keys.\nNote: Importing will overwrite current configuration, please backup accordingly.</string>
     <string name="summary_share_performance_logs">Share your performance with friends or the community</string>
     <string name="title_share_performance_logs_button">Share Performance Logs</string>

@@ -14,6 +14,7 @@ import com.limelight.R;
 import com.limelight.preferences.AmoledBlackPreference;
 import com.limelight.ui.Dialogs;
 import com.limelight.ui.SafeRun;
+import com.limelight.ui.ThemedDialogs;
 
 // NOTE: Surface lift is how far cards, fields and sections rise from the black of Pure black, in ten levels from flat to lifted.
 // NOTE: The slider only moves the sample inside the dialog. Apply stores the level and rebuilds the screen, and Cancel changes nothing, as in the app style picker.
@@ -42,7 +43,7 @@ public final class SurfaceLiftDialog {
     }
 
     public static void show(Activity activity, Runnable onApplied) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+        AlertDialog.Builder builder = ThemedDialogs.builder(activity);
         Context dialogContext = builder.getContext();
         View body = LayoutInflater.from(dialogContext).inflate(R.layout.dialog_surface_lift, null);
         LiftSlider slider = body.findViewById(R.id.surface_lift_slider);
@@ -63,8 +64,8 @@ public final class SurfaceLiftDialog {
         slider.setListener(level -> show.run());
         show.run();
 
-        builder.setCustomTitle(Dialogs.header(dialogContext, R.drawable.ic_sa_palette,
-                        activity.getString(R.string.title_surface_lift), activity.getString(R.string.surface_lift_hint)))
+        builder.setCustomTitle(Dialogs.compactTitle(dialogContext, R.drawable.ic_sa_palette,
+                        activity.getString(R.string.title_surface_lift)))
                 .setView(body)
                 .setPositiveButton(R.string.app_style_apply, (d, which) -> {
                     ThemeManager.setAmoledLift(activity, slider.getProgress());
@@ -73,6 +74,8 @@ public final class SurfaceLiftDialog {
                 .setNeutralButton(R.string.surface_lift_reset, null)
                 .setNegativeButton(R.string.game_menu_cancel, null);
         AlertDialog dialog = Dialogs.show(builder, Dialogs.WIDTH_STANDARD_DP);
+        Dialogs.styleDraftFooter(dialog.getButton(AlertDialog.BUTTON_NEUTRAL),
+                dialog.getButton(AlertDialog.BUTTON_NEGATIVE), dialog.getButton(AlertDialog.BUTTON_POSITIVE));
         // Reset moves the slider to the recommended level and keeps the dialog open
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> slider.setProgress(AmoledLadder.RECOMMENDED));
     }

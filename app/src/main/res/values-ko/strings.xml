@@ -86,7 +86,7 @@
     <string name="title_resolution_list">해상도 설정</string>
     <string name="summary_resolution_list">해상도가 높을수록 선명하지만 저사양기기를 사용하거나 네트워크 연결이 느리다면 해상도를 낮추십시오.</string>
     <string name="title_seekbar_bitrate">비트레이트 타겟 지정</string>
-    <string name="summary_seekbar_bitrate">낮은 비트레이트는 끊김을 줄이고, 높은 비트레이트는 품질을 높입니다.</string>
+    <string name="summary_seekbar_bitrate">비트 전송률이 높을수록 더 세밀하게 보이지만 더 많은 대역폭을 사용합니다.</string>
     <string name="title_checkbox_stretch_video">화면을 늘려 전체화면으로 사용</string>
     <string name="title_checkbox_disable_warnings">경고 메세지 끄기</string>
     <string name="summary_checkbox_disable_warnings">화면 상의 연결 경고 메세지를 스트리밍 중에 비활성화합니다.</string>
@@ -291,4 +291,5 @@
     <string name="conn_retrying">PC 응답이 느립니다. 다시 시도 중(%1$d/%2$d)…</string>
     <string name="conn_error_no_answer">PC에 연결할 수 있지만 스트리밍 서비스가 제시간에 응답하지 않았습니다(시도 횟수: %1$d). PC의 사용량이 매우 높은 것 같습니다.\n\nPC에서 무거운 프로그램을 닫은 다음 다시 시도를 누르세요.</string>
     <string name="conn_error_retry">다시 시도</string>
+    <string name="confirm_import_custom_keys">현재 사용자 지정 키를 이 파일의 키로 바꾸시겠어요?</string>
 </resources>

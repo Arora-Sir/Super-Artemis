@@ -39,8 +39,8 @@ public final class QuickActionBar {
         // Runs a special key, a single shortcut or a key with several steps
         void runKey(CustomKey key);
 
-        // A top left bar starts beside or below the menu button when that button is shown
-        boolean isFloatingMenuButtonVisible();
+
+
 
         // Long press on a button: a menu to add keys to this bar, edit that button's key or edit the bar, titled with the button's name. The index points into the active set.
         void showBarMenu(int barIndex, String item, String buttonLabel);
@@ -251,9 +251,7 @@ public final class QuickActionBar {
         float density = context.getResources().getDisplayMetrics().density;
         // NOTE: The saved line length is the intent. A phone cannot show 20 buttons in a line, so the line wraps earlier instead of clipping the rest.
         android.util.DisplayMetrics metrics = context.getResources().getDisplayMetrics();
-        boolean beside = BarSets.TOP_LEFT.equals(savedSpec.anchor) && host.isFloatingMenuButtonVisible();
-        BarSets.Bar spec = BarFit.fitted(savedSpec, metrics.widthPixels / density, metrics.heightPixels / density,
-                beside ? BUTTON_DP + GAP_DP : 0);
+        BarSets.Bar spec = BarFit.fitted(savedSpec, metrics.widthPixels / density, metrics.heightPixels / density, 0);
         // Items whose action or key is gone are skipped before the grid is laid out, so the grid has no holes
         List<String> items = new ArrayList<>();
         List<ImageButton> buttons = new ArrayList<>();
@@ -338,6 +336,22 @@ public final class QuickActionBar {
     }
 
     // NOTE: The peek tab stays on the screen edge of a bar that hid on its own, so the user can see where it lives and tap it back without a touch reaching the game.
+    public void collectVisibleBounds(List<android.graphics.RectF> out) {
+        for (int i = 0; i < bars.size(); i++) {
+            addVisibleBounds(bars.get(i), out);
+            addVisibleBounds(chips.get(i), out);
+            addVisibleBounds(peeks.get(i), out);
+        }
+    }
+
+    private static void addVisibleBounds(View view, List<android.graphics.RectF> out) {
+        if (view.getVisibility() == View.VISIBLE && view.getWidth() > 0 && view.getHeight() > 0) {
+            float x = view.getX();
+            float y = view.getY();
+            out.add(new android.graphics.RectF(x, y, x + view.getWidth(), y + view.getHeight()));
+        }
+    }
+
     private void buildPeek(BarSets.Bar spec, float density) {
         View peek = new View(context);
         peek.setBackgroundResource(R.drawable.bg_quick_peek);
@@ -450,30 +464,18 @@ public final class QuickActionBar {
         int vertical = spec.isTop() ? Gravity.TOP : spec.isBottom() ? Gravity.BOTTOM : Gravity.CENTER_VERTICAL;
         int horizontal = spec.isLeft() ? Gravity.START : spec.isRight() ? Gravity.END : Gravity.CENTER_HORIZONTAL;
         params.gravity = vertical | horizontal;
-        int edgeMargin = edge;
-        int sideMargin = gap;
-        // The menu button owns the top left corner, so a wide bar there starts right of it and a tall one starts under it
-        if (BarSets.TOP_LEFT.equals(spec.anchor) && host.isFloatingMenuButtonVisible()) {
-            int step = (int) ((BUTTON_DP + GAP_DP) * density);
-            if (spec.rows() > spec.columns()) {
-                edgeMargin += step;
-                sideMargin = 0;
-            }
-            else {
-                sideMargin = step;
-            }
-        }
+
         if (spec.isTop()) {
-            params.topMargin = edgeMargin;
+            params.topMargin = edge;
         }
         else if (spec.isBottom()) {
-            params.bottomMargin = edgeMargin;
+            params.bottomMargin = edge;
         }
         if (spec.isLeft()) {
-            params.setMarginStart(sideMargin);
+            params.setMarginStart(gap);
         }
         else if (spec.isRight()) {
-            params.setMarginEnd(sideMargin);
+            params.setMarginEnd(gap);
         }
         return params;
     }

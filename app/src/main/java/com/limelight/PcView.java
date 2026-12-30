@@ -211,7 +211,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Classic or Material You, applied before any view is inflated
+        // Apply Material before inflating any views
         appliedStyle = ThemeManager.apply(this);
         super.onCreate(savedInstanceState);
 
@@ -861,7 +861,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
             if (details.equals(computer.details)) {
                 // Disable or delete shortcuts referencing this PC
-                shortcutHelper.disableComputerShortcut(details,
+                shortcutHelper.disableComputerShortcutAsync(details,
                         getResources().getString(R.string.scut_deleted_pc));
 
                 pcGridAdapter.removeComputer(computer);

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Support development: a UPI card (QR, ID with copy, open a UPI app) and a PayPal card. It only opens from About, never as a prompt. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
@@ -67,14 +68,14 @@
                         android:maxLines="1"
                         android:textAppearance="@style/TextAppearance.SuperArtemis.BodyLarge" />
 
-                    <ImageButton
+                    <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/support_copy_upi"
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:background="@drawable/bg_button_text"
                         android:contentDescription="@string/support_copy"
                         android:src="@drawable/ic_sa_content_copy"
-                        android:tint="?attr/saPrimary" />
+                        app:tint="?attr/saPrimary" />
                 </LinearLayout>
 
                 <Button
@@ -103,14 +104,14 @@
             android:paddingRight="16dp"
             android:paddingBottom="12dp">
 
-            <ImageView
+            <androidx.appcompat.widget.AppCompatImageView
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/bg_icon_circle"
                 android:importantForAccessibility="no"
                 android:padding="8dp"
                 android:src="@drawable/ic_sa_payments"
-                android:tint="?attr/saOnSecondaryContainer" />
+                app:tint="?attr/saOnSecondaryContainer" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -132,12 +133,12 @@
                     android:textAppearance="@style/TextAppearance.SuperArtemis.BodyMedium" />
             </LinearLayout>
 
-            <ImageView
+            <androidx.appcompat.widget.AppCompatImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_sa_open_in_new"
-                android:tint="?attr/saOnSurfaceVariant" />
+                app:tint="?attr/saOnSurfaceVariant" />
         </LinearLayout>
 
         <LinearLayout
@@ -156,14 +157,14 @@
             android:paddingRight="16dp"
             android:paddingBottom="12dp">
 
-            <ImageView
+            <androidx.appcompat.widget.AppCompatImageView
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/bg_icon_circle"
                 android:importantForAccessibility="no"
                 android:padding="8dp"
                 android:src="@drawable/ic_brand_github"
-                android:tint="?attr/saOnSecondaryContainer" />
+                app:tint="?attr/saOnSecondaryContainer" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -185,12 +186,12 @@
                     android:textAppearance="@style/TextAppearance.SuperArtemis.BodyMedium" />
             </LinearLayout>
 
-            <ImageView
+            <androidx.appcompat.widget.AppCompatImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_sa_open_in_new"
-                android:tint="?attr/saOnSurfaceVariant" />
+                app:tint="?attr/saOnSurfaceVariant" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

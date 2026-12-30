@@ -60,11 +60,6 @@ public class QuickActionBarToggleTest {
             }
 
             @Override
-            public boolean isFloatingMenuButtonVisible() {
-                return false;
-            }
-
-            @Override
             public void showBarMenu(int barIndex, String item, String buttonLabel) {
             }
         });

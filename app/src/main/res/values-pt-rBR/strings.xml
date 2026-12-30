@@ -21,7 +21,7 @@
     <string name="addpc_fail">Não foi possível conectar ao computador especificado. Certifique-se de que as portas necessárias sejam permitidas pelo firewall.</string>
     <string name="conn_error_msg">Falha ao iniciar</string>
     <string name="ip_hint">Endereço de IP do PC GeForce</string>
-    <string name="searching_pc">Procurando por PCs rodando o GameStream...
+    <string name="searching_pc">Procurando por PCs rodando o GameStream&#8230;
 \n
 \nCertifique-se de que o GameStream esteja ativado nas configurações do SHIELD do GeForce Experience.</string>
     <string name="nettest_text_success">Sua rede não parece estar bloqueando o Moonlight. Se você ainda tiver problemas para se conectar, verifique as configurações de firewall do seu PC.
@@ -155,7 +155,7 @@
     <string name="title_fps_list">Taxa de quadros por segundo</string>
     <string name="summary_fps_list">Aumente para uma transmissão de vídeo mais suave. Diminua para melhor desempenho em dispositivos de baixo custo.</string>
     <string name="title_seekbar_bitrate">Taxa de bits</string>
-    <string name="summary_seekbar_bitrate">Aumente para uma melhor qualidade de imagem. Diminua para melhorar o desempenho em conexões mais lentas.</string>
+    <string name="summary_seekbar_bitrate">Uma taxa de bits mais alta melhora os detalhes e usa mais largura de banda.</string>
     <string name="title_checkbox_stretch_video">Esticar vídeo para tela cheia</string>
     <string name="resolution_prefix_native">Nativa</string>
     <string name="resolution_prefix_native_fullscreen">Nativa Tela Cheia</string>
@@ -254,4 +254,5 @@
     <string name="conn_retrying">Seu PC está demorando para responder. Tentando de novo (%1$d de %2$d)…</string>
     <string name="conn_error_no_answer">Seu PC está acessível, mas o serviço de streaming não respondeu a tempo (tentativas: %1$d). O PC provavelmente está muito ocupado.\n\nFeche os programas pesados no PC e toque em Tentar novamente.</string>
     <string name="conn_error_retry">Tentar novamente</string>
+    <string name="confirm_import_custom_keys">Substituir suas teclas personalizadas atuais pelas deste arquivo?</string>
 </resources>

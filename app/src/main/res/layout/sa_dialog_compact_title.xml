@@ -1,23 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One-line dialog title for the large editors: a small tonal icon circle, then the headline -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingLeft="24dp"
-    android:paddingTop="20dp"
-    android:paddingRight="24dp"
-    android:paddingBottom="8dp">
+    android:minHeight="56dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
 
-    <ImageView
+    <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/sa_dialog_compact_icon"
         android:layout_width="36dp"
         android:layout_height="36dp"
         android:background="@drawable/bg_icon_circle"
         android:importantForAccessibility="no"
         android:padding="8dp"
-        android:tint="?attr/saOnSecondaryContainer" />
+        app:tint="?attr/saOnSecondaryContainer" />
 
     <TextView
         android:id="@+id/sa_dialog_compact_title"
@@ -27,6 +29,6 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="2"
-        android:textAppearance="@style/TextAppearance.SuperArtemis.Headline"
+        android:textAppearance="@style/TextAppearance.SuperArtemis.TitleMedium"
         android:textColor="?attr/saOnSurface" />
 </LinearLayout>

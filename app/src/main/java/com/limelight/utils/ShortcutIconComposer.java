@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.os.Build;
 
 // NOTE: Builds the bitmap of a pinned app shortcut. A launcher shows an adaptive icon through a mask that hides the outer third of the image, so plain box art was cropped and sat off center.
 // NOTE: The middle square of the art fills the visible middle of a larger dark canvas. An app with no real art (a flat tile) shows the first letters of its name instead of an empty square.
@@ -49,7 +50,8 @@ public final class ShortcutIconComposer {
 
     // NOTE: A bitmap decoded for the screen can be a hardware bitmap, which cannot be read pixel by pixel or drawn on a software canvas, so it is copied first.
     static Bitmap software(Bitmap bitmap) {
-        if (bitmap != null && bitmap.getConfig() == Bitmap.Config.HARDWARE) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && bitmap != null
+                && bitmap.getConfig() == Bitmap.Config.HARDWARE) {
             Bitmap copy = bitmap.copy(Bitmap.Config.ARGB_8888, false);
             // A copy that cannot be made leaves no art to draw, so the initials are shown
             return copy;

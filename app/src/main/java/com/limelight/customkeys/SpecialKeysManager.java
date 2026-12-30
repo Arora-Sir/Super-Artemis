@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -131,7 +132,7 @@ public final class SpecialKeysManager {
             search = new InlineSearch(themed, true, this::refresh);
             search.addAction(R.drawable.ic_gm_add, R.string.custom_key_add,
                     () -> CustomKeyEditor.show(context, null, this::add));
-            search.addAction(R.drawable.ic_sa_restart_alt, R.string.special_keys_reset, this::resetBuiltIns);
+            search.addReset(R.string.special_keys_reset, this::resetBuiltIns);
             refresh();
             touchHelper = DragReorder.attach(list, true,
                     position -> !search.isOpen() && position < visible.size(),
@@ -142,9 +143,16 @@ public final class SpecialKeysManager {
                         return true;
                     }, draft::changed);
 
-            builder.setCustomTitle(Dialogs.header(themed, R.drawable.ic_sa_keyboard,
-                            context.getString(R.string.custom_keys_title), context.getString(R.string.special_keys_hint)))
-                    .setView(search.withContent(list))
+            LinearLayout content = new LinearLayout(themed);
+            content.setOrientation(LinearLayout.VERTICAL);
+            TextView hint = new TextView(themed);
+            hint.setText(R.string.special_keys_brief);
+            hint.setPaddingRelative(side, side / 2, side, side / 2);
+            content.addView(hint);
+            content.addView(list);
+            builder.setCustomTitle(search.compactHeader(R.drawable.ic_sa_keyboard,
+                            context.getString(R.string.custom_keys_title)))
+                    .setView(content)
                     .setPositiveButton(R.string.game_menu_editor_save, (dialog, which) -> {
                         Snapshot saved = snapshot();
                         SpecialKeys.saveDraft(context, saved.all(), saved.hidden);

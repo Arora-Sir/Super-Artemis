@@ -111,7 +111,9 @@ public class QuickBarTest {
         assertTrue(rows.get(0).pinned);
         assertEquals(StreamActionRegistry.ID_MICROPHONE, rows.get(1).item);
         assertFalse(rows.get(2).pinned);
-        assertEquals(GameMenuLayout.configurableActions().size() + 1, rows.size());
+        assertEquals(GameMenuLayout.barActions().size() + 1, rows.size());
+        assertTrue(rows.stream().anyMatch(row -> StreamActionRegistry.ID_OPEN_QUICK_MENU.equals(row.item)));
+        assertFalse(GameMenuLayout.isConfigurable(StreamActionRegistry.ID_OPEN_QUICK_MENU));
         assertEquals(Arrays.asList("key:k1", StreamActionRegistry.ID_MICROPHONE), QuickBarEditor.pinnedItems(rows));
         for (QuickBarEditor.Row row : rows) {
             assertFalse(row.item.equals(StreamActionRegistry.ID_DISCONNECT) || row.item.equals(StreamActionRegistry.ID_QUIT));

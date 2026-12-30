@@ -62,6 +62,9 @@ PROJECT_TRACKER.md
 BATCH_TRIAGE_REPORT.md
 # reply drafts for GitHub issues, posted by hand
 comments/
+.handoff/
+walkthrough.md
+implementation_plan.md
 
 # local diagnostic logs, device dumps, and traces
 *.log

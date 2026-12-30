@@ -2,6 +2,7 @@ package com.limelight.menu;
 
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
+import android.view.DragEvent;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +11,7 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.core.view.ViewCompat;
 import androidx.core.widget.TextViewCompat;
 
 import com.limelight.R;
@@ -17,11 +19,19 @@ import com.limelight.ui.Dialogs;
 
 import java.util.List;
 import java.util.Map;
-import java.util.function.IntConsumer;
+
 
 // NOTE: The live preview of the quick bars in their editor. It lays the real screen out at full size with the same bars, buttons, icons and style as the stream, then shrinks that layer.
 // NOTE: The frame around it has the shape of the screen, so a bar at a corner of the screen sits at the same corner of the preview in portrait, landscape and on a tablet.
 final class QuickBarPreview {
+    interface OnBarSelected {
+        void select(int index);
+    }
+
+    interface OnBarMoved {
+        void move(int index, String anchor);
+    }
+
     // One bar as the preview draws it: its saved layout, the items pinned to it and the icon of each item
     static final class PreviewBar {
         final BarSets.Bar bar;
@@ -53,13 +63,14 @@ final class QuickBarPreview {
     // NOTE: The screen is the long side by the short side because streams run in landscape.
     // NOTE: A screen wider than the room is shown as wide as the room, and one taller than it as tall as the room.
     static void render(Context context, FrameLayout host, float[] screenDp, List<PreviewBar> bars, int selected,
-                       CharSequence emptyText, String style, IntConsumer onSelect) {
-        render(context, host, screenDp, bars, selected, emptyText, style, java.util.Collections.emptySet(), onSelect);
+                       CharSequence emptyText, String style, OnBarSelected onSelect) {
+        render(context, host, screenDp, bars, selected, emptyText, style, java.util.Collections.emptySet(), onSelect, null);
     }
 
     // NOTE: The Tap to expand style draws every bar as its small handle, the way the stream shows it, and a bar in expanded is drawn open, the way it looks after a tap on its handle.
     static void render(Context context, FrameLayout host, float[] screenDp, List<PreviewBar> bars, int selected,
-                       CharSequence emptyText, String style, java.util.Set<Integer> expanded, IntConsumer onSelect) {
+                       CharSequence emptyText, String style, java.util.Set<Integer> expanded, OnBarSelected onSelect,
+                       OnBarMoved onMove) {
         host.removeAllViews();
         int roomWidth = host.getWidth() - host.getPaddingLeft() - host.getPaddingRight();
         int roomHeight = host.getHeight() - host.getPaddingTop() - host.getPaddingBottom();
@@ -78,6 +89,20 @@ final class QuickBarPreview {
         host.setBackground(null);
         FrameLayout.LayoutParams frameParams = new FrameLayout.LayoutParams(Math.round(screenW * scale), Math.round(screenH * scale), Gravity.CENTER);
         host.addView(frame, frameParams);
+        if (onMove != null) {
+            frame.setOnDragListener((target, event) -> {
+                if (!(event.getLocalState() instanceof Integer)) {
+                    return false;
+                }
+                if (event.getAction() == DragEvent.ACTION_DROP) {
+                    int index = (Integer) event.getLocalState();
+                    String anchor = dropAnchor(event.getX() / frame.getWidth(), event.getY() / frame.getHeight(),
+                            frame.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL);
+                    frame.post(() -> onMove.move(index, anchor));
+                }
+                return true;
+            });
+        }
 
         FrameLayout layer = new FrameLayout(context);
         layer.setPivotX(0);
@@ -97,8 +122,12 @@ final class QuickBarPreview {
                 grid.setAlpha(UNSELECTED_ALPHA);
             }
             int index = i;
-            grid.setOnClickListener(v -> onSelect.accept(index));
+            grid.setOnClickListener(v -> onSelect.select(index));
             grid.setContentDescription(preview.description);
+            if (onMove != null) {
+                grid.setOnLongClickListener(v -> ViewCompat.startDragAndDrop(
+                        v, null, new PreviewDragShadow(v, scale), index, 0));
+            }
             FrameLayout.LayoutParams placement = cornerParams(preview.bar, density);
             if (collapsed) {
                 placement.width = (int) (BarFit.BUTTON_DP * density);
@@ -114,6 +143,36 @@ final class QuickBarPreview {
             TextViewCompat.setTextAppearance(empty, R.style.TextAppearance_SuperArtemis_BodySmall);
             host.addView(empty, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         }
+    }
+
+    private static final class PreviewDragShadow extends View.DragShadowBuilder {
+        private final float scale;
+
+        PreviewDragShadow(View view, float scale) {
+            super(view);
+            this.scale = scale;
+        }
+
+        @Override
+        public void onProvideShadowMetrics(android.graphics.Point size, android.graphics.Point touch) {
+            super.onProvideShadowMetrics(size, touch);
+            size.set(Math.max(1, Math.round(size.x * scale)), Math.max(1, Math.round(size.y * scale)));
+            touch.set(size.x / 2, size.y / 2);
+        }
+
+        @Override
+        public void onDrawShadow(android.graphics.Canvas canvas) {
+            canvas.save();
+            canvas.scale(scale, scale);
+            super.onDrawShadow(canvas);
+            canvas.restore();
+        }
+    }
+
+    static String dropAnchor(float x, float y, boolean rtl) {
+        int column = Math.max(0, Math.min(2, (int) (x * 3)));
+        int row = Math.max(0, Math.min(2, (int) (y * 3)));
+        return BarSets.ANCHORS.get(row * 3 + (rtl ? 2 - column : column));
     }
 
     // The collapsed handle of a bar of the Tap to expand style, the same round button with three dots that the stream draws

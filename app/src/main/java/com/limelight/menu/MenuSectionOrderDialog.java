@@ -50,9 +50,18 @@ public final class MenuSectionOrderDialog {
             return true;
         }, onOrderChanged);
 
-        builder.setCustomTitle(Dialogs.header(dialogContext, R.drawable.ic_sa_menu_open, context.getString(R.string.title_menu_section_order),
-                        context.getString(R.string.menu_section_order_hint)))
-                .setView(list)
+        android.widget.LinearLayout content = new android.widget.LinearLayout(dialogContext);
+        content.setOrientation(android.widget.LinearLayout.VERTICAL);
+        TextView hint = new TextView(dialogContext);
+        hint.setText(R.string.menu_section_order_hint);
+        int inset = (int) Dialogs.dp(dialogContext, 12);
+        hint.setPaddingRelative(inset, 0, inset, inset / 2);
+        content.addView(hint);
+        content.addView(list, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        builder.setCustomTitle(Dialogs.compactTitle(dialogContext, R.drawable.ic_sa_menu_open,
+                        context.getString(R.string.title_menu_section_order)))
+                .setView(content)
                 .setNeutralButton(R.string.game_menu_editor_reset, null)
                 .setPositiveButton(android.R.string.ok, null);
         AlertDialog dialog = Dialogs.show(builder, Dialogs.WIDTH_STANDARD_DP);

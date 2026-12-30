@@ -171,12 +171,12 @@
     <string name="title_fps_list">Tốc độ khung hình video</string>
     <string name="summary_fps_list">Tăng để có luồng video mượt mà hơn. Giảm để có hiệu suất tốt hơn trên các thiết bị cấp thấp.</string>
     <string name="title_seekbar_bitrate">Tốc độ bit video</string>
-    <string name="summary_seekbar_bitrate">Tăng để có chất lượng hình ảnh tốt hơn. Giảm để cải thiện hiệu suất trên các kết nối chậm hơn.</string>
+    <string name="summary_seekbar_bitrate">Tốc độ bit cao hơn cho hình ảnh chi tiết hơn và dùng nhiều băng thông hơn.</string>
     <string name="title_seekbar_metered_bitrate">Tốc độ bit video khi dùng dữ liệu di động</string>
     <string name="summary_seekbar_metered_bitrate">Tốc độ bit cao tiêu tốn nhiều dữ liệu hơn, tốc độ bit thấp hơn cải thiện độ mượt mà trên mạng di động.\nĐặt 0 cho ¼ tốc độ bit ở trên.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="title_resolution_scale_factor">Hệ số tỷ lệ độ phân giải</string>
-    <string name="summary_resolution_scale_factor">Độ phân giải màn hình ảo được yêu cầu phía máy chủ sẽ được nhân với hệ số này. Độ phân giải phát trực tuyến không bị ảnh hưởng.\nVí dụ: 120% sẽ làm cho 2000x1000 trở thành 2400x1200.\nĐặt hệ số tỷ lệ cao hơn sẽ cải thiện chất lượng hình ảnh cho một số trò chơi.\nYêu cầu Apollo để có hiệu lực.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">Độ phân giải màn hình ảo được yêu cầu phía máy chủ sẽ được nhân với hệ số này. Độ phân giải phát trực tuyến không bị ảnh hưởng.\nVí dụ: 120% sẽ làm cho 2000x1000 trở thành 2400x1200.\nĐặt hệ số tỷ lệ cao hơn sẽ cải thiện chất lượng hình ảnh cho một số trò chơi.\nYêu cầu Apollo để có hiệu lực.</string>
     <string name="resolution_prefix_native">Gốc</string>
     <string name="resolution_prefix_native_fullscreen">Gốc Toàn màn hình</string>
     <string name="resolution_prefix_native_landscape">(Ngang)</string>
@@ -548,7 +548,7 @@
 
         <string name="summary_checkbox_resume_without_confirm">Bỏ qua menu tiếp tục, mở lại ứng dụng ngay khi bấm nút.</string>
     <string name="title_checkbox_enable_sticky_modifier_key_virtual_keyboard">Giữ phím chức năng</string>
-    <string name="summary_checkbox_enable_sticky_modifier_key_virtual_keyboard">Tự động giữ phím Shift, Ctrl... trên bàn phím ảo và bàn phím tùy chỉnh.</string>
+    <string name="summary_checkbox_enable_sticky_modifier_key_virtual_keyboard">Tự động giữ phím Shift, Ctrl&#8230; trên bàn phím ảo và bàn phím tùy chỉnh.</string>
     <string name="virtual_keyboard_hide">Ẩn\nBàn phím</string>
     <string name="mouse_mode_multi_touch">Chạm đa điểm</string>
     <string name="mouse_mode_absolute_touch">Chạm theo vị trí</string>
@@ -650,4 +650,5 @@
     <string name="conn_retrying">PC phản hồi chậm. Đang thử lại (%1$d/%2$d)…</string>
     <string name="conn_error_no_answer">Vẫn kết nối được tới PC, nhưng dịch vụ truyền phát không phản hồi kịp (số lần thử: %1$d). Có thể PC đang rất bận.\n\nHãy đóng các chương trình nặng trên PC rồi nhấn Thử lại.</string>
     <string name="conn_error_retry">Thử lại</string>
+    <string name="confirm_import_custom_keys">Bạn có muốn thay các phím tùy chỉnh hiện tại bằng các phím trong tệp này không?</string>
 </resources>

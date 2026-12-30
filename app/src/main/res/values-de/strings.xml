@@ -131,7 +131,7 @@
     <string name="title_fps_list">Video Framerate</string>
     <string name="summary_fps_list">Erhöhen für einen gleichmäßigeren Video-Stream. Verringern um auf langsameren Geräten eine bessere Performance zu erzielen.</string>
     <string name="title_seekbar_bitrate">Video Bitrate</string>
-    <string name="summary_seekbar_bitrate">Erhöhen für einen schärferen Video-Stream. Verringern um auf langsameren Geräten eine bessere Performance zu erzielen.</string>
+    <string name="summary_seekbar_bitrate">Eine höhere Bitrate verbessert die Details und benötigt mehr Bandbreite.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbit/s</string>
     <string name="title_checkbox_stretch_video">Video auf Vollbildschirm strecken</string>
     <string name="category_audio_settings">Audio Einstellungen</string>
@@ -287,7 +287,7 @@
      https://tinyurl.com/artemis-performance\n\n</string>
     <string name="email_recipient">artemistics.logs@gmail.com</string>
     <string name="email_subject">Artemistics - Performance Log</string>
-    <string name="email_chooser_title">Performance Log senden...</string>
+    <string name="email_chooser_title">Performance Log senden&#8230;</string>
     <string name="toast_no_email_clients">Keine E-Mail-Clients installiert.</string>
     <string name="toast_no_logs">Es sind noch keine Leistungsdaten gespeichert.</string>
     <string name="title_enable_commit_text">Commit-Text-Eingabe (Swipe/Spracherkennung) aktivieren</string>
@@ -312,4 +312,5 @@
     <string name="conn_retrying">Dein PC antwortet langsam. Neuer Versuch (%1$d von %2$d)…</string>
     <string name="conn_error_no_answer">Dein PC ist erreichbar, aber sein Streaming-Dienst hat nicht rechtzeitig geantwortet (Versuche: %1$d). Der PC ist wahrscheinlich stark ausgelastet.\n\nSchließe rechenintensive Programme auf dem PC und tippe dann auf Wiederholen.</string>
     <string name="conn_error_retry">Wiederholen</string>
+    <string name="confirm_import_custom_keys">Die aktuellen benutzerdefinierten Tasten durch die Tasten aus dieser Datei ersetzen?</string>
 </resources>

@@ -8,7 +8,7 @@
     <string name="conn_establishing_title">Nawiązywanie połączenia</string>
     <string name="conn_establishing_msg">Uruchamianie połączenia</string>
     <string name="title_details">Szczegóły</string>
-    <string name="searching_pc">Wyszukiwanie komputerów-hostów w sieci lokalnej...
+    <string name="searching_pc">Wyszukiwanie komputerów-hostów w sieci lokalnej&#8230;
 \n
 \nUpewnij się, że aplikacja Sunshine jest uruchomiona na komputerze-hoście lub funkcja GameStream jest włączona w ustawieniach aplikacji GeForce Experience SHIELD.</string>
     <string name="yes">Tak</string>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The Find panel: a search bar, the keys pressed in press mode, the results, and the in-app keyboard of press mode -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/find_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -15,7 +16,7 @@
         android:paddingLeft="4dp"
         android:paddingRight="4dp">
 
-        <ImageButton
+        <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/find_close"
             android:layout_width="48dp"
             android:layout_height="48dp"
@@ -23,7 +24,7 @@
             android:contentDescription="@string/find_close"
             android:scaleType="center"
             android:src="@drawable/ic_ck_arrow_back"
-            android:tint="?attr/saOnSurface" />
+            app:tint="?attr/saOnSurface" />
 
         <FrameLayout
             android:id="@+id/find_field_host"
@@ -31,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1" />
 
-        <ImageButton
+        <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/find_mode"
             android:layout_width="48dp"
             android:layout_height="48dp"
@@ -39,7 +40,7 @@
             android:contentDescription="@string/find_mode_press"
             android:scaleType="center"
             android:src="@drawable/ic_ck_keyboard"
-            android:tint="?attr/saOnSurface" />
+            app:tint="?attr/saOnSurface" />
     </LinearLayout>
 
     <LinearLayout

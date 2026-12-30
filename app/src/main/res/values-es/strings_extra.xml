@@ -38,7 +38,7 @@
         https://tinyurl.com/artemis-performance\n\n
     </string>
     <string name="email_subject">Artemistics - Registro de rendimiento</string>
-    <string name="email_chooser_title">Enviar registro de rendimiento...</string>
+    <string name="email_chooser_title">Enviar registro de rendimiento&#8230;</string>
     <string name="toast_no_email_clients">No hay clientes de correo instalados.</string>
     <string name="toast_no_logs">Todavía no hay datos de rendimiento guardados.</string>
     <string name="applist_menu_start_vdisplay">Iniciar en pantalla virtual</string>
@@ -52,7 +52,7 @@
     <string name="title_seekbar_metered_bitrate">Bitrate de vídeo en redes de datos limitados</string>
     <string name="summary_seekbar_metered_bitrate">Los bitrates altos consumen más datos y los bajos mejoran la fluidez en redes de datos limitados.\nPon 0 para usar ¼ de los ajustes de bitrate anteriores.</string>
     <string name="title_resolution_scale_factor">Factor de escala de resolución</string>
-    <string name="summary_resolution_scale_factor">La resolución de pantalla virtual solicitada al servidor se multiplicará por este factor. La resolución de la transmisión no se ve afectada.\nPor ejemplo, un factor de 120% hará que 2000x1000 pase a ser 2400x1200.\nUn factor de escala mayor mejorará la calidad de imagen en algunos juegos.\nRequiere Apollo para surtir efecto.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">La resolución de pantalla virtual solicitada al servidor se multiplicará por este factor. La resolución de la transmisión no se ve afectada.\nPor ejemplo, un factor de 120% hará que 2000x1000 pase a ser 2400x1200.\nUn factor de escala mayor mejorará la calidad de imagen en algunos juegos.\nRequiere Apollo para surtir efecto.</string>
     <string name="resolution_prefix_custom">Personalizada</string>
     <string name="title_checkbox_auto_invert_video_resolution">Invertir resolución automáticamente</string>
     <string name="summary_checkbox_auto_invert_video_resolution">Invierte automáticamente el ancho y el alto del vídeo en modo vertical.\nPor ejemplo, 1920x1080 pasará a ser 1080x1920.</string>
@@ -308,11 +308,7 @@ Para recibir alertas de actualización automáticas sin esto, sigue la app con O
     <string name="summary_amoled_black">Ventanas y diálogos negros para pantallas OLED, manteniendo el color de acento en interruptores y botones</string>
     <string name="keywords_amoled_black">amoled, oled, negro, oscuro, batería, negro total, tema, elevación de superficie, elevación, tinte, gris, brillo de tarjeta</string>
     <string name="title_app_style">Estilo de la app</string>
-    <string name="app_style_classic">Clásico</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">Define los colores y controles de Ajustes, los diálogos y los menús de la transmisión. La transmisión en sí nunca cambia.</string>
-    <string name="app_style_classic_description">Grises neutros y casillas de verificación, el aspecto de siempre de Artemis</string>
-    <string name="app_style_material_you_description">Tu esquema de color, interruptores y secciones redondeadas</string>
     <string name="app_style_scheme">Esquema de color (Material You)</string>
     <string name="app_style_scheme_named">Esquema de color: %1$s</string>
     <string name="app_style_apply">Aplicar</string>
@@ -339,8 +335,6 @@ Para recibir alertas de actualización automáticas sin esto, sigue la app con O
     <string name="color_picker_preview_card">Sobre una tarjeta</string>
     <string name="color_picker_contrast">Contraste %1$s a 1 sobre una tarjeta oscura</string>
     <string name="color_picker_dark_note">Este color es muy oscuro. La app lo aclara hasta un tono legible, así que el acento en la app es más claro que esta muestra.</string>
-    <string name="preview_setting_microphone">Micrófono</string>
-    <string name="preview_setting_equalizer">Ecualizador</string>
     <string name="title_background_policy">Al salir de la transmisión</string>
     <string name="background_policy_disconnect">Desconectar</string>
     <string name="background_policy_resume">Mantener en Recientes, reanudar al reabrir</string>
@@ -392,7 +386,7 @@ Para recibir alertas de actualización automáticas sin esto, sigue la app con O
     <string name="title_customize_game_menu">Menú de la transmisión</string>
     <string name="summary_customize_game_menu">Elige el estilo del menú y qué acciones muestra el Menú rápido, con vista previa en vivo</string>
     <string name="game_menu_customize">Personalizar menú</string>
-    <string name="game_menu_editor_hint">Las acciones activadas aparecen en el Menú rápido en este orden. Arrastra el control o mantén pulsada una fila para reordenar. Las acciones desactivadas permanecen en Menú avanzado. El ojo oculta una acción de ahí, o muestra ahí una tecla personalizada, porque las teclas empiezan ocultas. El interruptor de vista previa muestra uno u otro menú. Desconectar y Salir siempre permanecen en la sección Sesión.</string>
+    <string name="game_menu_editor_hint">Activa las acciones del menú rápido. Arrastra para reordenarlas.</string>
     <string name="game_menu_editor_style">Estilo del menú</string>
     <string name="game_menu_editor_preview">Vista previa</string>
     <string name="game_menu_section_actions">Acciones</string>
@@ -487,7 +481,8 @@ Para recibir alertas de actualización automáticas sin esto, sigue la app con O
     <string name="game_menu_customize_quick_bar">Personalizar barra de acción rápida</string>
     <string name="title_quick_bar">Barras de acción rápida</string>
     <string name="summary_quick_bar">Fija acciones y teclas como botones pequeños en cualquier parte de la pantalla, en filas o columnas y en conjuntos intercambiables</string>
-    <string name="quick_bar_editor_hint">Los botones llenan la cuadrícula fila por fila desde la esquina de su posición. Los botones verdes están activados, una pulsación larga en un botón abre el menú de su barra, y las barras se atenúan y se ocultan cuando están inactivas (se ajusta con el botón de inactividad de arriba). Desconectar y Salir se omiten, para que un toque accidental no pueda terminar la transmisión.</string>
+    <string name="quick_bar_preview_move_hint">Mantén pulsada y arrastra una barra para moverla.</string>
+    <string name="quick_bar_editor_hint">Mantén pulsado un botón para abrir el menú de su barra.</string>
     <string name="quick_bar_set_label">Conjunto</string>
     <string name="quick_bar_set_options">Opciones del conjunto</string>
     <string name="quick_bar_set_active">%1$s (activo)</string>
@@ -649,7 +644,7 @@ Para recibir alertas de actualización automáticas sin esto, sigue la app con O
     <string name="title_render_mode_convergence_title">Convergencia 3D</string>
     <string name="title_render_mode_convergence_description">Referencia: 50 - equilibrado / 0: delante de la pantalla / 100 - detrás de la pantalla</string>
     <string name="title_render_mode_balance_shift_title">Equilibrio ocular 3D</string>
-    <string name="title_render_mode_balance_shift_description">Referencia: 50 - ambos ojos comparten un 50% del efecto de profundidad lejos/cerca / 0: izquierdo (100% próximo) - derecho (100% lejos) / 100 - izquierdo lejos - derecho cerca // 100 o 0 dan la mejor nitidez, ya que siempre hay un píxel sin desplazar en el otro ojo</string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">Referencia: 50 - ambos ojos comparten un 50% del efecto de profundidad lejos/cerca / 0: izquierdo (100% próximo) - derecho (100% lejos) / 100 - izquierdo lejos - derecho cerca // 100 o 0 dan la mejor nitidez, ya que siempre hay un píxel sin desplazar en el otro ojo</string>
     <string name="title_render_mode_strength_title">Intensidad del efecto 3D</string>
     <string name="title_render_mode_strength_description">Referencia: 50 - más alto da más efecto, pero puede cansar la vista y resultar poco natural. Más bajo es más cómodo para los ojos y la experiencia es más suave.</string>
     <string name="title_touchscreen_mode">Modo de pantalla táctil</string>
@@ -1108,4 +1103,16 @@ Para recibir alertas de actualización automáticas sin esto, sigue la app con O
     <string name="editor_discard_changes">¿Descartar los cambios?</string>
     <string name="editor_keep_editing">Seguir editando</string>
     <string name="editor_discard">Descartar</string>
+    <string name="dialog_more_actions">Más acciones</string>
+    <string name="dialog_return">Volver</string>
+    <string name="game_menu_return_to_stream">Volver a la transmisión</string>
+    <string name="special_keys_brief">Reordena las teclas o elige cuáles se muestran durante la transmisión.</string>
+    <string name="remember_floating_menu_position">Recordar posición del botón de menú</string>
+    <string name="reset_floating_menu_position">Restablecer posición del botón de menú</string>
+    <string name="quick_menu_section_layout_title">Secciones del menú rápido</string>
+    <string name="quick_menu_section_layout_summary">En tabletas anchas, el modo Cuadrícula permite mostrar las secciones en paralelo.</string>
+    <string name="quick_menu_sections_stacked">Una debajo de otra</string>
+    <string name="quick_menu_sections_side_by_side">En paralelo</string>
+    <string name="game_menu_show_floating_button">Mostrar botón flotante</string>
+    <string name="game_menu_hide_floating_button">Ocultar botón flotante</string>
 </resources>

@@ -53,7 +53,7 @@
     <string name="title_seekbar_metered_bitrate">Videó bitráta mért forgalmú hálózaton</string>
     <string name="summary_seekbar_metered_bitrate">A magas bitráta több adatot fogyaszt, az alacsonyabb bitráta mért forgalmú hálózaton simábbá teszi a képet.\nÁllítsd 0-ra, ha a fenti bitráta-beállítások ¼ részét szeretnéd használni.</string>
     <string name="title_resolution_scale_factor">Felbontás skálázási tényező</string>
-    <string name="summary_resolution_scale_factor">A szerver oldalon kért virtuális képernyőfelbontást megszorozza ezzel a tényezővel. A stream felbontását nem érinti.\nPl. a 120% a 2000x1000 felbontást 2400x1200-ra változtatja.\nMagasabb skálázási tényezővel egyes játékokban javul a képminőség.\nA hatásához Apollo szükséges.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">A szerver oldalon kért virtuális képernyőfelbontást megszorozza ezzel a tényezővel. A stream felbontását nem érinti.\nPl. a 120% a 2000x1000 felbontást 2400x1200-ra változtatja.\nMagasabb skálázási tényezővel egyes játékokban javul a képminőség.\nA hatásához Apollo szükséges.</string>
     <string name="resolution_prefix_custom">Egyéni</string>
     <string name="title_checkbox_auto_invert_video_resolution">Felbontás automatikus megfordítása</string>
     <string name="summary_checkbox_auto_invert_video_resolution">Álló módban automatikusan felcseréli a videóstream szélességét és magasságát.\nPéldául az 1920x1080 1080x1920 lesz.</string>
@@ -333,11 +333,7 @@ Automatikus frissítési értesítésekhez ennek nélkül kövesd az alkalmazás
     <string name="summary_amoled_black">Fekete ablakok és párbeszédablakok OLED képernyőkhöz, a kiemelőszín a kapcsolóknál és gomboknál marad</string>
     <string name="keywords_amoled_black">amoled, oled, fekete, sötét, akkumulátor, koromfekete, téma, felületemelés, emelés, árnyalat, szürke, kártya fényereje</string>
     <string name="title_app_style">Alkalmazás stílusa</string>
-    <string name="app_style_classic">Klasszikus</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">Beállítja a Beállítások, a párbeszédablakok és a streamen belüli menük színeit és vezérlőit. Magát a streamet soha nem változtatja.</string>
-    <string name="app_style_classic_description">Semleges szürkék és jelölőnégyzetek, az Artemis megszokott megjelenése</string>
-    <string name="app_style_material_you_description">A te színsémád, kapcsolók és lekerekített szakaszok</string>
     <string name="app_style_scheme">Színséma (Material You)</string>
     <string name="app_style_scheme_named">Színséma: %1$s</string>
     <string name="app_style_apply">Alkalmaz</string>
@@ -364,8 +360,6 @@ Automatikus frissítési értesítésekhez ennek nélkül kövesd az alkalmazás
     <string name="color_picker_preview_card">Kártyán</string>
     <string name="color_picker_contrast">Kontraszt: %1$s az 1-hez sötét kártyán</string>
     <string name="color_picker_dark_note">Ez a szín nagyon sötét. Az alkalmazás olvasható árnyalatra világosítja, ezért az alkalmazásban a kiemelőszín világosabb, mint ez a minta.</string>
-    <string name="preview_setting_microphone">Mikrofon</string>
-    <string name="preview_setting_equalizer">Hangszínszabályzó</string>
     <string name="title_background_policy">Amikor elhagyod a streamet</string>
     <string name="background_policy_disconnect">Kapcsolat bontása</string>
     <string name="background_policy_resume">Megtartás a Legutóbbiak között, folytatás újranyitáskor</string>
@@ -417,7 +411,7 @@ Automatikus frissítési értesítésekhez ennek nélkül kövesd az alkalmazás
     <string name="title_customize_game_menu">Streamen belüli menü</string>
     <string name="summary_customize_game_menu">Válaszd ki a menü stílusát és azt, hogy a Gyorsmenü mely műveleteket mutassa, élő előnézettel</string>
     <string name="game_menu_customize">Menü testreszabása</string>
-    <string name="game_menu_editor_hint">A bekapcsolt műveletek ebben a sorrendben jelennek meg a Gyorsmenüben. Húzd a fogantyút, vagy nyomd hosszan a sort az átrendezéshez. A kikapcsolt műveletek a Speciális menüben maradnak. A szem onnan elrejt egy műveletet, vagy ott megjelenít egy egyéni billentyűt, mert a billentyűk rejtve indulnak. Az előnézeti kapcsoló az egyik vagy másik menüt mutatja. A Kapcsolat bontása és a Kilépés mindig a Munkamenet szakaszban marad.</string>
+    <string name="game_menu_editor_hint">Kapcsold be a gyorsmenü műveleteit. Húzd őket a sorrend módosításához.</string>
     <string name="game_menu_editor_style">Menüstílus</string>
     <string name="game_menu_editor_preview">Előnézet</string>
     <string name="game_menu_section_actions">Műveletek</string>
@@ -512,7 +506,8 @@ Automatikus frissítési értesítésekhez ennek nélkül kövesd az alkalmazás
     <string name="game_menu_customize_quick_bar">Gyorssáv testreszabása</string>
     <string name="title_quick_bar">Gyorssávok</string>
     <string name="summary_quick_bar">Műveletek és billentyűk rögzítése kis gombokként a képernyő bármely pontján, sorokban vagy oszlopokban és váltható készletekben</string>
-    <string name="quick_bar_editor_hint">A gombok soronként töltik ki a rácsot a pozíciójának sarkától kezdve. A zöld gombok be vannak kapcsolva, egy gomb hosszú megnyomása megnyitja a sáv menüjét, a sávok pedig tétlenség esetén elhalványulnak és elrejtőznek (a fenti tétlenség gombbal adható meg). A Kapcsolat bontása és a Kilépés kimarad, hogy egy véletlen koppintás ne tudja befejezni a streamet.</string>
+    <string name="quick_bar_preview_move_hint">A sáv áthelyezéséhez tartsa lenyomva, majd húzza a kívánt helyre.</string>
+    <string name="quick_bar_editor_hint">Tarts nyomva egy gombot a sáv menüjének megnyitásához.</string>
     <string name="quick_bar_set_label">Készlet</string>
     <string name="quick_bar_set_options">Készlet beállításai</string>
     <string name="quick_bar_set_active">%1$s (aktív)</string>
@@ -691,7 +686,7 @@ Automatikus frissítési értesítésekhez ennek nélkül kövesd az alkalmazás
     <string name="title_render_mode_convergence_title">3D konvergencia</string>
     <string name="title_render_mode_convergence_description">Viszonyítás: 50 - kiegyensúlyozott / 0: a képernyő előtt / 100 - a képernyő mögött</string>
     <string name="title_render_mode_balance_shift_title">3D szemegyensúly</string>
-    <string name="title_render_mode_balance_shift_description">Viszonyítás: 50 - mindkét szem 50% dőlésű mélységhatást (távoli/kiugró) kap / 0: bal (100% kiugró) - jobb (100% távoli) / 100 - bal távoli - jobb kiugró // A 100 vagy a 0 adja a legjobb élességet, mert egy pixel mindig eltolás nélkül marad a másik szemen</string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">Viszonyítás: 50 - mindkét szem 50% dőlésű mélységhatást (távoli/kiugró) kap / 0: bal (100% kiugró) - jobb (100% távoli) / 100 - bal távoli - jobb kiugró // A 100 vagy a 0 adja a legjobb élességet, mert egy pixel mindig eltolás nélkül marad a másik szemen</string>
     <string name="title_render_mode_strength_title">3D hatás erőssége</string>
     <string name="title_render_mode_strength_description">Viszonyítás: 50 - magasabb érték erősebb hatás, de megerőltetheti a szemet és természetellenes lehet. Alacsonyabb érték kíméletesebb a szemnek és simább élményt ad.</string>
     <string name="title_touchscreen_mode">Érintőképernyő mód</string>
@@ -1125,4 +1120,16 @@ Automatikus frissítési értesítésekhez ennek nélkül kövesd az alkalmazás
     <string name="editor_discard_changes">Elveti a módosításokat?</string>
     <string name="editor_keep_editing">Szerkesztés folytatása</string>
     <string name="editor_discard">Elvetés</string>
+    <string name="dialog_more_actions">További műveletek</string>
+    <string name="dialog_return">Vissza</string>
+    <string name="game_menu_return_to_stream">Vissza a streamhez</string>
+    <string name="special_keys_brief">Rendezd át a billentyűket, vagy válaszd ki, melyek jelenjenek meg streamelés közben.</string>
+    <string name="remember_floating_menu_position">Menügomb helyének megjegyzése</string>
+    <string name="reset_floating_menu_position">Menügomb helyének visszaállítása</string>
+    <string name="quick_menu_section_layout_title">A gyorsmenü szakaszai</string>
+    <string name="quick_menu_section_layout_summary">Széles táblagépeken rácsnézetben egymás mellett is megjelenhetnek a szakaszok.</string>
+    <string name="quick_menu_sections_stacked">Egymás alatt</string>
+    <string name="quick_menu_sections_side_by_side">Egymás mellett</string>
+    <string name="game_menu_show_floating_button">Lebegő gomb megjelenítése</string>
+    <string name="game_menu_hide_floating_button">Lebegő gomb elrejtése</string>
 </resources>

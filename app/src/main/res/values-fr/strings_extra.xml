@@ -21,7 +21,7 @@
         https://tinyurl.com/artemis-performance\n\n
     </string>
     <string name="email_subject">Artemistics - Journal de performance</string>
-    <string name="email_chooser_title">Envoyer le journal de performance...</string>
+    <string name="email_chooser_title">Envoyer le journal de performance&#8230;</string>
     <string name="toast_no_email_clients">Aucun client e-mail installé.</string>
     <string name="toast_no_logs">Aucune donnée de performance n\'est encore enregistrée.</string>
     <string name="applist_menu_export_launcher">Exporter le fichier de lancement</string>
@@ -304,11 +304,7 @@ Pour des alertes de mise à jour automatiques sans cela, suivez plutôt l\'app a
     <string name="summary_amoled_black">Fenêtres et boîtes de dialogue noires pour les écrans OLED, avec la couleur d\'accent conservée pour les interrupteurs et les boutons</string>
     <string name="keywords_amoled_black">amoled, oled, noir, sombre, batterie, noir profond, thème, élévation des surfaces, teinte, gris, luminosité des cartes</string>
     <string name="title_app_style">Style de l\'app</string>
-    <string name="app_style_classic">Classique</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">Définit les couleurs et les commandes des Réglages, des boîtes de dialogue et des menus en stream. Le stream lui-même ne change jamais.</string>
-    <string name="app_style_classic_description">Gris neutres et cases à cocher, l\'apparence qu\'Artemis a toujours eue</string>
-    <string name="app_style_material_you_description">Votre palette de couleurs, des interrupteurs et des sections arrondies</string>
     <string name="app_style_scheme">Palette de couleurs (Material You)</string>
     <string name="app_style_scheme_named">Palette de couleurs : %1$s</string>
     <string name="app_style_apply">Appliquer</string>
@@ -335,8 +331,6 @@ Pour des alertes de mise à jour automatiques sans cela, suivez plutôt l\'app a
     <string name="color_picker_preview_card">Sur une carte</string>
     <string name="color_picker_contrast">Contraste de %1$s pour 1 sur une carte sombre</string>
     <string name="color_picker_dark_note">Cette couleur est très sombre. L\'app l\'éclaircit pour la rendre lisible, donc l\'accent dans l\'app est plus clair que cet échantillon.</string>
-    <string name="preview_setting_microphone">Micro</string>
-    <string name="preview_setting_equalizer">Égaliseur</string>
     <string name="title_background_policy">Quand vous quittez le stream</string>
     <string name="background_policy_disconnect">Déconnecter</string>
     <string name="background_policy_resume">Garder dans les Récents, reprendre à la réouverture</string>
@@ -388,7 +382,7 @@ Pour des alertes de mise à jour automatiques sans cela, suivez plutôt l\'app a
     <string name="title_customize_game_menu">Menu en stream</string>
     <string name="summary_customize_game_menu">Choisissez le style du menu et les actions affichées par le menu rapide, avec un aperçu en direct</string>
     <string name="game_menu_customize">Personnaliser le menu</string>
-    <string name="game_menu_editor_hint">Les actions activées apparaissent dans le Menu rapide dans cet ordre. Faites glisser la poignée ou appuyez longuement sur une ligne pour réorganiser. Les actions désactivées restent sous Menu avancé. L\'oeil masque une action de là, ou affiche là une touche personnalisée, car les touches sont masquées au départ. Le commutateur d\'aperçu affiche l\'un ou l\'autre menu. Déconnexion et Quitter restent toujours dans la section Session.</string>
+    <string name="game_menu_editor_hint">Activez les actions du menu rapide. Faites-les glisser pour les réorganiser.</string>
     <string name="game_menu_editor_style">Style du menu</string>
     <string name="game_menu_editor_preview">Aperçu</string>
     <string name="game_menu_section_actions">Actions</string>
@@ -408,7 +402,7 @@ Pour des alertes de mise à jour automatiques sans cela, suivez plutôt l\'app a
     <string name="landscape_side_follow">Suivre le capteur</string>
     <string name="landscape_side_normal">Normal</string>
     <string name="landscape_side_reverse">À l\'envers</string>
-    <string name="stream_starting_video">Démarrage de la vidéo...</string>
+    <string name="stream_starting_video">Démarrage de la vidéo&#8230;</string>
     <string name="pip_closed_title">Stream fermé</string>
     <string name="pip_closed_message">La fenêtre picture-in-picture de %1$s sur %2$s a été fermée. Se reconnecter ?</string>
     <string name="pip_closed_not_now">Pas maintenant</string>
@@ -483,7 +477,8 @@ Pour des alertes de mise à jour automatiques sans cela, suivez plutôt l\'app a
     <string name="game_menu_customize_quick_bar">Personnaliser la barre d\'actions rapides</string>
     <string name="title_quick_bar">Barres d\'actions rapides</string>
     <string name="summary_quick_bar">Épinglez des actions et des touches en petits boutons n\'importe où à l\'écran, en lignes ou en colonnes et en ensembles commutables</string>
-    <string name="quick_bar_editor_hint">Les boutons remplissent la grille ligne par ligne à partir du coin de sa position. Les boutons verts sont activés, un appui long sur un bouton ouvre le menu de sa barre, et les barres s\'atténuent et se masquent en cas d\'inactivité (réglable avec le bouton d\'inactivité ci-dessus). Déconnexion et Quitter sont exclus, afin qu\'un toucher accidentel ne puisse pas mettre fin au flux.</string>
+    <string name="quick_bar_preview_move_hint">Appuyez longuement sur une barre et faites-la glisser pour la déplacer.</string>
+    <string name="quick_bar_editor_hint">Maintenez un bouton pour ouvrir le menu de sa barre.</string>
     <string name="quick_bar_set_label">Ensemble</string>
     <string name="quick_bar_set_options">Options de l\'ensemble</string>
     <string name="quick_bar_set_active">%1$s (actif)</string>
@@ -588,7 +583,7 @@ Pour des alertes de mise à jour automatiques sans cela, suivez plutôt l\'app a
     <string name="title_render_mode_convergence_title">Convergence 3D</string>
     <string name="title_render_mode_convergence_description">Référence : 50 - Équilibré / 0 : devant l\'écran / 100 - derrière l\'écran</string>
     <string name="title_render_mode_balance_shift_title">Équilibre des yeux en 3D</string>
-    <string name="title_render_mode_balance_shift_description">Référence : 50 - Les deux yeux partagent 50 % de l\'effet de profondeur éloigné/en relief / 0 : gauche (100 % relief) - droite (100 % éloigné) / 100 - gauche éloigné - droite relief // 100 ou 0 offrent la meilleure netteté car un pixel existe toujours non décalé sur l\'autre oeil </string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">Référence : 50 - Les deux yeux partagent 50 % de l\'effet de profondeur éloigné/en relief / 0 : gauche (100 % relief) - droite (100 % éloigné) / 100 - gauche éloigné - droite relief // 100 ou 0 offrent la meilleure netteté car un pixel existe toujours non décalé sur l\'autre oeil </string>
     <string name="title_render_mode_strength_title">Intensité de l\'effet 3D</string>
     <string name="title_render_mode_strength_description">Référence : 50 - Plus élevé, plus d\'effet, mais risque de fatigue oculaire et d\'effet peu naturel. Plus bas, plus doux pour les yeux et expérience plus fluide.</string>
     <string name="summary_render_mode">2D par défaut ou 3D SBS. La 3D double simplement votre largeur et ajoute l\'effet automatiquement, sans aucune configuration. Conversion 2D vers 3D par IA </string>
@@ -821,4 +816,16 @@ Pour des alertes de mise à jour automatiques sans cela, suivez plutôt l\'app a
     <string name="editor_discard_changes">Ignorer les modifications ?</string>
     <string name="editor_keep_editing">Continuer la modification</string>
     <string name="editor_discard">Ignorer</string>
+    <string name="dialog_more_actions">Plus d’actions</string>
+    <string name="dialog_return">Retour</string>
+    <string name="game_menu_return_to_stream">Reprendre le stream</string>
+    <string name="special_keys_brief">Réorganisez les touches ou choisissez celles qui s’affichent pendant le stream.</string>
+    <string name="remember_floating_menu_position">Mémoriser la position du bouton de menu</string>
+    <string name="reset_floating_menu_position">Réinitialiser la position du bouton de menu</string>
+    <string name="quick_menu_section_layout_title">Sections du menu rapide</string>
+    <string name="quick_menu_section_layout_summary">Le mode Grille permet de disposer les sections côte à côte sur les tablettes larges.</string>
+    <string name="quick_menu_sections_stacked">Les unes sous les autres</string>
+    <string name="quick_menu_sections_side_by_side">Côte à côte</string>
+    <string name="game_menu_show_floating_button">Afficher le bouton flottant</string>
+    <string name="game_menu_hide_floating_button">Masquer le bouton flottant</string>
 </resources>

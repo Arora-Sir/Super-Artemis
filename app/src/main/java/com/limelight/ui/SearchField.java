@@ -7,6 +7,8 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 
+import androidx.appcompat.widget.AppCompatEditText;
+
 import com.limelight.R;
 
 import java.util.Locale;
@@ -23,7 +25,7 @@ public final class SearchField {
     }
 
     static EditText create(Context context, Consumer<String> onQuery, Runnable onBack) {
-        EditText field = new EditText(context) {
+        EditText field = new AppCompatEditText(context) {
             // NOTE: Back first hides the keyboard, and the field gives up focus then, so anything hidden while typing comes back.
             @Override
             public boolean onKeyPreIme(int keyCode, android.view.KeyEvent event) {

@@ -105,7 +105,8 @@ public class GameMenuEditorTest {
         }
         assertFalse(labels.contains(res.getString(StreamActionRegistry.find(StreamActionRegistry.ID_ZOOM).nameRes)));
         assertFalse(labels.contains(res.getString(StreamActionRegistry.find(StreamActionRegistry.ID_ROTATE_SCREEN).nameRes)));
-        assertTrue(labels.contains(res.getString(R.string.game_menu_back_to_quick_menu)));
+        assertFalse(labels.contains(res.getString(R.string.game_menu_back_to_quick_menu)));
+        assertFalse(labels.contains(res.getString(R.string.game_menu_cancel)));
     }
 
     @Test
@@ -155,9 +156,9 @@ public class GameMenuEditorTest {
                 "#" + res.getString(R.string.game_menu_section_menu),
                 res.getString(R.string.game_menu_advanced),
                 res.getString(R.string.game_menu_customize),
-                res.getString(R.string.game_menu_settings),
-                res.getString(R.string.game_menu_customize_quick_bar),
-                res.getString(R.string.game_menu_cancel)), labels);
+                res.getString(R.string.game_menu_toggle_floating_button),
+                res.getString(R.string.reset_floating_menu_position),
+                res.getString(R.string.game_menu_customize_quick_bar)), labels);
     }
 
     @Test

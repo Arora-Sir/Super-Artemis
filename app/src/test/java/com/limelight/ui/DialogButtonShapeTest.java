@@ -21,24 +21,24 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
 // NOTE: Material 3 text buttons are fully rounded. The platform borderless button pressed and focused as a sharp box (seen on the Reconnect dialog).
-// NOTE: This builds the stream's dialogs the way the stream does, through ThemedDialogs, in both app styles, and checks every button has the rounded ripple.
+// NOTE: This builds the stream's dialogs the way the stream does, through ThemedDialogs, in standard and AMOLED Material, and checks every button has the rounded ripple.
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33, shadows = {ShadowMoonBridge.class})
 public class DialogButtonShapeTest {
-    private static AppCompatActivity activity(boolean materialYou) {
+    private static AppCompatActivity activity(boolean amoled) {
         org.robolectric.android.controller.ActivityController<AppCompatActivity> controller = Robolectric.buildActivity(AppCompatActivity.class);
         AppCompatActivity activity = controller.get();
-        activity.setTheme(materialYou ? R.style.AppTheme_MaterialYou : R.style.AppTheme);
-        if (!materialYou) {
-            activity.getTheme().applyStyle(R.style.ThemeOverlay_SuperArtemis_Classic, true);
+        activity.setTheme(R.style.AppTheme_MaterialYou);
+        if (amoled) {
+            activity.getTheme().applyStyle(R.style.ThemeOverlay_SuperArtemis_Amoled, true);
         }
         return controller.setup().get();
     }
 
     @Test
     public void streamDialogButtonsUseTheRoundedRipple() {
-        for (boolean materialYou : new boolean[] {false, true}) {
-            AppCompatActivity activity = activity(materialYou);
+        for (boolean amoled : new boolean[] {false, true}) {
+            AppCompatActivity activity = activity(amoled);
             AlertDialog dialog = ThemedDialogs.builder(activity)
                     .setTitle("Connection Terminated")
                     .setMessage("The connection was terminated.")
@@ -52,7 +52,7 @@ public class DialogButtonShapeTest {
                 Button button = dialog.getButton(which);
                 assertNotNull(button);
                 Drawable background = button.getBackground();
-                assertTrue("button " + which + " style " + materialYou + " has " + background, background instanceof RippleDrawable);
+                assertTrue("button " + which + " style " + amoled + " has " + background, background instanceof RippleDrawable);
                 assertTrue(expected instanceof RippleDrawable);
                 Drawable mask = ((RippleDrawable) background).findDrawableByLayerId(android.R.id.mask);
                 assertTrue("button " + which + " mask " + mask, mask instanceof android.graphics.drawable.GradientDrawable);

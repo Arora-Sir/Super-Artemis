@@ -21,6 +21,11 @@ import java.util.Set;
 public final class GameMenuLayout {
     public static final String PREF_QUICK_ITEMS = "game_menu_quick_items";
     public static final String PREF_STYLE = "list_game_menu_style";
+    public static final String PREF_QUICK_SECTION_LAYOUT = "list_quick_menu_section_layout";
+
+    public static boolean wantsSideBySideSections(SharedPreferences prefs) {
+        return "side_by_side".equals(prefs.getString(PREF_QUICK_SECTION_LAYOUT, "stacked"));
+    }
     // Actions left out of the Advanced Menu. Gestures and quick-action bars can still run them.
     public static final String PREF_HIDDEN_ITEMS = "game_menu_hidden_items";
     // NOTE: Custom keys listed in the Advanced Menu. A key is left out until its eye is switched on, because a user can have dozens of keys.
@@ -51,10 +56,16 @@ public final class GameMenuLayout {
     public static List<StreamAction> configurableActions() {
         List<StreamAction> actions = new ArrayList<>();
         for (StreamAction action : StreamActionRegistry.ALL) {
-            if (!action.destructive) {
+            if (isConfigurable(action.id)) {
                 actions.add(action);
             }
         }
+        return actions;
+    }
+
+    public static List<StreamAction> barActions() {
+        List<StreamAction> actions = configurableActions();
+        actions.add(StreamActionRegistry.find(StreamActionRegistry.ID_OPEN_QUICK_MENU));
         return actions;
     }
 
@@ -71,12 +82,13 @@ public final class GameMenuLayout {
     }
 
     public static boolean isMenuNavigation(String id) {
-        return StreamActionRegistry.ID_SETTINGS.equals(id);
+        return StreamActionRegistry.ID_SETTINGS.equals(id)
+                || StreamActionRegistry.ID_TOGGLE_FLOATING_BUTTON.equals(id);
     }
 
     public static boolean isConfigurable(String id) {
         StreamAction action = StreamActionRegistry.find(id);
-        return action != null && !action.destructive;
+        return action != null && !action.destructive && !StreamActionRegistry.ID_OPEN_QUICK_MENU.equals(id);
     }
 
     public static String keyItem(String keyId) {

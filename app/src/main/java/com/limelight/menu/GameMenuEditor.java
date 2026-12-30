@@ -210,9 +210,9 @@ public final class GameMenuEditor {
         List<MenuEntry> navigation = new ArrayList<>();
         navigation.add(new MenuEntry(res.getString(R.string.game_menu_advanced), R.drawable.ic_gm_more, false, false, null));
         navigation.add(new MenuEntry(res.getString(R.string.game_menu_customize), R.drawable.ic_gm_customize_menu, false, false, null));
-        navigation.add(new MenuEntry(res.getString(R.string.game_menu_settings), R.drawable.ic_ck_settings, false, false, null));
+        navigation.add(new MenuEntry(res.getString(R.string.game_menu_toggle_floating_button), R.drawable.ic_gm_toggle_floating_button, false, false, null));
+        navigation.add(new MenuEntry(res.getString(R.string.reset_floating_menu_position), R.drawable.ic_gm_toggle_floating_button, false, false, null));
         navigation.add(new MenuEntry(res.getString(R.string.game_menu_customize_quick_bar), R.drawable.ic_gm_toggle_floating_button, false, false, null));
-        navigation.add(new MenuEntry(res.getString(R.string.game_menu_cancel), R.drawable.ic_gm_cancel, false, false, null));
 
         java.util.Map<String, List<MenuEntry>> sections = new java.util.HashMap<>();
         sections.put(GameMenuLayout.SECTION_ACTIONS, actions);
@@ -236,8 +236,6 @@ public final class GameMenuEditor {
         List<MenuEntry> navigation = new ArrayList<>();
         navigation.add(new MenuEntry(res.getString(R.string.game_menu_customize), R.drawable.ic_gm_customize_menu, false, false, null));
         navigation.add(new MenuEntry(res.getString(R.string.game_menu_customize_quick_bar), R.drawable.ic_gm_toggle_floating_button, false, false, null));
-        navigation.add(new MenuEntry(res.getString(R.string.game_menu_back_to_quick_menu), R.drawable.ic_gm_back, false, false, null));
-        navigation.add(new MenuEntry(res.getString(R.string.game_menu_cancel), R.drawable.ic_gm_cancel, false, false, null));
         return new MenuSections(res)
                 .add(R.string.game_menu_section_actions, actions)
                 .add(R.string.game_menu_section_menu, navigation)
@@ -262,6 +260,14 @@ public final class GameMenuEditor {
             return GameMenuLayout.STYLE_COMPACT;
         }
         return GameMenuLayout.STYLE_LIST;
+    }
+
+    private static boolean usesWidePreview(Context context, SharedPreferences prefs, String style,
+                                           View preview, boolean showAdvanced) {
+        return !showAdvanced && GameMenuLayout.wantsSideBySideSections(prefs)
+                && GameMenuRenderer.supportsWideSections(context.getResources().getConfiguration(), style)
+                && preview.getWidth() - preview.getPaddingLeft() - preview.getPaddingRight()
+                        >= 520 * context.getResources().getDisplayMetrics().density * PREVIEW_SCALE;
     }
 
     public static void show(Context context, SharedPreferences prefs, Runnable onChanged) {
@@ -321,7 +327,7 @@ public final class GameMenuEditor {
         listColumn.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, listHeight));
         listContainer.addView(listColumn, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        final RecyclerView[] preview = new RecyclerView[1];
+        final View[] preview = new View[1];
         // NOTE: The preview shows the Quick Menu or the Advanced Menu, whichever segment is selected.
         final boolean[] showAdvanced = {false};
         final java.util.function.Supplier<List<MenuEntry>> previewEntries = () -> showAdvanced[0]
@@ -329,15 +335,34 @@ public final class GameMenuEditor {
                 : buildPreview(res, rows, sectionOrder);
         // NOTE: The preview is drawn at 62 percent and sits in a taller box, so most of the menu is visible at once instead of its first section only.
         final int previewHeight = shortScreen ? (int) (200 * metrics.density) : twoPane ? paneHeight : (int) (metrics.heightPixels * 0.34f);
-        // The renderer fixes its style when created, so a style change rebuilds the preview view
-        final Runnable rebuildPreview = () -> {
-            previewContainer.removeAllViews();
-            preview[0] = GameMenuRenderer.create(dialogContext, style[0], null);
-            ScaledPreview.show(previewContainer, preview[0], previewHeight, PREVIEW_SCALE);
-            GameMenuRenderer.setEntries(preview[0], previewEntries.get());
+        final Runnable bindPreview = () -> {
+            if (preview[0] instanceof GameMenuRenderer.WideSections) {
+                ((GameMenuRenderer.WideSections) preview[0]).setEntries(previewEntries.get());
+            } else {
+                GameMenuRenderer.setEntries((RecyclerView) preview[0], previewEntries.get());
+            }
         };
-        final Runnable refreshPreview = () -> GameMenuRenderer.setEntries(preview[0], previewEntries.get());
+        // The renderer fixes its style when created, so a style change rebuilds the preview view.
+        final Runnable rebuildPreview = () -> {
+            preview[0] = usesWidePreview(dialogContext, prefs, style[0], previewContainer, showAdvanced[0]) ? new GameMenuRenderer.WideSections(dialogContext, null)
+                    : GameMenuRenderer.create(dialogContext, style[0], null);
+            ScaledPreview.show(previewContainer, preview[0], previewHeight, PREVIEW_SCALE);
+            bindPreview.run();
+        };
+        final Runnable refreshPreview = () -> {
+            if ((preview[0] instanceof GameMenuRenderer.WideSections) != usesWidePreview(dialogContext, prefs, style[0], previewContainer, showAdvanced[0])) {
+                rebuildPreview.run();
+            } else {
+                bindPreview.run();
+            }
+        };
         rebuildPreview.run();
+        previewContainer.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (right - left != oldRight - oldLeft
+                    && (preview[0] instanceof GameMenuRenderer.WideSections) != usesWidePreview(dialogContext, prefs, style[0], previewContainer, showAdvanced[0])) {
+                rebuildPreview.run();
+            }
+        });
 
         LinearLayout sectionsColumn = new LinearLayout(dialogContext);
         sectionsColumn.setOrientation(LinearLayout.VERTICAL);
@@ -473,7 +498,7 @@ public final class GameMenuEditor {
             refreshPreview.run();
         }));
 
-        search.addAction(R.drawable.ic_sa_restart_alt, R.string.game_menu_editor_reset, () -> {
+        search.addReset(R.string.game_menu_editor_reset, () -> {
             rows.clear();
             rows.addAll(buildRows(context, GameMenuLayout.DEFAULT_QUICK_ITEMS, SpecialKeys.visible(context)));
             sectionOrder.clear();
@@ -517,8 +542,8 @@ public final class GameMenuEditor {
             page.addView(body);
             content = page;
         }
-        builder.setCustomTitle(Dialogs.compactTitle(dialogContext, R.drawable.ic_gm_customize_menu, context.getString(R.string.title_customize_game_menu)))
-                .setView(search.withContent(content))
+        builder.setCustomTitle(search.compactHeader(R.drawable.ic_gm_customize_menu, context.getString(R.string.title_customize_game_menu)))
+                .setView(content)
                 .setPositiveButton(R.string.game_menu_editor_save, (dialog, which) -> {
                     List<String> ids = new ArrayList<>();
                     List<String> hiddenIds = new ArrayList<>();

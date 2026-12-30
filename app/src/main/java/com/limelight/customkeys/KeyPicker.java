@@ -1,4 +1,5 @@
 package com.limelight.customkeys;
+import androidx.appcompat.content.res.AppCompatResources;
 
 import android.content.Context;
 import android.graphics.drawable.Drawable;
@@ -39,7 +40,7 @@ public final class KeyPicker {
         Button button = new Button(context, null, 0, R.style.Widget_SuperArtemis_Button_Tonal);
         button.setText(R.string.key_picker_add);
         button.setGravity(Gravity.CENTER);
-        Drawable icon = context.getDrawable(R.drawable.ic_gm_add);
+        Drawable icon = AppCompatResources.getDrawable(context, R.drawable.ic_gm_add);
         if (icon != null) {
             int size = (int) Dialogs.dp(context, 18);
             icon.setBounds(0, 0, size, size);

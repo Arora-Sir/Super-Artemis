@@ -43,7 +43,7 @@
         https://tinyurl.com/artemis-performance\n\n
     </string>
     <string name="email_subject">Artemistics - ytelseslogg</string>
-    <string name="email_chooser_title">Send ytelseslogg...</string>
+    <string name="email_chooser_title">Send ytelseslogg&#8230;</string>
     <string name="toast_no_email_clients">Ingen e-postklienter er installert.</string>
     <string name="toast_no_logs">Det er ikke lagret noen ytelsesdata ennå.</string>
     <string name="applist_menu_start_vdisplay">Start på virtuell skjerm</string>
@@ -57,7 +57,7 @@
     <string name="title_seekbar_metered_bitrate">Videobitrate på målte nettverk</string>
     <string name="summary_seekbar_metered_bitrate">Høy bitrate bruker mer data, lavere bitrate gir jevnere avspilling på målte nettverk.\nSett til 0 for ¼ av bitrate-innstillingene ovenfor.</string>
     <string name="title_resolution_scale_factor">Oppløsningsskalering</string>
-    <string name="summary_resolution_scale_factor">Oppløsningen på den virtuelle skjermen som serveren ber om, ganges med denne faktoren. Strømmeoppløsningen påvirkes ikke.\nF.eks. gjør 120 % at 2000x1000 blir 2400x1200.\nEn høyere skaleringsfaktor gir bedre bildekvalitet i enkelte spill.\nKrever at Apollo brukes.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">Oppløsningen på den virtuelle skjermen som serveren ber om, ganges med denne faktoren. Strømmeoppløsningen påvirkes ikke.\nF.eks. gjør 120 % at 2000x1000 blir 2400x1200.\nEn høyere skaleringsfaktor gir bedre bildekvalitet i enkelte spill.\nKrever at Apollo brukes.</string>
     <string name="resolution_prefix_native_landscape">(Liggende)</string>
     <string name="resolution_prefix_native_portrait">(Stående)</string>
     <string name="resolution_prefix_custom">Egendefinert</string>
@@ -319,11 +319,7 @@ For automatiske oppdateringsvarsler uten dette kan du følge appen med Obtainium
     <string name="summary_amoled_black">Svarte vinduer og dialoger for OLED-skjermer, med aksentfargen beholdt for brytere og knapper</string>
     <string name="keywords_amoled_black">amoled, oled, svart, mørk, batteri, kullsvart, tema, overflateløft, løft, fargetone, grå, kortlysstyrke</string>
     <string name="title_app_style">Appstil</string>
-    <string name="app_style_classic">Klassisk</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">Angir farger og kontroller i Innstillinger, dialoger og menyene i strømmen. Selve strømmen endres aldri.</string>
-    <string name="app_style_classic_description">Nøytrale grånyanser og avkrysningsbokser, utseendet Artemis alltid har hatt</string>
-    <string name="app_style_material_you_description">Ditt fargevalg, brytere og avrundede seksjoner</string>
     <string name="app_style_scheme">Fargevalg (Material You)</string>
     <string name="app_style_scheme_named">Fargevalg: %1$s</string>
     <string name="app_style_apply">Bruk</string>
@@ -350,8 +346,6 @@ For automatiske oppdateringsvarsler uten dette kan du følge appen med Obtainium
     <string name="color_picker_preview_card">På et kort</string>
     <string name="color_picker_contrast">Kontrast %1$s til 1 på et mørkt kort</string>
     <string name="color_picker_dark_note">Denne fargen er veldig mørk. Appen løfter den til en lesbar tone, så aksenten i appen er lysere enn denne fargeprøven.</string>
-    <string name="preview_setting_microphone">Mikrofon</string>
-    <string name="preview_setting_equalizer">Ekvalisator</string>
     <string name="title_background_policy">Når du forlater strømmen</string>
     <string name="background_policy_disconnect">Koble fra</string>
     <string name="background_policy_resume">Behold i Nylige, gjenoppta når appen åpnes igjen</string>
@@ -403,7 +397,7 @@ For automatiske oppdateringsvarsler uten dette kan du følge appen med Obtainium
     <string name="title_customize_game_menu">Meny i strømmen</string>
     <string name="summary_customize_game_menu">Velg menystil og hvilke handlinger hurtigmenyen viser, med live forhåndsvisning</string>
     <string name="game_menu_customize">Tilpass menyen</string>
-    <string name="game_menu_editor_hint">Påslåtte handlinger vises i Hurtigmeny i denne rekkefølgen. Dra i håndtaket eller trykk lenge på en rad for å endre rekkefølgen. Avslåtte handlinger blir værende under Avansert meny. Øyet skjuler en handling derfra, eller viser en egendefinert tast der, fordi taster starter skjult. Forhåndsvisningsbryteren viser den ene eller andre menyen. Koble fra og Avslutt blir alltid i Økt-delen.</string>
+    <string name="game_menu_editor_hint">Slå på handlinger for hurtigmenyen. Dra for å endre rekkefølgen.</string>
     <string name="game_menu_editor_style">Menystil</string>
     <string name="game_menu_editor_preview">Forhåndsvisning</string>
     <string name="game_menu_section_actions">Handlinger</string>
@@ -498,7 +492,8 @@ For automatiske oppdateringsvarsler uten dette kan du følge appen med Obtainium
     <string name="game_menu_customize_quick_bar">Tilpass hurtigfelt</string>
     <string name="title_quick_bar">Hurtigfelt</string>
     <string name="summary_quick_bar">Fest handlinger og taster som små knapper hvor som helst på skjermen, i rader eller kolonner og sett du kan bytte mellom</string>
-    <string name="quick_bar_editor_hint">Knappene fyller rutenettet rad for rad fra hjørnet av posisjonen. Grønne knapper er slått på, et langt trykk på en knapp åpner menyen til linjen, og linjene dimmes og skjules når de er inaktive (angis med inaktivitetsknappen ovenfor). Koble fra og Avslutt er utelatt, slik at et utilsiktet trykk ikke kan avslutte strømmen.</string>
+    <string name="quick_bar_preview_move_hint">Hold inne og dra en linje for å flytte den.</string>
+    <string name="quick_bar_editor_hint">Hold inne en knapp for å åpne menyen for linjen.</string>
     <string name="quick_bar_set_label">Sett</string>
     <string name="quick_bar_set_options">Settalternativer</string>
     <string name="quick_bar_set_active">%1$s (aktivt)</string>
@@ -719,7 +714,7 @@ For automatiske oppdateringsvarsler uten dette kan du følge appen med Obtainium
     <string name="title_render_mode_convergence_title">3D-konvergens</string>
     <string name="title_render_mode_convergence_description">Referanse: 50 - balansert / 0: foran skjermen / 100 - bak skjermen</string>
     <string name="title_render_mode_balance_shift_title">3D-øyebalanse</string>
-    <string name="title_render_mode_balance_shift_description">Referanse: 50 - begge øynene deler 50% dybdeeffekt for langt/fram / 0: venstre (100 prosent fram) - høyre (100 prosent langt) / 100 - venstre langt - høyre fram // 100 eller 0 gir best skarphet, siden én piksel alltid finnes uforskjøvet på det andre øyet </string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">Referanse: 50 - begge øynene deler 50% dybdeeffekt for langt/fram / 0: venstre (100 prosent fram) - høyre (100 prosent langt) / 100 - venstre langt - høyre fram // 100 eller 0 gir best skarphet, siden én piksel alltid finnes uforskjøvet på det andre øyet </string>
     <string name="title_render_mode_strength_title">Styrke på 3D-effekt</string>
     <string name="title_render_mode_strength_description">Referanse: 50 - høyere gir mer effekt, men kan anstrenge øynene og virke unaturlig. Lavere er skånsommere for øynene og gir en jevnere opplevelse.</string>
     <string name="title_touchscreen_mode">Berøringsskjermmodus</string>
@@ -1177,4 +1172,16 @@ For automatiske oppdateringsvarsler uten dette kan du følge appen med Obtainium
     <string name="editor_discard_changes">Forkaste endringene?</string>
     <string name="editor_keep_editing">Fortsett å redigere</string>
     <string name="editor_discard">Forkast</string>
+    <string name="dialog_more_actions">Flere handlinger</string>
+    <string name="dialog_return">Tilbake</string>
+    <string name="game_menu_return_to_stream">Tilbake til strømmingen</string>
+    <string name="special_keys_brief">Endre rekkefølgen på tastene eller velg hvilke som vises under strømming.</string>
+    <string name="remember_floating_menu_position">Husk plasseringen av menyknappen</string>
+    <string name="reset_floating_menu_position">Tilbakestill plasseringen av menyknappen</string>
+    <string name="quick_menu_section_layout_title">Deler i hurtigmenyen</string>
+    <string name="quick_menu_section_layout_summary">På brede nettbrett kan delene stå side om side i rutenettvisning.</string>
+    <string name="quick_menu_sections_stacked">Under hverandre</string>
+    <string name="quick_menu_sections_side_by_side">Side om side</string>
+    <string name="game_menu_show_floating_button">Vis flytende knapp</string>
+    <string name="game_menu_hide_floating_button">Skjul flytende knapp</string>
 </resources>

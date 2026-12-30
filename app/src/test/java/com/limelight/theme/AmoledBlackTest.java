@@ -26,7 +26,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 
-// NOTE: Pure black is a switch on top of either style. Windows and dialogs are #000000, and text, cards and accents keep readable contrast on it.
+// NOTE: Pure black is a switch on top of Material. Windows and dialogs are #000000, and text, cards and accents keep readable contrast on it.
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33, shadows = {ShadowMoonBridge.class})
 public class AmoledBlackTest {
@@ -41,19 +41,13 @@ public class AmoledBlackTest {
     }
 
     // NOTE: Robolectric cannot load the dynamic color resources overlay, so Material You gets its theme and the pure black overlay the way ThemeManager.apply adds them.
-    private AppCompatActivity themed(String style, boolean amoled) {
-        ThemeManager.choose(context, style, ThemeManager.SCHEME_WALLPAPER);
+    private AppCompatActivity themed(boolean amoled) {
         prefs.edit().putBoolean(ThemeManager.PREF_AMOLED, amoled).commit();
         ActivityController<AppCompatActivity> controller = Robolectric.buildActivity(AppCompatActivity.class);
         AppCompatActivity activity = controller.get();
-        if (ThemeManager.MATERIAL_YOU.equals(style)) {
-            activity.setTheme(R.style.AppTheme_MaterialYou);
-            if (amoled) {
-                activity.getTheme().applyStyle(R.style.ThemeOverlay_SuperArtemis_Amoled, true);
-            }
-        }
-        else {
-            ThemeManager.apply(activity);
+        activity.setTheme(R.style.AppTheme_MaterialYou);
+        if (amoled) {
+            activity.getTheme().applyStyle(ThemeManager.amoledOverlay(ThemeManager.amoledLift(activity)), true);
         }
         return controller.setup().get();
     }
@@ -64,44 +58,36 @@ public class AmoledBlackTest {
 
     @Test
     public void offByDefaultAndDialogsKeepTheirContainerColor() {
-        AppCompatActivity activity = themed(ThemeManager.MATERIAL_YOU, false);
+        AppCompatActivity activity = themed(false);
         assertFalse(ThemeManager.isAmoled(activity));
         assertNotEquals(Color.BLACK, Dialogs.color(activity, R.attr.saDialogSurface));
     }
 
     @Test
-    public void windowsAndDialogsAreBlackInBothStyles() {
-        AppCompatActivity my = themed(ThemeManager.MATERIAL_YOU, true);
+    public void windowsAndDialogsArePureBlack() {
+        AppCompatActivity my = themed(true);
         assertEquals(Color.BLACK, Dialogs.color(my, R.attr.saDialogSurface));
         assertEquals(Color.BLACK, Dialogs.color(my, R.attr.saBackground));
-        AppCompatActivity classic = themed(ThemeManager.CLASSIC, true);
-        assertEquals(Color.BLACK, Dialogs.color(classic, R.attr.saDialogSurface));
-        assertEquals(Color.BLACK, Dialogs.color(classic, R.attr.saBackground));
     }
 
     @Test
     public void textCardsAndAccentsStayReadableOnBlack() {
-        for (String style : new String[] {ThemeManager.CLASSIC, ThemeManager.MATERIAL_YOU}) {
-            {
-                AppCompatActivity activity = themed(style, true);
-                String where = style;
-                int black = Dialogs.color(activity, R.attr.saDialogSurface);
-                assertTrue("text on black " + where, contrast(Dialogs.color(activity, R.attr.saOnSurface), black) >= 7);
-                assertTrue("secondary text on black " + where, contrast(Dialogs.color(activity, R.attr.saOnSurfaceVariant), black) >= 4.5);
-                assertTrue("accent on black " + where, contrast(Dialogs.color(activity, R.attr.saPrimary), black) >= 3);
-                int card = Dialogs.color(activity, R.attr.saSurfaceContainerHighest);
-                assertTrue("text on a card " + where, contrast(Dialogs.color(activity, R.attr.saOnSurface), card) >= 7);
-                assertNotEquals("A card is told apart from the dialog " + where, black, card);
-                assertTrue("tonal button label " + where, contrast(Dialogs.color(activity, R.attr.saOnSecondaryContainer),
-                        Dialogs.color(activity, R.attr.saSecondaryContainer)) >= 4.5);
-                assertTrue("dialog edge is visible " + where, Color.alpha(Dialogs.color(activity, R.attr.saDialogStroke)) > 0);
-            }
-        }
+        AppCompatActivity activity = themed(true);
+        int black = Dialogs.color(activity, R.attr.saDialogSurface);
+        assertTrue("text on black", contrast(Dialogs.color(activity, R.attr.saOnSurface), black) >= 7);
+        assertTrue("secondary text on black", contrast(Dialogs.color(activity, R.attr.saOnSurfaceVariant), black) >= 4.5);
+        assertTrue("accent on black", contrast(Dialogs.color(activity, R.attr.saPrimary), black) >= 3);
+        int card = Dialogs.color(activity, R.attr.saSurfaceContainerHighest);
+        assertTrue("text on a card", contrast(Dialogs.color(activity, R.attr.saOnSurface), card) >= 7);
+        assertNotEquals("A card is told apart from the dialog", black, card);
+        assertTrue("tonal button label", contrast(Dialogs.color(activity, R.attr.saOnSecondaryContainer),
+                Dialogs.color(activity, R.attr.saSecondaryContainer)) >= 4.5);
+        assertTrue("dialog edge is visible", Color.alpha(Dialogs.color(activity, R.attr.saDialogStroke)) > 0);
     }
 
     @Test
     public void switchingItRebuildsOpenScreens() {
-        ThemeManager.choose(context, ThemeManager.MATERIAL_YOU, "blue");
+        ThemeManager.chooseScheme(context, "blue");
         String applied = ThemeManager.MATERIAL_YOU + ":blue";
         assertFalse(ThemeManager.needsRecreate(context, applied));
         prefs.edit().putBoolean(ThemeManager.PREF_AMOLED, true).commit();
@@ -113,7 +99,7 @@ public class AmoledBlackTest {
     public void everyLiftLevelPaintsItsOwnGreys() {
         for (int level = 0; level < AmoledLadder.LEVELS; level++) {
             prefs.edit().putInt(ThemeManager.PREF_AMOLED_LIFT, level).commit();
-            AppCompatActivity activity = themed(ThemeManager.CLASSIC, true);
+            AppCompatActivity activity = themed(true);
             assertEquals("page at level " + level, Color.BLACK, Dialogs.color(activity, R.attr.saBackground));
             assertEquals("card at level " + level, AmoledLadder.container(level), Dialogs.color(activity, R.attr.saSurfaceContainer));
             assertEquals("field at level " + level, AmoledLadder.high(level), Dialogs.color(activity, R.attr.saSurfaceContainerHigh));
@@ -124,8 +110,8 @@ public class AmoledBlackTest {
     @Test
     public void aNewLiftLevelRebuildsOpenScreens() {
         prefs.edit().putBoolean(ThemeManager.PREF_AMOLED, true).commit();
-        ThemeManager.choose(context, ThemeManager.CLASSIC, ThemeManager.SCHEME_WALLPAPER);
-        String applied = ThemeManager.CLASSIC + ":amoled" + ThemeManager.amoledLift(context);
+        ThemeManager.chooseScheme(context, ThemeManager.SCHEME_WALLPAPER);
+        String applied = ThemeManager.MATERIAL_YOU + ":wallpaper:amoled" + ThemeManager.amoledLift(context);
         assertFalse(ThemeManager.needsRecreate(context, applied));
         ThemeManager.setAmoledLift(context, 9);
         assertTrue(ThemeManager.needsRecreate(context, applied));
@@ -133,7 +119,7 @@ public class AmoledBlackTest {
 
     @Test
     public void dialogsOverTheStreamFollowIt() {
-        ThemeManager.choose(context, ThemeManager.CLASSIC, ThemeManager.SCHEME_WALLPAPER);
+        ThemeManager.chooseScheme(context, ThemeManager.SCHEME_WALLPAPER);
         prefs.edit().putBoolean(ThemeManager.PREF_AMOLED, true).commit();
         Context dialog = ThemeManager.dialogContext(context);
         assertEquals(Color.BLACK, Dialogs.color(dialog, R.attr.saDialogSurface));

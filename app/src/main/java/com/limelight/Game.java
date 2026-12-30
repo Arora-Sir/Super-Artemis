@@ -366,6 +366,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public boolean allowChangeMouseMode = true;
     private boolean onExternelDisplay = false;
     private ImageButton floatingMenuButton;
+    private com.limelight.menu.FloatingMenuPlacement floatingMenuPlacement;
     private QuickActionBar quickActionBar;
     private GestureDispatcher gestureDispatcher;
     // Runs special keys made of several steps, created on first use
@@ -380,10 +381,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     // Set while this app opens one of its own screens over the stream, cleared when the stream is back in front
     private boolean openingOwnScreen;
     private ImageButton overlayToggleButton;
-    private float floatingButtonDX, floatingButtonDY;
-    private boolean isButtonMoving = false;
     private static final float CLICK_ACTION_THRESHOLD = 5;
-    private float floatingButtonStartX, floatingButtonStartY;
 
     // Zoom button drag state
     private float zoomButtonDX, zoomButtonDY;
@@ -1097,57 +1095,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         closeExternalDisplayControl();
     }
 
-    @SuppressLint("ClickableViewAccessibility")
     private void initFloatingButton() {
-        // Touch listener for drag and click
         if (floatingMenuButton != null) {
-            floatingMenuButton.setOnTouchListener((view, event) -> {
-                switch (event.getAction()) {
-                    case MotionEvent.ACTION_DOWN:
-                        floatingButtonStartX = event.getRawX();
-                        floatingButtonStartY = event.getRawY();
-                        floatingButtonDX = view.getX() - event.getRawX();
-                        floatingButtonDY = view.getY() - event.getRawY();
-                        isButtonMoving = false;
-                        return true;
-                    case MotionEvent.ACTION_MOVE:
-                        float newX = event.getRawX() + floatingButtonDX;
-                        float newY = event.getRawY() + floatingButtonDY;
-
-                        // Check if it's a move or just a tap
-                        if (Math.abs(event.getRawX() - floatingButtonStartX) > CLICK_ACTION_THRESHOLD ||
-                                Math.abs(event.getRawY() - floatingButtonStartY) > CLICK_ACTION_THRESHOLD) {
-                            isButtonMoving = true;
+            floatingMenuPlacement = new com.limelight.menu.FloatingMenuPlacement(floatingMenuButton,
+                    PreferenceManager.getDefaultSharedPreferences(this), () -> showGameMenu(null),
+                    bounds -> {
+                        if (quickActionBar != null) {
+                            quickActionBar.collectVisibleBounds(bounds);
                         }
-
-                        // Ensure the button stays within screen bounds
-                        if (newX < 0) newX = 0;
-                        if (newY < 0) newY = 0;
-
-                        int maxOffsetX = getWindow().getDecorView().getWidth() - view.getWidth();
-                        if (newX > maxOffsetX) {
-                            newX = maxOffsetX;
-                        }
-
-                        int maxOffsetY = getWindow().getDecorView().getHeight() - view.getHeight();
-                        if (newY > maxOffsetY) {
-                            newY = maxOffsetY;
-                        }
-
-                        view.setX(newX);
-                        view.setY(newY);
-                        return true;
-                    case MotionEvent.ACTION_UP:
-                        if (!isButtonMoving) {
-                            // It's a click event, show menu
-                            showGameMenu(null);
-                        }
-                        isButtonMoving = false;
-                        return true;
-                    default:
-                        return false;
-                }
-            });
+                    });
         }
     }
 
@@ -1864,6 +1820,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     protected void onDestroy() {
+        if (floatingMenuPlacement != null) {
+            floatingMenuPlacement.close();
+        }
         // An open menu would leak the window and keep this activity alive after the stream ends
         hideGameMenu();
         stopMicrophoneCapture();
@@ -1989,7 +1948,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     // NOTE: A ringing phone is only visible through the phone state permission, and it is asked once so calls never shrink the stream.
     private void askPhoneStateOnce() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
-        if (!prefConfig.enablePip || CallModeWatcher.hasPhoneStatePermission(this) || prefs.getBoolean(PREF_PHONE_STATE_ASKED, false)) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || !prefConfig.enablePip
+                || CallModeWatcher.hasPhoneStatePermission(this) || prefs.getBoolean(PREF_PHONE_STATE_ASKED, false)) {
             return;
         }
         prefs.edit().putBoolean(PREF_PHONE_STATE_ASKED, true).apply();
@@ -2085,7 +2045,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         pipDebug("onPause");
         // NOTE: Android 12 and later enter picture-in-picture through auto-enter and the leave hint only, which are the system's own signs that the user navigated away.
         // NOTE: A pause alone also happens for dialogs and overlays of other apps, and must never shrink the stream.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && shouldEnterPipOnPause()) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && Build.VERSION.SDK_INT < Build.VERSION_CODES.S && shouldEnterPipOnPause()) {
             try {
                 enterPictureInPictureMode(getPictureInPictureParams(false));
             }
@@ -5358,12 +5319,25 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         floatingMenuButton.setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
+    public boolean isFloatingButtonEnabled() {
+        return prefConfig.enableFloatingButton;
+    }
+
+    public void resetFloatingButtonPosition() {
+        if (floatingMenuPlacement != null) {
+            floatingMenuPlacement.reset();
+        }
+    }
+
     public void toggleFloatingButtonVisibility() {
         if (floatingMenuButton != null) {
-            updateFloatingButtonVisibility(floatingMenuButton.getVisibility() == View.GONE);
+            boolean shown = floatingMenuButton.getVisibility() != View.VISIBLE;
+            updateFloatingButtonVisibility(shown);
+            prefConfig.enableFloatingButton = shown;
+            PreferenceManager.getDefaultSharedPreferences(this).edit()
+                    .putBoolean(PreferenceConfiguration.CHECKBOX_ENABLE_FLOATING_BUTTON, shown).apply();
         }
-        // The bar moves next to the menu button or back to the corner
-        reloadQuickActionBar();
+
     }
 
     // Pinned actions and custom keys over the stream, which appear once the connection is up, and the multi-finger gesture bindings
@@ -5435,10 +5409,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 Game.this.runKey(key);
             }
 
-            @Override
-            public boolean isFloatingMenuButtonVisible() {
-                return floatingMenuButton.getVisibility() == View.VISIBLE;
-            }
 
             @Override
             public void showBarMenu(int barIndex, String item, String buttonLabel) {

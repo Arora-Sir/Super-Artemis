@@ -107,7 +107,7 @@
     <string name="delete_pc_msg">אתה בטוח שאתה רוצה להסיר מחשב זה\?</string>
     <string name="conn_client_latency_hw">מהירות פענוח חומרתי:</string>
     <string name="conn_error_msg">נכשל להפעיל</string>
-    <string name="searching_pc">מחפש מחשבים ברשת המקומית שלך...
+    <string name="searching_pc">מחפש מחשבים ברשת המקומית שלך&#8230;
 \n
 \nוודא שסאנשיין או GeForce Experience פועלים.</string>
     <string name="yes">כן</string>
@@ -131,7 +131,7 @@
     <string name="addpc_fail">לא ניתן להתחבר למחשב שנבחר. נא לבדוק שהפורטים הנחוצים פתוחים בחומת האש.</string>
     <string name="addpc_wrong_sitelocal">הכתובת לא נראת נכונה. צריך להשתמש בכתובת IP הציבורית בכדי להתחבר דרך האינטרנט.</string>
     <string name="summary_resolution_list">להגביר לשיפור איכות התמונה. להוריד לשיפור ביצועים על מערכות ישנות ורשתות איטיות.</string>
-    <string name="summary_seekbar_bitrate">הגבר לשיפור איכות התמונה. הנמך בכדי לשפר ביצועים על גבי חיבור רשת איטי.</string>
+    <string name="summary_seekbar_bitrate">קצב סיביות גבוה יותר משפר את רמת הפירוט ומשתמש ברוחב פס גדול יותר.</string>
     <string name="summary_audio_config_list">הפעל קול היקפי בהגדרת 5.1 או 7.1 עבור מערכות קולנוע ביתי</string>
     <string name="summary_checkbox_enable_audiofx">אפשר לאפקטי סאונד לפעול בזמן הזרמה, יגרום להשהיית אודיו</string>
     <string name="conn_hardware_latency">זמן פענוח ממוצע:</string>
@@ -150,4 +150,5 @@
     <string name="conn_retrying">המחשב איטי בתגובה. מנסה שוב (%1$d מתוך %2$d)…</string>
     <string name="conn_error_no_answer">אפשר להגיע למחשב, אבל שירות ההזרמה שלו לא הגיב בזמן (ניסיונות: %1$d). כנראה שהמחשב עמוס מאוד.\n\nסגרו תוכנות כבדות במחשב והקישו על ניסיון חוזר.</string>
     <string name="conn_error_retry">ניסיון חוזר</string>
+    <string name="confirm_import_custom_keys">להחליף את המקשים המותאמים אישית הנוכחיים במקשים מהקובץ הזה?</string>
 </resources>

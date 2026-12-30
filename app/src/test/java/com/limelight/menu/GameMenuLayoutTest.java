@@ -54,6 +54,17 @@ public class GameMenuLayoutTest {
     }
 
     @Test
+    public void sideBySideSectionsRequireOptInWithoutChangingItemStyle() {
+        GameMenuLayout.setStyle(prefs, GameMenuLayout.STYLE_GRID);
+        assertFalse(GameMenuLayout.wantsSideBySideSections(prefs));
+        prefs.edit().putString(GameMenuLayout.PREF_QUICK_SECTION_LAYOUT, "side_by_side").commit();
+        assertTrue(GameMenuLayout.wantsSideBySideSections(prefs));
+        assertEquals(GameMenuLayout.STYLE_GRID, GameMenuLayout.getStyle(prefs));
+        prefs.edit().putString(GameMenuLayout.PREF_QUICK_SECTION_LAYOUT, "unknown").commit();
+        assertFalse(GameMenuLayout.wantsSideBySideSections(prefs));
+    }
+
+    @Test
     public void sectionsStartInTheDefaultOrder() {
         assertEquals(Arrays.asList("actions", "session", "menu"), GameMenuLayout.getSectionOrder(prefs));
     }

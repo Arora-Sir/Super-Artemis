@@ -1,4 +1,5 @@
 package com.limelight.ui;
+import androidx.appcompat.content.res.AppCompatResources;
 
 import android.app.Dialog;
 import android.content.Context;
@@ -71,7 +72,7 @@ public final class FindPanel {
         android.widget.Button button = new android.widget.Button(context, null, 0, R.style.Widget_SuperArtemis_Button_Tonal);
         button.setText(labelRes);
         button.setGravity(android.view.Gravity.CENTER);
-        android.graphics.drawable.Drawable icon = context.getDrawable(iconRes);
+        android.graphics.drawable.Drawable icon = AppCompatResources.getDrawable(context, iconRes);
         if (icon != null) {
             int size = (int) Dialogs.dp(context, 18);
             icon.setBounds(0, 0, size, size);

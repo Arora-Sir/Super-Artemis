@@ -46,11 +46,6 @@ public class QuickActionBarFitTest {
         }
 
         @Override
-        public boolean isFloatingMenuButtonVisible() {
-            return false;
-        }
-
-        @Override
         public void showBarMenu(int barIndex, String item, String buttonLabel) {
         }
     }

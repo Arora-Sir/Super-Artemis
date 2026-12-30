@@ -1,4 +1,5 @@
 package com.limelight.menu;
+import androidx.appcompat.content.res.AppCompatResources;
 
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
@@ -15,7 +16,7 @@ import android.view.ViewGroup;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.ImageButton;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
@@ -84,7 +85,7 @@ public final class QuickBarEditor {
     // Pinned items first in their saved order, then every other action and special key. Items that no longer exist are dropped.
     static List<Row> buildRows(Context context, List<String> pinned, List<CustomKey> keys) {
         Map<String, Row> available = new LinkedHashMap<>();
-        for (StreamAction action : GameMenuLayout.configurableActions()) {
+        for (StreamAction action : GameMenuLayout.barActions()) {
             available.put(action.id, new Row(action.id, action.iconRes, context.getString(action.nameRes), false));
         }
         for (CustomKey key : keys) {
@@ -195,7 +196,7 @@ public final class QuickBarEditor {
         boolean binding;
         boolean adjustingSlider;
         boolean restoring;
-        ImageButton resetPosition;
+        Button resetPosition;
 
         Session(Context context, SharedPreferences prefs, Runnable onChanged, int startBar) {
             this.context = context;
@@ -348,7 +349,8 @@ public final class QuickBarEditor {
                 search.close();
                 keyCreated(key);
             }));
-            resetPosition = search.addAction(R.drawable.ic_sa_restart_alt, R.string.quick_bar_reset_offset, () -> {
+            resetPosition = Dialogs.outlinedAction(dialogContext, R.string.quick_bar_reset_offset);
+            resetPosition.setOnClickListener(view -> {
                 if (bar() != null) {
                     bar().offsetXDp = 0;
                     bar().offsetYDp = 0;
@@ -394,9 +396,9 @@ public final class QuickBarEditor {
 
             // With a profile active the bars belong to it, so the title names the profile being edited
             String profile = com.limelight.profiles.ProfilesManager.getInstance().getActiveName();
-            builder.setCustomTitle(Dialogs.compactTitle(dialogContext, R.drawable.ic_sa_dashboard_customize, profile.isEmpty()
+            builder.setCustomTitle(search.compactHeader(R.drawable.ic_sa_dashboard_customize, profile.isEmpty()
                     ? context.getString(R.string.title_quick_bar) : context.getString(R.string.title_quick_bar_profile, profile)))
-                    .setView(search.withContent(body))
+                    .setView(body)
                     .setPositiveButton(R.string.game_menu_editor_save, (dialog, which) -> {
                         storeRows();
                         state.active = shownSet;
@@ -410,6 +412,7 @@ public final class QuickBarEditor {
                     .setNegativeButton(R.string.game_menu_cancel, null);
             // The session keeps the bars being edited, so the dialog rebuilt after a rotation shows the same unsaved changes
             AlertDialog dialog = Dialogs.show(builder, twoPane ? Dialogs.WIDTH_WIDE_DP : Dialogs.WIDTH_STANDARD_DP);
+            Dialogs.styleEditorFooter(dialog, resetPosition);
             draft.bind(dialog, search);
             Dialogs.reshowOnRotation(dialog, this::open);
         }
@@ -753,7 +756,7 @@ public final class QuickBarEditor {
                 tightenChip(chip);
                 chip.setSelected(i == selected);
                 if (i == selected) {
-                    android.graphics.drawable.Drawable check = dialogContext.getDrawable(R.drawable.ic_sa_check);
+                    android.graphics.drawable.Drawable check = AppCompatResources.getDrawable(dialogContext, R.drawable.ic_sa_check);
                     if (check != null) {
                         int size = (int) Dialogs.dp(context, 20);
                         check.setBounds(0, 0, size, size);
@@ -771,7 +774,7 @@ public final class QuickBarEditor {
             TextView add = (TextView) LayoutInflater.from(dialogContext).inflate(R.layout.sa_action_chip, chips, false);
             add.setText(R.string.quick_bar_add_bar);
             tightenChip(add);
-            android.graphics.drawable.Drawable icon = dialogContext.getDrawable(R.drawable.ic_sa_add);
+            android.graphics.drawable.Drawable icon = AppCompatResources.getDrawable(dialogContext, R.drawable.ic_sa_add);
             if (icon != null) {
                 int size = (int) Dialogs.dp(context, 20);
                 icon.setBounds(0, 0, size, size);
@@ -808,6 +811,17 @@ public final class QuickBarEditor {
                     expandedPreview.add(index);
                 }
                 selected = index;
+                refresh();
+            }, (index, anchor) -> {
+                if (index >= set().bars.size()) {
+                    return;
+                }
+                selected = index;
+                if (!anchor.equals(bar().anchor)) {
+                    bar().anchor = anchor;
+                    bar().offsetXDp = 0;
+                    bar().offsetYDp = 0;
+                }
                 refresh();
             });
         }

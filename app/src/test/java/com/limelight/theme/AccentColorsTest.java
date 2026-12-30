@@ -80,7 +80,7 @@ public class AccentColorsTest {
         Context context = ApplicationProvider.getApplicationContext();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         prefs.edit().clear().commit();
-        ThemeManager.choose(context, ThemeManager.MATERIAL_YOU, ThemeManager.SCHEME_CUSTOM);
+        ThemeManager.chooseScheme(context, ThemeManager.SCHEME_CUSTOM);
         ThemeManager.chooseCustomColor(context, 0xFF336699);
 
         assertEquals("#336699", prefs.getString(ThemeManager.PREF_CUSTOM_COLOR, null));

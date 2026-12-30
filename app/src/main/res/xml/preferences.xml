@@ -283,6 +283,14 @@
             android:title="@string/title_customize_game_menu"
             android:icon="@drawable/ic_sa_menu_open"
             search:keywords="@string/keywords_game_menu" />
+        <com.limelight.preferences.ValueListPreference
+            android:key="list_quick_menu_section_layout"
+            android:defaultValue="stacked"
+            android:entries="@array/quick_menu_section_layout_labels"
+            android:entryValues="@array/quick_menu_section_layout_values"
+            android:title="@string/quick_menu_section_layout_title"
+            android:summary="@string/quick_menu_section_layout_summary"
+            android:icon="@drawable/ic_sa_menu_open" />
         <Preference
             android:key="pref_quick_bar"
             android:summary="@string/summary_quick_bar"
@@ -307,21 +315,32 @@
             android:key="checkbox_enable_quit_dialog"
             android:summary="@string/summary_quit_dialog"
             android:title="@string/title_quit_dialog"
-            app:iconSpaceReserved="false"
+            android:icon="@drawable/ic_gm_back"
             search:keywords="@string/keywords_back_menu" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_enable_floating_button"
             android:summary="@string/summary_floating_button"
             android:title="@string/title_floating_button"
-            app:iconSpaceReserved="false"
+            android:icon="@drawable/ic_gm_toggle_floating_button"
+            search:keywords="@string/keywords_floating_button" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="remember_floating_menu_position"
+            android:title="@string/remember_floating_menu_position"
+            android:icon="@drawable/ic_ck_location_on"
+            search:keywords="@string/keywords_floating_button" />
+        <Preference
+            android:key="reset_floating_menu_position"
+            android:title="@string/reset_floating_menu_position"
+            android:icon="@drawable/ic_sa_restart_alt"
             search:keywords="@string/keywords_floating_button" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_remember_zoom_pan"
             android:summary="@string/summary_checkbox_remember_zoom_pan"
             android:title="@string/title_checkbox_remember_zoom_pan"
-            app:iconSpaceReserved="false"
+            android:icon="@drawable/ic_gm_zoom"
             search:keywords="@string/keywords_pan_zoom" />
     </PreferenceCategory>
 
@@ -334,27 +353,27 @@
             android:entryValues="@array/background_policy_values"
             android:key="list_background_policy"
             android:title="@string/title_background_policy"
-            app:iconSpaceReserved="false"
+            android:icon="@drawable/ic_sa_picture_in_picture"
             search:keywords="@string/keywords_background" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_auto_connect_last"
             android:summary="@string/summary_auto_connect_last"
             android:title="@string/title_auto_connect_last"
-            app:iconSpaceReserved="false"
+            android:icon="@drawable/ic_sa_computer"
             search:keywords="@string/keywords_auto_connect" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_resume_without_confirm"
             android:summary="@string/summary_checkbox_resume_without_confirm"
             android:title="@string/title_checkbox_resume_without_confirm"
-            app:iconSpaceReserved="false" />
+            android:icon="@drawable/ic_ck_play_arrow" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_enable_post_stream_toast"
             android:summary="@string/summary_enable_post_stream_toast"
             android:title="@string/title_enable_post_stream_toast"
-            app:iconSpaceReserved="false" />
+            android:icon="@drawable/ic_sa_speed" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -362,13 +381,11 @@
         android:title="@string/category_ui_settings"
         app:iconSpaceReserved="false">
         <com.limelight.preferences.AppStylePreference
-            android:defaultValue="material_you"
-            android:entries="@array/app_style_names"
-            android:entryValues="@array/app_style_values"
             android:key="list_app_style"
+            android:persistent="false"
             android:title="@string/title_app_style"
+            android:summary="@string/app_style_scheme"
             app:iconSpaceReserved="false"
-            app:useSimpleSummaryProvider="true"
             search:keywords="@string/keywords_app_style" />
         <com.limelight.preferences.LanguagePreference
             android:defaultValue="default"
@@ -1081,6 +1098,11 @@
             android:title="@string/title_restore_settings"
             android:icon="@drawable/ic_sa_settings_backup_restore"
             search:keywords="@string/keywords_restore" />
+        <Preference
+            android:key="import_special_button_file"
+            android:summary="@string/summary_import_special_button"
+            android:title="@string/title_import_special_button"
+            android:icon="@drawable/ic_sa_download" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -1146,11 +1168,6 @@
         android:title="@string/title_settings_misc"
         app:initialExpandedChildrenCount="2"
         app:iconSpaceReserved="false">
-        <Preference
-            android:key="import_special_button_file"
-            android:summary="@string/summary_import_special_button"
-            android:title="@string/title_import_special_button"
-            android:icon="@drawable/ic_sa_download" />
         <com.limelight.preferences.WebLauncherPreference
             url="https://github.com/ClassicOldSong/moonlight-android/wiki/Custom-Special-Keys"
             android:key="option_help_custom_keys"

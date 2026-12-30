@@ -108,8 +108,18 @@ final class GameActionHost implements StreamActionHost {
     }
 
     @Override
+    public boolean isFloatingButtonEnabled() {
+        return game.isFloatingButtonEnabled();
+    }
+
+    @Override
     public void toggleFloatingButton() {
         game.toggleFloatingButtonVisibility();
+    }
+
+    @Override
+    public void openQuickMenu() {
+        game.showGameMenu(null);
     }
 
     @Override

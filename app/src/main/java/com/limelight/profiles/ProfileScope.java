@@ -25,6 +25,7 @@ public final class ProfileScope {
             "checkbox_auto_connect_last",
             "checkbox_gestures_enabled",
             "pref_customize_game_menu",
+            com.limelight.menu.GameMenuLayout.PREF_QUICK_SECTION_LAYOUT,
             "pref_custom_keys",
             "option_help_custom_keys",
             "import_keyboard_file",

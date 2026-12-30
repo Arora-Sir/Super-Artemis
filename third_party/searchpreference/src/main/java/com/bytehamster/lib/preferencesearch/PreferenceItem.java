@@ -9,9 +9,11 @@ import org.apache.commons.text.similarity.FuzzyScore;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 public class PreferenceItem extends ListItem implements Parcelable {
     static final int TYPE = 2;
+    private static final Pattern WORD_SEPARATORS = Pattern.compile("[\\p{Pd}\\s]+");
     private static FuzzyScore fuzzyScore = new FuzzyScore(Locale.getDefault());
 
     String title;
@@ -65,13 +67,13 @@ public class PreferenceItem extends ListItem implements Parcelable {
 
     // Super Artemis patch: 0 title, 1 section, 2 summary, list entries or keywords, then 3 to 5 for the same places matched through a synonym, or -1 for no match
     int matchTier(String query, List<String> synonyms) {
-        int direct = fieldTier(query);
+        int direct = fieldTier(normalizeWordSeparators(query));
         if (direct >= 0) {
             return direct;
         }
         int best = -1;
         for (String synonym : synonyms) {
-            int tier = fieldTier(synonym);
+            int tier = fieldTier(normalizeWordSeparators(synonym));
             if (tier >= 0 && (best < 0 || tier + 3 < best)) {
                 best = tier + 3;
             }
@@ -93,7 +95,12 @@ public class PreferenceItem extends ListItem implements Parcelable {
     }
 
     private static boolean contains(String field, String term) {
-        return field != null && field.toLowerCase(Locale.getDefault()).contains(term);
+        return field != null && normalizeWordSeparators(field.toLowerCase(Locale.getDefault())).contains(term);
+    }
+
+    private static String normalizeWordSeparators(String value) {
+        String normalized = WORD_SEPARATORS.matcher(value).replaceAll(" ").trim();
+        return normalized.isEmpty() ? value : normalized;
     }
 
     float getScore(String keyword) {

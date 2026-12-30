@@ -35,4 +35,16 @@
     <string name="editor_discard_changes">Отменить изменения?</string>
     <string name="editor_keep_editing">Продолжить редактирование</string>
     <string name="editor_discard">Отменить изменения</string>
+    <string name="dialog_more_actions">Другие действия</string>
+    <string name="dialog_return">Назад</string>
+    <string name="game_menu_return_to_stream">Вернуться к трансляции</string>
+    <string name="special_keys_brief">Измените порядок клавиш или выберите, какие из них показывать во время трансляции.</string>
+    <string name="remember_floating_menu_position">Запоминать положение кнопки меню</string>
+    <string name="reset_floating_menu_position">Сбросить положение кнопки меню</string>
+    <string name="quick_menu_section_layout_title">Разделы быстрого меню</string>
+    <string name="quick_menu_section_layout_summary">На широких планшетах в режиме сетки разделы можно расположить рядом.</string>
+    <string name="quick_menu_sections_stacked">Друг под другом</string>
+    <string name="quick_menu_sections_side_by_side">Рядом</string>
+    <string name="game_menu_show_floating_button">Показать плавающую кнопку</string>
+    <string name="game_menu_hide_floating_button">Скрыть плавающую кнопку</string>
 </resources>

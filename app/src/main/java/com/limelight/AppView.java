@@ -233,7 +233,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                         @Override
                         public void run() {
                             // Disable shortcuts referencing this PC for now
-                            shortcutHelper.disableComputerShortcut(details,
+                            shortcutHelper.disableComputerShortcutAsync(details,
                                     getResources().getString(R.string.scut_not_paired));
 
                             // Display a toast to the user and quit the activity
@@ -297,7 +297,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Classic or Material You, applied before any view is inflated
+        // Apply Material before inflating any views
         appliedStyle = ThemeManager.apply(this);
         super.onCreate(savedInstanceState);
 
@@ -609,9 +609,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
             case CREATE_SHORTCUT_ID: {
                 ImageView appImageView = info.targetView.findViewById(R.id.grid_image);
                 Bitmap appBits = ((BitmapDrawable) appImageView.getDrawable()).getBitmap();
-                if (!shortcutHelper.createPinnedGameShortcut(computer, app.app, appBits)) {
-                    Toast.makeText(AppView.this, getResources().getString(R.string.unable_to_pin_shortcut), Toast.LENGTH_LONG).show();
-                }
+                shortcutHelper.pinGameShortcutAsync(computer, app.app, appBits);
                 return true;
             }
 
@@ -708,7 +706,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                         // We could have a leftover shortcut from last time this PC was paired
                         // or if this app was removed then added again. Enable those shortcuts
                         // again if present.
-                        shortcutHelper.enableAppShortcut(computer, app);
+                        shortcutHelper.enableAppShortcutAsync(computer, app);
 
                         updated = true;
                     }
@@ -730,7 +728,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
                     // This app was removed in the latest app list
                     if (!foundExistingApp) {
-                        shortcutHelper.disableAppShortcut(computer, existingApp.app, getString(R.string.app_removed_from_pc));
+                        shortcutHelper.disableAppShortcutAsync(computer, existingApp.app, getString(R.string.app_removed_from_pc));
                         appGridAdapter.removeApp(existingApp);
                         updated = true;
 

@@ -19,7 +19,7 @@
         https://tinyurl.com/artemis-performance\n\n
     </string>
     <string name="email_subject">Artemistics - Nhật ký hiệu năng</string>
-    <string name="email_chooser_title">Gửi nhật ký hiệu năng...</string>
+    <string name="email_chooser_title">Gửi nhật ký hiệu năng&#8230;</string>
     <string name="toast_no_email_clients">Chưa cài ứng dụng email nào.</string>
     <string name="toast_no_logs">Chưa có dữ liệu hiệu năng nào được lưu.</string>
     <string name="applist_menu_export_launcher">Xuất tệp launcher</string>
@@ -289,11 +289,7 @@
     <string name="summary_amoled_black">Cửa sổ và hộp thoại màu đen cho màn hình OLED, giữ màu nhấn cho công tắc và nút</string>
     <string name="keywords_amoled_black">amoled, oled, đen, tối, pin, đen tuyền, giao diện, nâng bề mặt, nâng, sắc thái, xám, độ sáng thẻ</string>
     <string name="title_app_style">Kiểu ứng dụng</string>
-    <string name="app_style_classic">Cổ điển</string>
-    <string name="app_style_material_you">Material You</string>
     <string name="app_style_picker_hint">Đặt màu sắc và điều khiển của Cài đặt, hộp thoại và menu trong luồng. Bản thân luồng không bao giờ thay đổi.</string>
-    <string name="app_style_classic_description">Xám trung tính và ô đánh dấu, diện mạo Artemis vẫn luôn có</string>
-    <string name="app_style_material_you_description">Bảng màu của bạn, công tắc và các mục bo tròn</string>
     <string name="app_style_scheme">Bảng màu (Material You)</string>
     <string name="app_style_scheme_named">Bảng màu: %1$s</string>
     <string name="app_style_apply">Áp dụng</string>
@@ -320,8 +316,6 @@
     <string name="color_picker_preview_card">Trên thẻ</string>
     <string name="color_picker_contrast">Độ tương phản %1$s trên 1 trên thẻ tối</string>
     <string name="color_picker_dark_note">Màu này rất tối. Ứng dụng nâng nó lên tông dễ đọc, nên màu nhấn trong ứng dụng sẽ sáng hơn ô màu này.</string>
-    <string name="preview_setting_microphone">Micro</string>
-    <string name="preview_setting_equalizer">Bộ cân bằng âm</string>
     <string name="title_background_policy">Khi bạn rời khỏi luồng</string>
     <string name="background_policy_disconnect">Ngắt kết nối</string>
     <string name="background_policy_resume">Giữ trong Gần đây, tiếp tục khi mở lại</string>
@@ -373,7 +367,7 @@
     <string name="title_customize_game_menu">Menu trong luồng</string>
     <string name="summary_customize_game_menu">Chọn kiểu menu và các hành động hiện trong Menu nhanh, có xem trước trực tiếp</string>
     <string name="game_menu_customize">Tùy chỉnh menu</string>
-    <string name="game_menu_editor_hint">Các hành động đã bật xuất hiện trong Menu nhanh theo thứ tự này. Kéo tay cầm hoặc nhấn giữ một hàng để sắp xếp lại. Các hành động đã tắt vẫn nằm trong Tùy chọn nâng cao. Biểu tượng con mắt ẩn một hành động khỏi đó, hoặc hiển thị một phím tùy chỉnh ở đó, vì các phím ban đầu bị ẩn. Công tắc xem trước hiển thị một trong hai menu. Ngắt kết nối và Thoát luôn nằm trong phần Phiên.</string>
+    <string name="game_menu_editor_hint">Bật các thao tác cho Menu nhanh. Kéo để sắp xếp lại.</string>
     <string name="game_menu_editor_style">Kiểu menu</string>
     <string name="game_menu_editor_preview">Xem trước</string>
     <string name="game_menu_section_actions">Hành động</string>
@@ -468,7 +462,8 @@
     <string name="game_menu_customize_quick_bar">Tùy chỉnh thanh tác vụ nhanh</string>
     <string name="title_quick_bar">Thanh tác vụ nhanh</string>
     <string name="summary_quick_bar">Ghim hành động và phím thành nút nhỏ ở bất kỳ đâu trên màn hình, theo hàng hoặc cột và các bộ có thể chuyển đổi</string>
-    <string name="quick_bar_editor_hint">Các nút lấp đầy lưới theo từng hàng, bắt đầu từ góc của vị trí đó. Nút màu xanh lá đang bật, nhấn giữ một nút sẽ mở menu của thanh, và các thanh sẽ mờ đi rồi ẩn khi không hoạt động (đặt bằng nút không hoạt động ở trên). Ngắt kết nối và Thoát bị loại ra, để một lần chạm nhầm không thể kết thúc luồng.</string>
+    <string name="quick_bar_preview_move_hint">Nhấn giữ và kéo thanh để di chuyển.</string>
+    <string name="quick_bar_editor_hint">Nhấn giữ một nút để mở menu của thanh.</string>
     <string name="quick_bar_set_label">Bộ</string>
     <string name="quick_bar_set_options">Tùy chọn bộ</string>
     <string name="quick_bar_set_active">%1$s (đang dùng)</string>
@@ -573,7 +568,7 @@
     <string name="title_render_mode_convergence_title">Hội tụ 3D</string>
     <string name="title_render_mode_convergence_description">Tham chiếu: 50 - Cân bằng / 0: Trước màn hình / 100 - Sau màn hình</string>
     <string name="title_render_mode_balance_shift_title">Cân bằng mắt 3D</string>
-    <string name="title_render_mode_balance_shift_description">Tham chiếu: 50 - Mỗi mắt chia 50% dành cho hiệu ứng độ sâu xa/nổi / 0: Trái (nổi 100%) - Phải (xa 100%) / 100 - Trái xa - Phải nổi // 100 hoặc 0 cho độ sắc nét tốt nhất vì luôn có một điểm ảnh không bị dịch ở mắt còn lại </string>
+    <string name="title_render_mode_balance_shift_description" formatted="false">Tham chiếu: 50 - Mỗi mắt chia 50% dành cho hiệu ứng độ sâu xa/nổi / 0: Trái (nổi 100%) - Phải (xa 100%) / 100 - Trái xa - Phải nổi // 100 hoặc 0 cho độ sắc nét tốt nhất vì luôn có một điểm ảnh không bị dịch ở mắt còn lại </string>
     <string name="title_render_mode_strength_title">Cường độ hiệu ứng 3D</string>
     <string name="title_render_mode_strength_description">Tham chiếu: 50 - Cao hơn thì hiệu ứng mạnh hơn, nhưng có thể mỏi mắt và thiếu tự nhiên. Thấp hơn thì dễ chịu cho mắt và mượt hơn.</string>
     <string name="summary_render_mode">2D mặc định hoặc 3D SBS. 3D sẽ tự nhân đôi chiều rộng và thêm hiệu ứng, không cần thiết lập. Chuyển đổi AI từ 2D sang 3D </string>
@@ -815,4 +810,16 @@
     <string name="editor_discard_changes">Bỏ các thay đổi?</string>
     <string name="editor_keep_editing">Tiếp tục chỉnh sửa</string>
     <string name="editor_discard">Bỏ</string>
+    <string name="dialog_more_actions">Thao tác khác</string>
+    <string name="dialog_return">Quay lại</string>
+    <string name="game_menu_return_to_stream">Quay lại phiên phát trực tuyến</string>
+    <string name="special_keys_brief">Sắp xếp lại các phím hoặc chọn phím hiển thị khi phát trực tuyến.</string>
+    <string name="remember_floating_menu_position">Ghi nhớ vị trí nút menu</string>
+    <string name="reset_floating_menu_position">Đặt lại vị trí nút menu</string>
+    <string name="quick_menu_section_layout_title">Các mục trong menu nhanh</string>
+    <string name="quick_menu_section_layout_summary">Ở chế độ Lưới trên máy tính bảng màn hình rộng, các mục có thể hiển thị cạnh nhau.</string>
+    <string name="quick_menu_sections_stacked">Xếp dọc</string>
+    <string name="quick_menu_sections_side_by_side">Cạnh nhau</string>
+    <string name="game_menu_show_floating_button">Hiện nút nổi</string>
+    <string name="game_menu_hide_floating_button">Ẩn nút nổi</string>
 </resources>

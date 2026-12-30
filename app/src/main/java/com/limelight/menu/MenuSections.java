@@ -22,6 +22,23 @@ public final class MenuSections {
         return this;
     }
 
+    public static List<MenuEntry> filter(List<MenuEntry> entries, java.util.function.Predicate<MenuEntry> matches) {
+        List<MenuEntry> results = new ArrayList<>();
+        MenuEntry heading = null;
+        for (MenuEntry entry : entries) {
+            if (entry.header) {
+                heading = entry;
+            } else if (matches.test(entry)) {
+                if (heading != null) {
+                    results.add(heading);
+                    heading = null;
+                }
+                results.add(entry);
+            }
+        }
+        return results;
+    }
+
     public List<MenuEntry> build() {
         return new ArrayList<>(entries);
     }
