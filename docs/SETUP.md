@@ -182,3 +182,9 @@ Follow UPSTREAM.md. The monthly "Upstream watch" issue lists new commits, releas
 - The hook blocks em dashes, en dashes and spaced or joined double hyphens in added comment and documentation lines, personal Windows user paths and the machine name, and a stale credits table.
 - Fix dashes in specific files with `python scripts/clean_dashes.py <file>` (use `--check` to only report). Do not run it on whole upstream files.
 - Refresh the README credits table after editing `app/src/main/res/raw/credits.json`: `python scripts/render_credits.py --write`.
+
+## Optional Shizuku input capture
+
+On Android 7 or later, start Shizuku with ADB or wireless debugging. In Stream Settings, turn on exclusive capture for the physical keyboard, relative mouse, or both, and approve the Shizuku prompt. A focused stream can take compatible idle devices. Some manufacturers restrict shell access to input devices. Touchscreens and devices with absolute input stay with Android. Turn on both options to allow capture of a single input node that provides both a keyboard and a mouse.
+
+Tap Release physical input on the stream to return exclusive devices to Android, or press Ctrl+Alt+Shift+Z on a captured keyboard. Use Resume exclusive input in the Quick Menu to opt back in during the same stream. Moving away from the stream or losing the service releases the grab. A helper deadline covers loss of the foreground app or the event connection. Enable the switches on each Android device where you want to use them.

@@ -18,6 +18,10 @@ Super Artemis is an open source game streaming client. It has no accounts, no ad
 - **GitHub, only when you tap Check for updates.** Settings > About > Check for updates sends one anonymous request to `api.github.com` for the newest release of Super Artemis, after a one time explanation. It carries a plain user agent and no account, device ID or app version, and nothing is saved from the answer. The app never checks by itself, never during a stream, and never downloads or installs anything.
 - **Links you open.** Links in Settings and About (GitHub, PayPal, UPI apps, profile pages) open in your browser or the matching app, which has its own privacy policy.
 
+## Optional physical input capture
+
+When you enable Shizuku capture, Super Artemis reads physical keyboard and relative mouse events from compatible devices during the focused stream. The app sends those events to the PC you are streaming from. Capture uses an ADB shell service. Input events are processed in memory. The device-specific opt-in is excluded from backups.
+
 ## Microphone
 
 The microphone is used only while a stream is running, only when "Enable microphone streaming" is on and the host supports it, and only while you have it unmuted. Audio goes only to the PC you are streaming from. Android shows its microphone indicator whenever capture is active.

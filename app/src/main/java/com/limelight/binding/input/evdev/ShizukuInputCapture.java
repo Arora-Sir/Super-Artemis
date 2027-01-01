@@ -7,29 +7,30 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.ParcelFileDescriptor;
 import android.view.KeyEvent;
 
+import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.nvstream.input.KeyboardPacket;
 import com.limelight.nvstream.input.MouseButtonPacket;
 
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.BitSet;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
-import moe.shizuku.server.IRemoteProcess;
-import moe.shizuku.server.IShizukuService;
 import rikka.shizuku.Shizuku;
 
 /**
- * Exclusive evdev keyboard & mouse capture via Shizuku (uid=2000) using libsa_inputgrab.so.
+ * Exclusive physical input capture through a Shizuku ADB shell service.
  *
  * <p>Follows the session-tagged line protocol derived from tiann/iDroid's KeyboardCapture, extended
  * with relative mouse motion, scroll wheels and side buttons (XButton1/XButton2) with zero click
@@ -48,7 +49,9 @@ public class ShizukuInputCapture {
     public static final int BTN_FORWARD = 277;
     public static final int BTN_BACK = 278;
 
-    private static final String HELPER_BINARY = "libsa_inputgrab.so";
+    private static final int MAX_QUEUED_EVENTS = 512;
+    private static final ExecutorService CONTROL = Executors.newSingleThreadExecutor(
+            task -> new Thread(task, "sa-inputgrab-control"));
     private static final int ESCAPE_MODIFIERS =
             KeyboardPacket.MODIFIER_CTRL | KeyboardPacket.MODIFIER_ALT | KeyboardPacket.MODIFIER_SHIFT;
 
@@ -60,6 +63,8 @@ public class ShizukuInputCapture {
         void onGrabCountChanged(int kbdCount, int mouseCount);
         void onToggleGrab();
         void onQuitStream();
+        default void onToggleCursor() {}
+        default void onCaptureLost() {}
     }
 
     interface Dispatcher {
@@ -73,11 +78,15 @@ public class ShizukuInputCapture {
     }
 
     interface HelperLauncher {
-        HelperTransport launch(String exePath) throws Exception;
+        HelperTransport launch() throws Exception;
+    }
+
+    public static boolean isSupported() {
+        return !BuildConfig.ROOT_BUILD && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N;
     }
 
     public static boolean isShizukuRunning() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+        if (!isSupported()) {
             return false;
         }
         try {
@@ -87,8 +96,17 @@ public class ShizukuInputCapture {
         }
     }
 
+    public static boolean isAdbBackend() {
+        if (!isSupported()) return false;
+        try {
+            return Shizuku.getUid() == ShizukuInputService.SHELL_UID;
+        } catch (RuntimeException | LinkageError ignored) {
+            return false;
+        }
+    }
+
     public static boolean hasPermission() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+        if (!isSupported()) {
             return false;
         }
         try {
@@ -98,23 +116,24 @@ public class ShizukuInputCapture {
             if (Shizuku.isPreV11()) {
                 return false;
             }
-            return Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED;
+            return Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+                    && Shizuku.getUid() == ShizukuInputService.SHELL_UID;
         } catch (Throwable t) {
             return false;
         }
     }
 
-    public static void requestPermission(int requestCode) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-            return;
-        }
+    public static boolean requestPermission(int requestCode) {
+        if (!isSupported()) return false;
         try {
             if (Shizuku.pingBinder() && !Shizuku.isPreV11()) {
                 Shizuku.requestPermission(requestCode);
+                return true;
             }
-        } catch (Throwable t) {
-            LimeLog.warning("ShizukuInputCapture: requestPermission failed: " + t.getMessage());
+        } catch (RuntimeException | LinkageError e) {
+            LimeLog.warning("Shizuku input permission request failed");
         }
+        return false;
     }
 
     public static byte mapLinuxMouseButton(int linuxButtonCode) {
@@ -136,15 +155,17 @@ public class ShizukuInputCapture {
         }
     }
 
-    private final String exePath;
+    private final boolean rightAltAsMeta;
     private final Listener listener;
     private final Dispatcher dispatcher;
     private final HelperLauncher launcher;
+    private final Executor control;
 
     private boolean wanted;
     private int wantedMask;
     private boolean destroyed;
     private boolean launching;
+    private boolean suspended;
     private int launchGen;
     private int nextSession;
     private volatile int activeSession;
@@ -156,49 +177,31 @@ public class ShizukuInputCapture {
     private final BitSet pressedMouseButtons = new BitSet();
     private byte modifierState;
 
-    public ShizukuInputCapture(Context context, Listener listener) {
-        this(
-                new File(context.getApplicationInfo().nativeLibraryDir, HELPER_BINARY).getPath(),
-                listener,
-                new Handler(Looper.getMainLooper())::post,
-                ShizukuInputCapture::launchViaShizuku
-        );
+    public ShizukuInputCapture(Context context, Listener listener, boolean rightAltAsMeta) {
+        this(listener, new Handler(Looper.getMainLooper())::post,
+                () -> ShizukuInputTransport.open(context.getApplicationContext()), rightAltAsMeta, CONTROL);
     }
 
-    ShizukuInputCapture(String exePath, Listener listener, Dispatcher dispatcher, HelperLauncher launcher) {
-        this.exePath = exePath;
+    ShizukuInputCapture(Listener listener, Dispatcher dispatcher, HelperLauncher launcher,
+                        boolean rightAltAsMeta, Executor control) {
         this.listener = listener;
         this.dispatcher = dispatcher;
         this.launcher = launcher;
+        this.control = control;
+        this.rightAltAsMeta = rightAltAsMeta;
     }
 
-    private static HelperTransport launchViaShizuku(String exePath) throws Exception {
-        IShizukuService service = IShizukuService.Stub.asInterface(Shizuku.getBinder());
-        if (service == null) {
-            throw new IllegalStateException("Shizuku binder unavailable");
-        }
-        IRemoteProcess proc = service.newProcess(new String[]{exePath}, null, null);
-        InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(proc.getInputStream());
-        OutputStream out = new ParcelFileDescriptor.AutoCloseOutputStream(proc.getOutputStream());
-        return new HelperTransport() {
-            @Override
-            public InputStream getInputStream() {
-                return in;
-            }
+    public void releaseForStream() {
+        suspended = true;
+        stop();
+    }
 
-            @Override
-            public OutputStream getOutputStream() {
-                return out;
-            }
+    public void allowForStream() {
+        suspended = false;
+    }
 
-            @Override
-            public void destroy() {
-                try {
-                    proc.destroy();
-                } catch (Exception ignored) {
-                }
-            }
-        };
+    public boolean isSuspended() {
+        return suspended;
     }
 
     /** Call on main thread. Updates desired capture state and device mask. */
@@ -206,7 +209,7 @@ public class ShizukuInputCapture {
         if (destroyed) {
             return;
         }
-        int effectiveMask = capture ? (mask & MASK_ALL) : 0;
+        int effectiveMask = capture && !suspended ? (mask & MASK_ALL) : 0;
         boolean want = effectiveMask != 0;
         if (want && !hasPermission()) {
             want = false;
@@ -220,7 +223,8 @@ public class ShizukuInputCapture {
         if (want != wanted || effectiveMask != wantedMask) {
             wanted = want;
             wantedMask = effectiveMask;
-            endSession();
+            launchGen++;
+            closeHelper();
         }
         reconcile();
     }
@@ -228,7 +232,6 @@ public class ShizukuInputCapture {
     /** Stops capture and releases all held keys/buttons without destroying the instance. */
     public void stop() {
         applyDesiredState(false, 0);
-        closeHelper();
     }
 
     /** Destroys the helper process permanently and releases all held keys/buttons. */
@@ -261,107 +264,107 @@ public class ShizukuInputCapture {
     }
 
     private void reconcile() {
-        if (destroyed) {
-            return;
-        }
-        if (helper != null) {
-            if (!helper.sendSession(activeSession, wantedMask)) {
-                closeHelper();
-            }
-        } else if (wanted && !launching) {
+        if (wanted && !destroyed && helper == null && !launching) {
             startHelper();
         }
     }
 
     private void startHelper() {
         launching = true;
-        final int gen = ++launchGen;
-        new Thread(() -> {
-            Helper h = null;
+        final int gen = launchGen;
+        control.execute(() -> {
+            Helper started = null;
             try {
-                h = new Helper(launcher.launch(exePath));
-            } catch (Throwable t) {
-                LimeLog.warning("ShizukuInputCapture: failed to launch helper: " + t.getMessage());
+                started = new Helper(launcher.launch());
+            } catch (Exception | LinkageError e) {
+                LimeLog.warning("Shizuku input service unavailable: " + e.getClass().getSimpleName());
             }
-            final Helper started = h;
+            Helper result = started;
             dispatcher.post(() -> {
-                if (gen == launchGen) {
-                    launching = false;
-                }
-                if (started == null) {
+                launching = false;
+                if (destroyed || gen != launchGen || !wanted) {
+                    if (result != null) result.close();
+                    reconcile();
                     return;
                 }
-                if (destroyed || gen != launchGen || helper != null) {
-                    started.close();
+                if (result == null) {
+                    captureLost();
                     return;
                 }
-                helper = started;
-                new Thread(() -> readLoop(started), "sa-inputgrab").start();
-                reconcile();
+                helper = result;
+                send(result, "g " + activeSession + " " + wantedMask + "\n");
+                new Thread(() -> readLoop(result), "sa-inputgrab-events").start();
             });
-        }, "sa-inputgrab-start").start();
-    }
-
-    private void readLoop(Helper h) {
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(h.transport.getInputStream(), StandardCharsets.US_ASCII))) {
-            String line;
-            while ((line = r.readLine()) != null) {
-                processLineAsync(h, line);
-            }
-        } catch (IOException e) {
-            LimeLog.warning("ShizukuInputCapture: helper stream ended: " + e.getMessage());
-        } finally {
-            h.close();
-        }
-        dispatcher.post(() -> {
-            if (helper != h) {
-                return;
-            }
-            helper = null;
-            endSession();
         });
     }
 
-    private void processLineAsync(Helper h, String line) {
-        if (line.isEmpty()) {
-            return;
+    private void captureLost() {
+        releaseForStream();
+        listener.onCaptureLost();
+    }
+
+    private void send(Helper target, String line) {
+        control.execute(() -> {
+            if (!target.write(line)) {
+                dispatcher.post(() -> {
+                    if (target == helper) captureLost();
+                });
+            }
+        });
+    }
+
+    private void readLoop(Helper h) {
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(
+                h.transport.getInputStream(), StandardCharsets.US_ASCII))) {
+            String line;
+            while (!h.closed.get() && (line = r.readLine()) != null) {
+                if (!processLineAsync(h, line)) break;
+            }
+        } catch (IOException e) {
+            LimeLog.warning("Shizuku input event transport closed");
+        } finally {
+            h.close();
+            dispatcher.post(() -> {
+                if (helper == h) captureLost();
+            });
         }
-        char tag = line.charAt(0);
-        if (tag == 's') {
-            return;
-        }
-        if (tag == 'n') {
-            String[] f = line.split(" ");
-            if (f.length == 3) {
-                try {
-                    final int k = Integer.parseInt(f[1]);
-                    final int m = Integer.parseInt(f[2]);
-                    dispatcher.post(() -> {
-                        if (helper != h) {
-                            return;
+    }
+
+    private boolean processLineAsync(Helper h, String line) {
+        if (line.isEmpty()) return true;
+        if (h.queued.incrementAndGet() > MAX_QUEUED_EVENTS) return false;
+        dispatcher.post(() -> {
+            h.queued.decrementAndGet();
+            if (helper != h || h.closed.get() || !wanted) return;
+            String[] parts = line.split(" ");
+            try {
+                switch (parts[0]) {
+                    case "p":
+                        if (parts.length == 3 && Integer.parseInt(parts[1]) == activeSession) {
+                            if (!hasPermission()) {
+                                captureLost();
+                                return;
+                            }
+                            long challenge = Long.parseLong(parts[2]);
+                            send(h, "a " + activeSession + " " + challenge + "\n");
                         }
-                        updateGrabCounts(k, m);
-                    });
-                } catch (NumberFormatException ignored) {
+                        break;
+                    case "n":
+                        if (parts.length == 3) {
+                            updateGrabCounts(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
+                        }
+                        break;
+                    default:
+                        if (parts.length == 4 && parts[0].length() == 1) {
+                            deliverEvent(h, parts[0].charAt(0), Integer.parseInt(parts[1]),
+                                    Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
+                        }
+                        break;
                 }
+            } catch (NumberFormatException ignored) {
             }
-            return;
-        }
-        // Event lines ("k", "b", "m", "w") require matching active session before posting.
-        String[] f = line.split(" ");
-        if (f.length != 4) {
-            return;
-        }
-        try {
-            final int sess = Integer.parseInt(f[1]);
-            if (sess != activeSession) {
-                return;
-            }
-            final int a = Integer.parseInt(f[2]);
-            final int b = Integer.parseInt(f[3]);
-            dispatcher.post(() -> deliverEvent(h, tag, sess, a, b));
-        } catch (NumberFormatException ignored) {
-        }
+        });
+        return true;
     }
 
     /** Package-private helper for synchronous protocol testing on JVM. */
@@ -405,34 +408,37 @@ public class ShizukuInputCapture {
         }
     }
 
+    private short keyForHost(int evCode) {
+        short key = EvdevTranslator.translateEvdevKeyCode((short) evCode);
+        if (rightAltAsMeta && key == KeyEvent.KEYCODE_ALT_RIGHT) return KeyEvent.KEYCODE_META_LEFT;
+        return key;
+    }
+
+    private boolean isHostKeyHeld(short key) {
+        for (int code = pressedKeys.nextSetBit(0); code >= 0; code = pressedKeys.nextSetBit(code + 1)) {
+            if (keyForHost(code) == key) return true;
+        }
+        return false;
+    }
+
     private void handleKey(int evCode, boolean down) {
-        if (evCode < 0) {
-            return;
-        }
-        short androidKeyCode = EvdevTranslator.translateEvdevKeyCode((short) evCode);
-        if (androidKeyCode == 0) {
-            return;
-        }
-        if (!down && !pressedKeys.get(evCode)) {
-            return;
-        }
-        // Built-in escape chords release EVIOCGRAB immediately and never reach Windows.
+        if (evCode < 0 || evCode > 255) return;
+        short key = keyForHost(evCode);
+        if (key == 0 || pressedKeys.get(evCode) == down) return;
         if (down && (modifierState & ESCAPE_MODIFIERS) == ESCAPE_MODIFIERS) {
-            if (androidKeyCode == KeyEvent.KEYCODE_Z) {
-                releaseAndNotifyEscape(true);
+            if (key == KeyEvent.KEYCODE_Z || key == KeyEvent.KEYCODE_Q) {
+                releaseAndNotifyEscape(key == KeyEvent.KEYCODE_Z);
                 return;
-            } else if (androidKeyCode == KeyEvent.KEYCODE_Q) {
-                releaseAndNotifyEscape(false);
+            }
+            if (key == KeyEvent.KEYCODE_C) {
+                listener.onToggleCursor();
                 return;
             }
         }
-        if (down) {
-            pressedKeys.set(evCode);
-        } else {
-            pressedKeys.clear(evCode);
-        }
+        boolean held = isHostKeyHeld(key);
+        pressedKeys.set(evCode, down);
         recomputeModifierState();
-        listener.onKeyEvent(androidKeyCode, down, modifierState);
+        if (held != isHostKeyHeld(key)) listener.onKeyEvent(key, down, modifierState);
     }
 
     private void handleMouseButton(int linuxBtnCode, boolean down) {
@@ -469,7 +475,7 @@ public class ShizukuInputCapture {
     private void recomputeModifierState() {
         byte state = 0;
         for (int evCode = pressedKeys.nextSetBit(0); evCode >= 0; evCode = pressedKeys.nextSetBit(evCode + 1)) {
-            short ak = EvdevTranslator.translateEvdevKeyCode((short) evCode);
+            short ak = keyForHost(evCode);
             if (ak == KeyEvent.KEYCODE_CTRL_LEFT || ak == KeyEvent.KEYCODE_CTRL_RIGHT) {
                 state |= KeyboardPacket.MODIFIER_CTRL;
             } else if (ak == KeyEvent.KEYCODE_SHIFT_LEFT || ak == KeyEvent.KEYCODE_SHIFT_RIGHT) {
@@ -484,12 +490,7 @@ public class ShizukuInputCapture {
     }
 
     private void releaseAndNotifyEscape(boolean toggleGrab) {
-        wanted = false;
-        wantedMask = 0;
-        if (helper != null) {
-            helper.sendSession(0, 0);
-        }
-        endSession();
+        releaseForStream();
         if (toggleGrab) {
             listener.onToggleGrab();
         } else {
@@ -524,10 +525,10 @@ public class ShizukuInputCapture {
         pressedMouseButtons.clear();
 
         for (int evCode = pressedKeys.nextSetBit(0); evCode >= 0; evCode = pressedKeys.nextSetBit(evCode + 1)) {
-            short ak = EvdevTranslator.translateEvdevKeyCode((short) evCode);
+            short ak = keyForHost(evCode);
             pressedKeys.clear(evCode);
             recomputeModifierState();
-            if (ak != 0) {
+            if (ak != 0 && !isHostKeyHeld(ak)) {
                 listener.onKeyEvent(ak, false, modifierState);
             }
         }
@@ -543,44 +544,36 @@ public class ShizukuInputCapture {
         endSession();
     }
 
-    private static final class Helper {
+    private final class Helper {
         final HelperTransport transport;
-        private final AtomicBoolean closed = new AtomicBoolean();
-        private int sentSession;
-        private int sentMask;
+        final AtomicBoolean closed = new AtomicBoolean();
+        final AtomicInteger queued = new AtomicInteger();
 
         Helper(HelperTransport transport) {
             this.transport = transport;
         }
 
-        boolean sendSession(int session, int mask) {
-            int effMask = session != 0 ? mask : 0;
-            if (session == sentSession && effMask == sentMask) {
-                return true;
-            }
-            String cmd = session != 0 ? ("g " + session + " " + effMask + "\n") : "r\n";
+        boolean write(String line) {
+            if (closed.get()) return false;
             try {
                 OutputStream out = transport.getOutputStream();
-                out.write(cmd.getBytes(StandardCharsets.US_ASCII));
+                out.write(line.getBytes(StandardCharsets.US_ASCII));
                 out.flush();
-                sentSession = session;
-                sentMask = effMask;
                 return true;
             } catch (IOException e) {
-                LimeLog.warning("ShizukuInputCapture: helper write failed: " + e.getMessage());
                 return false;
             }
         }
 
         void close() {
-            if (!closed.compareAndSet(false, true)) {
-                return;
-            }
-            try {
-                transport.getOutputStream().close();
-            } catch (IOException ignored) {
-            }
-            transport.destroy();
+            if (!closed.compareAndSet(false, true)) return;
+            control.execute(() -> {
+                try {
+                    transport.getOutputStream().close();
+                } catch (IOException ignored) {
+                }
+                transport.destroy();
+            });
         }
     }
 }

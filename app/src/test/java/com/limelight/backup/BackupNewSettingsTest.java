@@ -1,6 +1,7 @@
 package com.limelight.backup;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -9,16 +10,21 @@ import android.content.SharedPreferences;
 import androidx.preference.PreferenceManager;
 import androidx.test.core.app.ApplicationProvider;
 
+import com.limelight.binding.input.evdev.ShizukuCapturePreferences;
 import com.limelight.menu.GameMenuLayout;
+import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.shadows.ShadowMoonBridge;
 import com.limelight.theme.ThemeManager;
 import com.limelight.utils.AppLanguage;
 
+import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+
+import java.util.Collections;
 
 // NOTE: A backup copies every settings file, so the language and the newer settings must come back after a restore. The app restarts after a restore and the language is read again at startup.
 @RunWith(RobolectricTestRunner.class)
@@ -80,5 +86,24 @@ public class BackupNewSettingsTest {
         assertEquals("teal", ThemeManager.currentScheme(context));
         assertEquals("de", AppLanguage.choice(context));
         assertEquals("handle", defaults.getString("quick_bar_style", null));
+    }
+
+    @Test
+    public void shizukuConsentStaysLocalAndCannotBeRestored() throws Exception {
+        String option = PreferenceConfiguration.CHECKBOX_SHIZUKU_KEY_GRAB;
+        SharedPreferences local = ShizukuCapturePreferences.local(context);
+        local.edit().putBoolean(option, true).commit();
+        JSONObject snapshot = PrefsSnapshot.capture(context);
+        assertFalse(snapshot.has(ShizukuCapturePreferences.FILE));
+
+        local.edit().clear().commit();
+        JSONObject imported = new JSONObject();
+        imported.put(ShizukuCapturePreferences.FILE,
+                PrefsSnapshot.encode(Collections.singletonMap(option, true)));
+        imported.put(PrefsSnapshot.DEFAULT_PREFS_KEY,
+                PrefsSnapshot.encode(Collections.singletonMap(option, true)));
+        PrefsSnapshot.restore(context, imported, Collections.emptySet());
+
+        assertFalse(PreferenceConfiguration.readPreferences(context).enableShizukuKeyGrab);
     }
 }

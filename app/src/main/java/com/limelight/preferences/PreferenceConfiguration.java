@@ -1075,8 +1075,9 @@ private static int getFramePacingValue(Context context) {
         config.backAsMeta = prefs.getBoolean(CHECKBOX_BACK_AS_META, DEFAULT_SEND_META_ON_PHYSICAL_BACK);
         config.rightAltAsMeta = prefs.getBoolean(CHECKBOX_RIGHT_ALT_AS_META, DEFAULT_RIGHT_ALT_AS_META);
         config.ignoreSynthEvents = prefs.getBoolean(CHECKBOX_IGNORE_SYNTH_EVENTS, DEFAULT_IGNORE_SYNTH_EVENTS);
-        config.enableShizukuKeyGrab = prefs.getBoolean(CHECKBOX_SHIZUKU_KEY_GRAB, false);
-        config.enableShizukuMouseGrab = prefs.getBoolean(CHECKBOX_SHIZUKU_MOUSE_GRAB, false);
+        SharedPreferences capture = com.limelight.binding.input.evdev.ShizukuCapturePreferences.local(context);
+        config.enableShizukuKeyGrab = capture.getBoolean(CHECKBOX_SHIZUKU_KEY_GRAB, false);
+        config.enableShizukuMouseGrab = capture.getBoolean(CHECKBOX_SHIZUKU_MOUSE_GRAB, false);
         config.backAsGuide = prefs.getBoolean(CHECKBOX_BACK_AS_GUIDE, DEFAULT_BACK_AS_GUIDE);
         config.smartClipboardSync = prefs.getBoolean(CHECKBOX_SMART_CLIPBOARD_SYNC, DEFAULT_SMART_CLIPBOARD_SYNC);
         config.smartClipboardSyncToast = prefs.getBoolean(CHECKBOX_SMART_CLIPBOARD_SYNC_TOAST, DEFAULT_SMART_CLIPBOARD_SYNC_TOAST);

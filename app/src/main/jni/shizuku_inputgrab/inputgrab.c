@@ -1,31 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// libsa_inputgrab.so: standalone executable packaged as a shared library name so Android
-// unpacks it into nativeLibraryDir. Run via Shizuku (uid=2000) from ShizukuInputCapture.java.
-//
-// Derived from tiann/iDroid app/jni/keygrab.c (GPL-3.0-or-later) and extended to classify
-// and grab both physical keyboards and relative mice (including side buttons XButton1/XButton2
-// and scroll wheels) while strictly skipping EV_ABS devices (touchscreens, styluses, absolute
-// touchpads) so tablet touch input always remains usable.
-//
-// stdin protocol (one line per command):
-//   "g <session> [mask]"  start capture session (>0); mask: 1=keyboard, 2=mouse, 3=both (default 1)
-//   "r"                   release all grabbed devices and emit UP for held keys/buttons
-//   EOF                   exit immediately (kernel releases all EVIOCGRAB automatically)
-//
-// stdout protocol (line-buffered):
-//   "n <kbd_count> <mouse_count>"  grabbed keyboard and mouse counts (on change)
-//   "s <session>"                  session confirmation
-//   "k <session> <code> <1|0>"     keyboard key down/up (Linux EV_KEY code < 0x100)
-//   "b <session> <code> <1|0>"     mouse button down/up (BTN_LEFT/RIGHT/MIDDLE/SIDE/EXTRA/FORWARD/BACK)
-//   "m <session> <dx> <dy>"        relative mouse motion accumulated per SYN_REPORT
-//   "w <session> <vscroll> <hscroll>"  vertical/horizontal scroll accumulated per SYN_REPORT
+// Derived from tiann/iDroid app/jni/keygrab.c (GPL-3.0-or-later).
+// This worker runs inside a Shizuku shell UserService. A grab expires unless the
+// foreground client returns a fresh challenge through both control and event pipes.
 
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <jni.h>
 #include <linux/input.h>
 #include <poll.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -33,7 +18,12 @@
 #include <time.h>
 #include <unistd.h>
 
+#ifndef INPUT_DEVICE_DIR
+#define INPUT_DEVICE_DIR "/dev/input"
+#endif
 #define MAX_DEVICES 32
+#define LEASE_MS 1500
+#define CHALLENGE_MS 250
 #define BITS(n) (((n) + 7) / 8)
 #define TEST(bits, n) (((bits)[(n) / 8] >> ((n) % 8)) & 1)
 
@@ -59,6 +49,25 @@ static long session;
 static int grab_mask;
 static int reported_kbd = -1;
 static int reported_mouse = -1;
+static int event_fd;
+static int failed;
+static long challenge;
+static long pending_challenge;
+static long long deadline;
+static long long next_challenge;
+
+static void emit(const char *format, ...) {
+  if (failed) return;
+  char frame[64];
+  va_list args;
+  va_start(args, format);
+  int len = vsnprintf(frame, sizeof frame, format, args);
+  va_end(args);
+  if (len <= 0 || len >= (int)sizeof frame ||
+      write(event_fd, frame, (size_t)len) != len) {
+    failed = 1;
+  }
+}
 
 static int is_mouse_button(int code) {
   switch (code) {
@@ -101,10 +110,12 @@ static int classify_device(int fd) {
   // Mouse: require relative X/Y axes and BTN_LEFT, exclude virtual devices.
   if (id.bustype != BUS_VIRTUAL && TEST(ev, EV_REL)) {
     unsigned char rel[BITS(REL_CNT)] = {0};
-    if (ioctl(fd, EVIOCGBIT(EV_REL, sizeof rel), rel) >= 0) {
-      if (TEST(rel, REL_X) && TEST(rel, REL_Y) && TEST(keys, BTN_LEFT)) {
-        type |= DEV_MOUSE;
-      }
+    if (ioctl(fd, EVIOCGBIT(EV_REL, sizeof rel), rel) < 0) return 0;
+    if (TEST(rel, REL_X) || TEST(rel, REL_Y)) {
+      if (!TEST(rel, REL_X) || !TEST(rel, REL_Y) || !TEST(keys, BTN_LEFT)) return 0;
+      if (!(type & DEV_KBD) && (TEST(keys, KEY_A) || TEST(keys, KEY_Z) ||
+                               TEST(keys, KEY_SPACE) || TEST(keys, KEY_ENTER))) return 0;
+      type |= DEV_MOUSE;
     }
   }
 
@@ -132,7 +143,7 @@ static int owned(const struct device *d, const struct input_event *e) {
 
 static void flush_motion(struct device *d) {
   if (d->rel_x != 0 || d->rel_y != 0) {
-    printf("m %ld %d %d\n", d->tag, d->rel_x, d->rel_y);
+    emit("m %ld %d %d\n", d->tag, d->rel_x, d->rel_y);
     d->rel_x = 0;
     d->rel_y = 0;
   }
@@ -140,7 +151,7 @@ static void flush_motion(struct device *d) {
 
 static void flush_scroll(struct device *d) {
   if (d->rel_wheel != 0 || d->rel_hwheel != 0) {
-    printf("w %ld %d %d\n", d->tag, d->rel_wheel, d->rel_hwheel);
+    emit("w %ld %d %d\n", d->tag, d->rel_wheel, d->rel_hwheel);
     d->rel_wheel = 0;
     d->rel_hwheel = 0;
   }
@@ -164,9 +175,9 @@ static void emit_code(struct device *d, int code, int value) {
     }
   }
   if (is_btn) {
-    printf("b %ld %d %d\n", d->tag, code, value ? 1 : 0);
+    emit("b %ld %d %d\n", d->tag, code, value ? 1 : 0);
   } else {
-    printf("k %ld %d %d\n", d->tag, code, value ? 1 : 0);
+    emit("k %ld %d %d\n", d->tag, code, value ? 1 : 0);
   }
 }
 
@@ -189,7 +200,7 @@ static void report(void) {
     }
   }
   if (kbd != reported_kbd || mouse != reported_mouse) {
-    printf("n %d %d\n", kbd, mouse);
+    emit("n %d %d\n", kbd, mouse);
     reported_kbd = kbd;
     reported_mouse = mouse;
   }
@@ -207,7 +218,10 @@ static void drop(struct device *d) {
 // After SYN_DROPPED, the kernel's key/button state is the truth: resync every tracked code.
 static void resync(struct device *d) {
   unsigned char state[BITS(KEY_CNT)] = {0};
-  if (ioctl(d->fd, EVIOCGKEY(sizeof state), state) < 0) return;
+  if (ioctl(d->fd, EVIOCGKEY(sizeof state), state) < 0) {
+    drop(d);
+    return;
+  }
   for (int code = 0; code < KEY_CNT; ++code) {
     emit_code(d, code, TEST(state, code));
   }
@@ -215,10 +229,10 @@ static void resync(struct device *d) {
 
 static void readable(struct device *d) {
   struct input_event ev[64];
-  for (;;) {
+  for (int batch = 0; batch < 2 && !failed && now_us() < deadline; ++batch) {
     ssize_t n = read(d->fd, ev, sizeof ev);
     if (n < 0) {
-      if (errno == ENODEV) drop(d);
+      if (errno != EAGAIN && errno != EINTR) drop(d);
       return;
     }
     if (n == 0) return;
@@ -236,6 +250,7 @@ static void readable(struct device *d) {
         if (ev[i].type != EV_SYN || ev[i].code != SYN_REPORT) continue;
         d->dropped = 0;
         if (owned(d, &ev[i])) resync(d);
+        if (d->fd < 0) return;
         continue;
       }
       if (!owned(d, &ev[i])) continue;
@@ -276,6 +291,7 @@ static int should_grab(const struct device *d) {
 static void apply_grabs(void) {
   for (int i = 0; i < MAX_DEVICES; ++i) {
     struct device *d = &devices[i];
+    if (failed || now_us() >= deadline) return;
     if (d->fd < 0) continue;
     int want = should_grab(d);
     if (want && !d->grabbed && !any_down(d->fd)) {
@@ -283,7 +299,7 @@ static void apply_grabs(void) {
       long long since = now_us();
       if (any_down(d->fd)) {
         // Key/button was pressed between check and grab: leave it to Android and retry shortly.
-        ioctl(d->fd, EVIOCGRAB, 0);
+        if (ioctl(d->fd, EVIOCGRAB, 0) != 0) drop(d);
         continue;
       }
       d->grabbed = 1;
@@ -297,7 +313,10 @@ static void apply_grabs(void) {
       d->rel_hwheel = 0;
       memset(d->down, 0, sizeof d->down);
     } else if (!want && d->grabbed) {
-      ioctl(d->fd, EVIOCGRAB, 0);
+      if (ioctl(d->fd, EVIOCGRAB, 0) != 0) {
+        drop(d);
+        continue;
+      }
       d->grabbed = 0;
       d->until = now_us();
       readable(d);  // drain events belonging to the ending session
@@ -312,47 +331,37 @@ static void apply_grabs(void) {
 }
 
 static void command(const char *line) {
-  if (line[0] == 'g' && line[1] == ' ') {
-    char *end = NULL;
-    long n = strtol(line + 2, &end, 10);
-    if (n <= 0) return;
-    int mask = DEV_KBD;
-    if (end) {
-      while (*end == ' ') ++end;
-      if (*end != '\0') {
-        long m = strtol(end, NULL, 10);
-        mask = (int)(m & DEV_BOTH);
-      }
-    }
-    if (session) {
-      // End previous session cleanly before starting a new one.
-      session = 0;
-      grab_mask = 0;
-      apply_grabs();
-    }
-    if (mask > 0) {
-      session = n;
-      grab_mask = mask;
-      printf("s %ld\n", session);
-      apply_grabs();
-    }
+  long tag = 0;
+  long value = 0;
+  if (line[0] == 'g' && !session &&
+      sscanf(line, "g %ld %ld", &tag, &value) == 2 &&
+      tag > 0 && value > 0 && value <= DEV_BOTH) {
+    session = tag;
+    grab_mask = (int)value;
+    next_challenge = now_us();
+  } else if (line[0] == 'a' &&
+             sscanf(line, "a %ld %ld", &tag, &value) == 2 &&
+             tag == session && pending_challenge > 0 && value == pending_challenge) {
+    pending_challenge = 0;
+    deadline = now_us() + LEASE_MS * 1000LL;
   } else if (line[0] == 'r') {
-    session = 0;
-    grab_mask = 0;
-    apply_grabs();
+    failed = 1;
   }
 }
 
 static void add(const char *name) {
   if (strncmp(name, "event", 5) != 0) return;
   char node[32];
-  snprintf(node, sizeof node, "/dev/input/%s", name);
+  snprintf(node, sizeof node, INPUT_DEVICE_DIR "/%s", name);
   for (int i = 0; i < MAX_DEVICES; ++i)
     if (devices[i].fd >= 0 && strcmp(devices[i].node, node) == 0) return;
   int fd = open(node, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
   if (fd < 0) return;
   int clock = CLOCK_MONOTONIC;
-  ioctl(fd, EVIOCSCLOCKID, &clock);
+  if (ioctl(fd, EVIOCSCLOCKID, &clock) != 0) {
+    close(fd);
+    return;
+  }
   int type = classify_device(fd);
   if (!type) {
     close(fd);
@@ -370,25 +379,38 @@ static void add(const char *name) {
 }
 
 static void scan(void) {
-  DIR *dir = opendir("/dev/input");
+  DIR *dir = opendir(INPUT_DEVICE_DIR);
   if (!dir) return;
   for (struct dirent *e; (e = readdir(dir));) add(e->d_name);
   closedir(dir);
 }
 
-int main(void) {
-  setvbuf(stdout, NULL, _IOLBF, 0);
+static void run_capture(int control_fd) {
+  int flags = fcntl(control_fd, F_GETFL);
+  int event_flags = fcntl(event_fd, F_GETFL);
+  if (flags < 0 || event_flags < 0 ||
+      fcntl(control_fd, F_SETFL, flags | O_NONBLOCK) < 0 ||
+      fcntl(event_fd, F_SETFL, event_flags | O_NONBLOCK) < 0) return;
+
+  deadline = now_us() + LEASE_MS * 1000LL;
   for (int i = 0; i < MAX_DEVICES; ++i) devices[i].fd = -1;
   int watch = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
-  if (watch >= 0) inotify_add_watch(watch, "/dev/input", IN_CREATE | IN_ATTRIB);
+  if (watch >= 0) inotify_add_watch(watch, INPUT_DEVICE_DIR, IN_CREATE | IN_ATTRIB);
   scan();
   report();
   char line[64];
   size_t len = 0;
-  for (;;) {
+  while (!failed && now_us() < deadline) {
+    long long now = now_us();
+    if (session && !pending_challenge && now >= next_challenge) {
+      pending_challenge = ++challenge;
+      emit("p %ld %ld\n", session, pending_challenge);
+      next_challenge = now + CHALLENGE_MS * 1000LL;
+      if (failed) break;
+    }
     struct pollfd p[MAX_DEVICES + 2];
     int map[MAX_DEVICES + 2], n = 0;
-    p[n] = (struct pollfd){.fd = 0, .events = POLLIN};
+    p[n] = (struct pollfd){.fd = control_fd, .events = POLLIN};
     map[n++] = -1;
     if (watch >= 0) {
       p[n] = (struct pollfd){.fd = watch, .events = POLLIN};
@@ -401,28 +423,38 @@ int main(void) {
       p[n] = (struct pollfd){.fd = devices[i].fd, .events = POLLIN};
       map[n++] = i;
     }
-    if (poll(p, n, waiting ? 20 : -1) < 0 && errno != EINTR) return 1;
+    int timeout = waiting ? 20 : 100;
+    if (poll(p, n, timeout) < 0) {
+      if (errno == EINTR) continue;
+      break;
+    }
+    if (now_us() >= deadline) break;
     // Process stdin commands first so session transitions settle before further events.
     if (p[0].revents) {
       char buf[256];
-      ssize_t r = read(0, buf, sizeof buf);
-      if (r <= 0) return 0;  // EOF: exit immediately so kernel releases all EVIOCGRAB.
+      ssize_t r = read(control_fd, buf, sizeof buf);
+      if (r <= 0) break;
       for (ssize_t j = 0; j < r; ++j) {
         if (buf[j] != '\n') {
-          if (len < sizeof line - 1) line[len++] = buf[j];
+          if (len >= sizeof line - 1) {
+            failed = 1;
+            break;
+          }
+          line[len++] = buf[j];
           continue;
         }
         line[len] = 0;
         len = 0;
         command(line);
+        if (failed) break;
       }
     }
-    for (int k = 1; k < n; ++k) {
+    for (int k = 1; k < n && !failed && now_us() < deadline; ++k) {
       if (!p[k].revents) continue;
       if (map[k] == -2) {
         char buf[1024] __attribute__((aligned(__alignof__(struct inotify_event))));
-        ssize_t r;
-        while ((r = read(watch, buf, sizeof buf)) > 0) {
+        ssize_t r = read(watch, buf, sizeof buf);
+        if (r > 0) {
           for (char *q = buf; q < buf + r;) {
             struct inotify_event *e = (struct inotify_event *)q;
             if (e->len) add(e->name);
@@ -439,4 +471,20 @@ int main(void) {
     }
     apply_grabs();
   }
+  if (watch >= 0) close(watch);
+}
+
+JNIEXPORT void JNICALL
+Java_com_limelight_binding_input_evdev_ShizukuInputService_runCapture(
+    JNIEnv *env, jclass type, jint control_fd, jint output_fd) {
+  (void)env;
+  (void)type;
+  for (int i = 0; i < MAX_DEVICES; ++i) devices[i].fd = -1;
+  event_fd = output_fd;
+  run_capture(control_fd);
+  for (int i = 0; i < MAX_DEVICES; ++i) {
+    if (devices[i].fd >= 0) close(devices[i].fd);
+  }
+  close(control_fd);
+  close(output_fd);
 }

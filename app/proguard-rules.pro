@@ -43,11 +43,11 @@
 -dontwarn javax.jmdns.impl.DNSCache
 -dontwarn org.slf4j.**
 
-# Shizuku
--keep class rikka.shizuku.** { *; }
--keep class moe.shizuku.** { *; }
--dontwarn rikka.shizuku.**
--dontwarn moe.shizuku.**
+# Shizuku starts this Binder through the app class loader and JNI uses its class name.
+-keep class com.limelight.binding.input.evdev.ShizukuInputService {
+    public <init>(android.content.Context);
+    private static native void runCapture(int,int);
+}
 
 # MPAndroidChart
 -keep class com.github.mikephil.charting.** { *; }

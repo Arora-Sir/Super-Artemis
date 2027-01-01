@@ -53,6 +53,12 @@ jobs:
             sleep 15
           done
 
+      - name: Native input capture lease
+        run: |
+          cc -D_GNU_SOURCE -Wall -Wextra -Werror -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" \
+            scripts/native_tests/input_capture_lease.c -o "$RUNNER_TEMP/input-capture-lease"
+          "$RUNNER_TEMP/input-capture-lease"
+
       - name: View cast scan
         run: python scripts/check_view_casts.py
 

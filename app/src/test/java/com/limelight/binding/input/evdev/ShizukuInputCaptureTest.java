@@ -9,13 +9,11 @@ import android.view.KeyEvent;
 import com.limelight.nvstream.input.KeyboardPacket;
 import com.limelight.nvstream.input.MouseButtonPacket;
 
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -28,81 +26,10 @@ import java.util.List;
 public class ShizukuInputCaptureTest {
 
     private final List<String> events = new ArrayList<>();
-    private ByteArrayOutputStream helperStdin;
     private boolean toggledGrab;
     private boolean quitStream;
     private int lastKbdCount = -1;
     private int lastMouseCount = -1;
-    private ShizukuInputCapture capture;
-
-    @Before
-    public void setUp() {
-        events.clear();
-        toggledGrab = false;
-        quitStream = false;
-        lastKbdCount = -1;
-        lastMouseCount = -1;
-        helperStdin = new ByteArrayOutputStream();
-
-        ShizukuInputCapture.Listener listener = new ShizukuInputCapture.Listener() {
-            @Override
-            public void onKeyEvent(int androidKeyCode, boolean down, byte modifierState) {
-                events.add("K:" + androidKeyCode + ":" + (down ? 1 : 0) + ":" + modifierState);
-            }
-
-            @Override
-            public void onMouseMove(int deltaX, int deltaY) {
-                events.add("M:" + deltaX + ":" + deltaY);
-            }
-
-            @Override
-            public void onMouseButton(byte buttonIndex, boolean down) {
-                events.add("B:" + buttonIndex + ":" + (down ? 1 : 0));
-            }
-
-            @Override
-            public void onMouseScroll(int vScroll, int hScroll) {
-                events.add("W:" + vScroll + ":" + hScroll);
-            }
-
-            @Override
-            public void onGrabCountChanged(int kbdCount, int mouseCount) {
-                lastKbdCount = kbdCount;
-                lastMouseCount = mouseCount;
-            }
-
-            @Override
-            public void onToggleGrab() {
-                toggledGrab = true;
-            }
-
-            @Override
-            public void onQuitStream() {
-                quitStream = true;
-            }
-        };
-
-        ShizukuInputCapture.HelperLauncher launcher = exe -> new ShizukuInputCapture.HelperTransport() {
-            @Override
-            public InputStream getInputStream() {
-                return new ByteArrayInputStream(new byte[0]);
-            }
-
-            @Override
-            public OutputStream getOutputStream() {
-                return helperStdin;
-            }
-
-            @Override
-            public void destroy() {
-            }
-        };
-
-        capture = new ShizukuInputCapture("/fake/libsa_inputgrab.so", listener, Runnable::run, launcher);
-        capture.applyDesiredState(true, ShizukuInputCapture.MASK_ALL);
-        // Wait for async launch thread to attach helper (readLoop exits immediately on EOF so test manually checks commands).
-        waitUntil(() -> !capture.isCapturing() || helperStdin.size() > 0);
-    }
 
     private void waitUntil(java.util.function.BooleanSupplier cond) {
         long deadline = System.currentTimeMillis() + 1000;
@@ -115,6 +42,10 @@ public class ShizukuInputCaptureTest {
     }
 
     private ShizukuInputCapture createDeterministicCapture() {
+        return createDeterministicCapture(false);
+    }
+
+    private ShizukuInputCapture createDeterministicCapture(boolean rightAltAsMeta) {
         events.clear();
         toggledGrab = false;
         quitStream = false;
@@ -159,10 +90,9 @@ public class ShizukuInputCaptureTest {
             }
         };
 
-        // Never start background readLoop EOF: just test synchronous protocol handling via applyDesiredState + handleLineForTest.
-        return new ShizukuInputCapture("/fake/libsa_inputgrab.so", listener, Runnable::run, exe -> {
-            throw new RuntimeException("no spawn");
-        });
+        return new ShizukuInputCapture(listener, Runnable::run, () -> {
+            throw new AssertionError("This test controls the protocol directly");
+        }, rightAltAsMeta, task -> {});
     }
 
     @Test
@@ -271,6 +201,40 @@ public class ShizukuInputCaptureTest {
     }
 
     @Test
+    public void rightAltAsMetaPreservesSeparateLeftAltAndDoesNotDuplicateMeta() {
+        ShizukuInputCapture c = createDeterministicCapture(true);
+        c.applyDesiredState(true, ShizukuInputCapture.MASK_KEYBOARD);
+        c.handleLineForTest("k 1 100 1");
+        c.handleLineForTest("k 1 125 1");
+        c.handleLineForTest("k 1 100 0");
+        c.handleLineForTest("k 1 56 1");
+        c.handleLineForTest("k 1 30 1");
+        c.handleLineForTest("k 1 125 0");
+
+        assertEquals("K:" + KeyEvent.KEYCODE_META_LEFT + ":1:" + KeyboardPacket.MODIFIER_META,
+                events.get(0));
+        assertEquals("K:" + KeyEvent.KEYCODE_A + ":1:"
+                + (KeyboardPacket.MODIFIER_META | KeyboardPacket.MODIFIER_ALT), events.get(2));
+        assertEquals("K:" + KeyEvent.KEYCODE_META_LEFT + ":0:" + KeyboardPacket.MODIFIER_ALT,
+                events.get(3));
+    }
+
+    @Test
+    public void touchReleaseClearsActiveSessionAndRequiresExplicitResume() {
+        ShizukuInputCapture c = createDeterministicCapture();
+        c.applyDesiredState(true, ShizukuInputCapture.MASK_MOUSE);
+        c.handleLineForTest("b 1 272 1");
+        c.releaseForStream();
+        c.setCapture(true, ShizukuInputCapture.MASK_MOUSE);
+        c.handleLineForTest("b 1 272 1");
+
+        assertTrue(c.isSuspended());
+        assertFalse(c.isCapturing());
+        assertEquals("B:" + MouseButtonPacket.BUTTON_LEFT + ":0", events.get(1));
+        assertEquals(2, events.size());
+    }
+
+    @Test
     public void helperCommandUsesSessionAndMask() throws Exception {
         // Use a blocking stream so helper stays alive while we inspect stdin.
         ByteArrayOutputStream stdin = new ByteArrayOutputStream();
@@ -278,7 +242,6 @@ public class ShizukuInputCaptureTest {
         java.io.PipedOutputStream pipeOut = new java.io.PipedOutputStream(pipeIn);
 
         ShizukuInputCapture c = new ShizukuInputCapture(
-                "/fake/libsa_inputgrab.so",
                 new ShizukuInputCapture.Listener() {
                     @Override public void onKeyEvent(int k, boolean d, byte m) {}
                     @Override public void onMouseMove(int dx, int dy) {}
@@ -289,13 +252,14 @@ public class ShizukuInputCaptureTest {
                     @Override public void onQuitStream() {}
                 },
                 Runnable::run,
-                exe -> new ShizukuInputCapture.HelperTransport() {
+                () -> new ShizukuInputCapture.HelperTransport() {
                     @Override public InputStream getInputStream() { return pipeIn; }
                     @Override public OutputStream getOutputStream() { return stdin; }
                     @Override public void destroy() {
                         try { pipeOut.close(); } catch (Exception ignored) {}
                     }
-                }
+                },
+                false, Runnable::run
         );
 
         c.applyDesiredState(true, ShizukuInputCapture.MASK_MOUSE);
@@ -303,7 +267,7 @@ public class ShizukuInputCaptureTest {
         assertEquals("g 1 2\n", stdin.toString(StandardCharsets.US_ASCII.name()));
 
         c.applyDesiredState(false, 0);
-        assertEquals("g 1 2\nr\n", stdin.toString(StandardCharsets.US_ASCII.name()));
+        assertFalse(c.isCapturing());
         c.destroy();
     }
 }

@@ -30,6 +30,7 @@ import com.limelight.binding.input.touch.RelativeTouchContext;
 import com.limelight.binding.input.driver.UsbDriverService;
 import com.limelight.binding.input.evdev.EvdevListener;
 import com.limelight.binding.input.evdev.ShizukuInputCapture;
+import com.limelight.binding.input.evdev.ShizukuStreamInput;
 import com.limelight.binding.input.touch.TouchContext;
 import com.limelight.binding.input.touch.TrackpadContext;
 import com.limelight.binding.input.virtual_controller.VirtualController;
@@ -214,7 +215,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private InputCaptureProvider inputCaptureProvider;
     private ShizukuInputCapture shizukuInputCapture;
-    private boolean shizukuRightAltDown = false;
+    private View shizukuReleaseButton;
+    private boolean shizukuResumed;
     private int modifierFlags = 0;
     private boolean grabbedInput = true;
     private boolean cursorVisible = false;
@@ -607,92 +609,19 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         performanceOverlayBig = findViewById(R.id.performanceOverlayBig);
 
         inputCaptureProvider = InputCaptureManager.getInputCaptureProvider(this, this);
-        if (prefConfig.enableShizukuKeyGrab || prefConfig.enableShizukuMouseGrab) {
-            shizukuInputCapture = new ShizukuInputCapture(this, new ShizukuInputCapture.Listener() {
-                @Override
-                public void onKeyEvent(int androidKeyCode, boolean down, byte modifierState) {
-                    if (conn == null) {
-                        return;
-                    }
-                    if (prefConfig.rightAltAsMeta && androidKeyCode == KeyEvent.KEYCODE_ALT_RIGHT) {
-                        shizukuRightAltDown = down;
-                        byte effectiveMod = (byte) (modifierState & ~KeyboardPacket.MODIFIER_ALT);
-                        if (down) {
-                            effectiveMod |= KeyboardPacket.MODIFIER_META;
-                        }
-                        conn.sendKeyboardInput((short) KeyboardTranslator.VK_LWIN,
-                                down ? KeyboardPacket.KEY_DOWN : KeyboardPacket.KEY_UP,
-                                effectiveMod, (byte) 0);
-                        return;
-                    }
-                    short translated = keyboardTranslator.translate(androidKeyCode, 0, -1);
-                    if (translated == 0) {
-                        return;
-                    }
-                    byte effectiveMod = modifierState;
-                    if (shizukuRightAltDown) {
-                        effectiveMod = (byte) (effectiveMod | KeyboardPacket.MODIFIER_META);
-                    }
-                    effectiveMod = applyKeySpecificModifiers(androidKeyCode, effectiveMod);
-                    conn.sendKeyboardInput(translated,
-                            down ? KeyboardPacket.KEY_DOWN : KeyboardPacket.KEY_UP,
-                            effectiveMod, (byte) 0);
-                }
-
-                @Override
-                public void onMouseMove(int deltaX, int deltaY) {
-                    if (conn != null) {
-                        conn.sendMouseMove((short) deltaX, (short) deltaY);
-                    }
-                }
-
-                @Override
-                public void onMouseButton(byte buttonIndex, boolean down) {
-                    if (conn == null) {
-                        return;
-                    }
-                    if (down) {
-                        conn.sendMouseButtonDown(buttonIndex);
-                    } else {
-                        conn.sendMouseButtonUp(buttonIndex);
-                    }
-                }
-
-                @Override
-                public void onMouseScroll(int vScroll, int hScroll) {
-                    if (conn == null) {
-                        return;
-                    }
-                    if (vScroll != 0) {
-                        conn.sendMouseScroll((byte) vScroll);
-                    }
-                    if (hScroll != 0) {
-                        conn.sendMouseHScroll((byte) hScroll);
-                    }
-                }
-
-                @Override
-                public void onGrabCountChanged(int kbdCount, int mouseCount) {
-                    if (mouseCount > 0) {
-                        inputCaptureProvider.disableCapture();
-                    } else if (grabbedInput && hasWindowFocus() && !isFinishing() && !isDestroyed()) {
-                        inputCaptureProvider.enableCapture();
-                        if (cursorVisible) {
-                            inputCaptureProvider.showCursor();
-                        }
-                    }
-                }
-
-                @Override
-                public void onToggleGrab() {
-                    setInputGrabState(!grabbedInput);
-                }
-
-                @Override
-                public void onQuitStream() {
-                    finish();
-                }
+        if (ShizukuInputCapture.isSupported()
+                && (prefConfig.enableShizukuKeyGrab || prefConfig.enableShizukuMouseGrab)) {
+            shizukuReleaseButton = findViewById(R.id.shizukuReleaseButton);
+            shizukuReleaseButton.setOnClickListener(view -> {
+                shizukuInputCapture.releaseForStream();
+                shizukuReleaseButton.setVisibility(View.GONE);
             });
+            shizukuInputCapture = new ShizukuInputCapture(this, new ShizukuStreamInput(
+                    () -> conn, () -> keyboardTranslator, this::applyKeySpecificModifiers,
+                    captured -> shizukuReleaseButton.setVisibility(captured ? View.VISIBLE : View.GONE),
+                    () -> setInputGrabState(false), this::toggleStreamCursor, this::finish,
+                    () -> Toast.makeText(this, R.string.shizuku_capture_lost, Toast.LENGTH_SHORT).show()),
+                    prefConfig.rightAltAsMeta);
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -2026,6 +1955,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     @Override
     protected void onResume() {
         super.onResume();
+        shizukuResumed = true;
+        updateShizukuCapture();
         // Coming back to the stream cancels a Home or Recents gesture that did not end up leaving it
         leftByUser = false;
         openingOwnScreen = false;
@@ -2138,6 +2069,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     protected void onPause() {
+        shizukuResumed = false;
         pipDebug("onPause");
         // NOTE: Android 12 and later enter picture-in-picture through auto-enter and the leave hint only, which are the system's own signs that the user navigated away.
         // NOTE: A pause alone also happens for dialogs and overlays of other apps, and must never shrink the stream.
@@ -2307,23 +2239,19 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         int mask = getShizukuGrabMask();
         boolean inPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode();
-        boolean shouldCapture = connected && grabbedInput && hasWindowFocus()
+        boolean shouldCapture = shizukuResumed && connected && grabbedInput && hasWindowFocus()
                 && !inPip && !isFinishing() && !isDestroyed() && mask != 0;
         shizukuInputCapture.setCapture(shouldCapture, mask);
     }
 
     private void setInputGrabState(boolean grab) {
         // Grab/ungrab the mouse cursor
-        boolean shizukuOwnsMouse = shizukuInputCapture != null && shizukuInputCapture.isMouseGrabbed();
         if (grab && !isFinishing() && !isDestroyed()) {
-            if (!shizukuOwnsMouse) {
-                inputCaptureProvider.enableCapture();
+            inputCaptureProvider.enableCapture();
 
-                // Enabling capture may hide the cursor again, so
-                // we will need to show it again.
-                if (cursorVisible) {
-                    inputCaptureProvider.showCursor();
-                }
+            // Enabling capture may hide the cursor again.
+            if (cursorVisible) {
+                inputCaptureProvider.showCursor();
             }
         }
         else {
@@ -2345,6 +2273,30 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     };
 
     // Returns true if the key stroke was consumed
+    private void toggleStreamCursor() {
+        if (!grabbedInput) {
+            setInputGrabState(true);
+        }
+        cursorVisible = !cursorVisible;
+        if (cursorVisible) {
+            inputCaptureProvider.showCursor();
+        } else {
+            inputCaptureProvider.hideCursor();
+        }
+    }
+
+    boolean canResumeShizukuCapture() {
+        return shizukuInputCapture != null && shizukuInputCapture.isSuspended()
+                && ShizukuInputCapture.hasPermission();
+    }
+
+    void resumeShizukuCapture() {
+        if (canResumeShizukuCapture()) {
+            shizukuInputCapture.allowForStream();
+            setInputGrabState(true);
+        }
+    }
+
     private boolean handleSpecialKeys(int androidKeyCode, boolean down) {
         int modifierMask = 0;
         int nonModifierKeyCode = KeyEvent.KEYCODE_UNKNOWN;
@@ -2414,18 +2366,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         finish();
                         break;
 
-                    // Toggle cursor visibility
                     case KeyEvent.KEYCODE_C:
-                        if (!grabbedInput) {
-                            inputCaptureProvider.enableCapture();
-                            grabbedInput = true;
-                        }
-                        cursorVisible = !cursorVisible;
-                        if (cursorVisible) {
-                            inputCaptureProvider.showCursor();
-                        } else {
-                            inputCaptureProvider.hideCursor();
-                        }
+                        toggleStreamCursor();
                         break;
 
                     default:
