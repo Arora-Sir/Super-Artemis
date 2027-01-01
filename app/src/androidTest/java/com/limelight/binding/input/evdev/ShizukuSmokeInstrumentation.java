@@ -2,10 +2,9 @@ package com.limelight.binding.input.evdev;
 
 import android.app.Activity;
 import android.app.Instrumentation;
+import android.content.Context;
 import android.os.Bundle;
 import android.os.SystemClock;
-
-import com.limelight.R;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -24,7 +23,10 @@ public final class ShizukuSmokeInstrumentation extends Instrumentation {
     public void onStart() {
         Bundle result = new Bundle();
         try {
-            if (getTargetContext().getResources().getBoolean(R.bool.shizuku_provider_enabled)
+            Context target = getTargetContext();
+            int providerEnabled = target.getResources().getIdentifier(
+                    "shizuku_provider_enabled", "bool", target.getPackageName());
+            if (providerEnabled == 0 || target.getResources().getBoolean(providerEnabled)
                     != ShizukuInputCapture.isSupported()) {
                 throw new AssertionError("Provider availability does not match the API level");
             }
