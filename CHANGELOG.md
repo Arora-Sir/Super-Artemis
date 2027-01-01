@@ -4,6 +4,14 @@ All notable changes to Super Artemis are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- Optional independent Shizuku exclusive `evdev` capture (`EVIOCGRAB`) for physical keyboards and relative mice (including `XButton1`/`XButton2` side buttons, scroll wheels, and multi-button chords) via a bundled native helper (`libsa_inputgrab.so`) launched through the official Shizuku `UserService` API (supporting both ADB `uid=2000` and root `uid=0` Shizuku). Both switches default to off and reset to off after restoring a `.sabackup` backup.
+- Native helper fail-safes: bounded per-poll read batches, non-blocking stdout writes with stale motion dropping and bounded write timeout, checked `EVIOCGRAB` release with forced `close(fd)` fallback, and a 3 second heartbeat watchdog.
+- Touch-accessible **Stop Shizuku input grab** action in the Quick Menu while capture is active, plus `Ctrl+Alt+Shift+C` cursor toggle parity and fixed `rightAltAsMeta` modifier handling in the raw Shizuku keyboard path.
+- Lazy-loaded `ShizukuBridge` isolating all Shizuku references behind API 24+ checks to keep Android 21 to 23 safe when capture is disabled, plus distinct settings status reporting (unsupported, not running, permission needed, online idle, actively capturing) with retry and turn-off actions.
+- Documentation updates in `PRIVACY.md` and `docs/SETUP.md`, and credits for `tiann/iDroid`.
+
 ## [1.3.1] - 2026-12-27
 
 ### Added

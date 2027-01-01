@@ -64,8 +64,8 @@ import com.limelight.R;
 import com.limelight.about.AboutSection;
 import com.limelight.backup.BackupRestoreController;
 import com.limelight.binding.audio.MicrophoneCaptureManager;
+import com.limelight.binding.input.evdev.ShizukuBridge;
 import com.limelight.binding.input.evdev.ShizukuInputCapture;
-import rikka.shizuku.Shizuku;
 import com.limelight.customkeys.CustomKeyImport;
 import com.limelight.customkeys.CustomKeyStore;
 import com.limelight.customkeys.SpecialKeysManager;
@@ -1417,21 +1417,11 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
         }
 
         private static final int SHIZUKU_PERMISSION_REQUEST_CODE = 10042;
-        private boolean shizukuListenersRegistered;
+        private Object shizukuRegistration;
+        private boolean shizukuStatusListenerRegistered;
+        private String pendingShizukuToggleKey;
 
-        private final Shizuku.OnRequestPermissionResultListener shizukuPermissionListener = (requestCode, grantResult) -> {
-            if (requestCode == SHIZUKU_PERMISSION_REQUEST_CODE && isAdded()) {
-                updateShizukuSummaries();
-            }
-        };
-
-        private final Shizuku.OnBinderReceivedListener shizukuBinderReceivedListener = () -> {
-            if (isAdded()) {
-                requireActivity().runOnUiThread(this::updateShizukuSummaries);
-            }
-        };
-
-        private final Shizuku.OnBinderDeadListener shizukuBinderDeadListener = () -> {
+        private final Runnable shizukuActiveStatusListener = () -> {
             if (isAdded()) {
                 requireActivity().runOnUiThread(this::updateShizukuSummaries);
             }
@@ -1483,23 +1473,51 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
         }
 
         private void bindShizukuInputGrab() {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && !shizukuListenersRegistered) {
-                try {
-                    Shizuku.addRequestPermissionResultListener(shizukuPermissionListener);
-                    Shizuku.addBinderReceivedListenerSticky(shizukuBinderReceivedListener);
-                    Shizuku.addBinderDeadListener(shizukuBinderDeadListener);
-                    shizukuListenersRegistered = true;
-                } catch (Throwable t) {
-                    LimeLog.warning("StreamSettings: failed to register Shizuku listeners: " + t.getMessage());
-                }
+            if (ShizukuInputCapture.isSupported() && shizukuRegistration == null) {
+                shizukuRegistration = ShizukuBridge.addListeners(
+                        (requestCode, granted) -> {
+                            if (requestCode != SHIZUKU_PERMISSION_REQUEST_CODE || !isAdded()) {
+                                return;
+                            }
+                            requireActivity().runOnUiThread(() -> {
+                                updateShizukuSummaries();
+                                if (!granted && pendingShizukuToggleKey != null) {
+                                    showShizukuErrorDialog(pendingShizukuToggleKey,
+                                            R.string.shizuku_status_permission_denied);
+                                }
+                                pendingShizukuToggleKey = null;
+                            });
+                        },
+                        () -> {
+                            if (isAdded()) {
+                                requireActivity().runOnUiThread(this::updateShizukuSummaries);
+                            }
+                        },
+                        () -> {
+                            if (isAdded()) {
+                                requireActivity().runOnUiThread(this::updateShizukuSummaries);
+                            }
+                        });
+            }
+            if (!shizukuStatusListenerRegistered) {
+                ShizukuInputCapture.addActiveStatusListener(shizukuActiveStatusListener);
+                shizukuStatusListenerRegistered = true;
             }
 
             Preference.OnPreferenceChangeListener listener = (preference, newValue) -> {
                 boolean enabled = Boolean.TRUE.equals(newValue);
+                String key = preference.getKey();
                 if (enabled) {
+                    if (!ShizukuInputCapture.isSupported()) {
+                        showShizukuErrorDialog(key, R.string.shizuku_status_unsupported);
+                        return false;
+                    }
                     if (!ShizukuInputCapture.isShizukuRunning()) {
-                        Toast.makeText(requireContext(), R.string.shizuku_status_not_running, Toast.LENGTH_SHORT).show();
-                    } else if (!ShizukuInputCapture.hasPermission()) {
+                        showShizukuErrorDialog(key, R.string.shizuku_status_not_running);
+                        return true;
+                    }
+                    if (!ShizukuInputCapture.hasPermission()) {
+                        pendingShizukuToggleKey = key;
                         ShizukuInputCapture.requestPermission(SHIZUKU_PERMISSION_REQUEST_CODE);
                     }
                 }
@@ -1512,27 +1530,62 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
             CheckBoxPreference keyGrab = findPreference(PreferenceConfiguration.CHECKBOX_SHIZUKU_KEY_GRAB);
             if (keyGrab != null) {
                 keyGrab.setOnPreferenceChangeListener(listener);
+                keyGrab.setEnabled(ShizukuInputCapture.isSupported());
             }
             CheckBoxPreference mouseGrab = findPreference(PreferenceConfiguration.CHECKBOX_SHIZUKU_MOUSE_GRAB);
             if (mouseGrab != null) {
                 mouseGrab.setOnPreferenceChangeListener(listener);
+                mouseGrab.setEnabled(ShizukuInputCapture.isSupported());
             }
             updateShizukuSummaries();
+        }
+
+        private void showShizukuErrorDialog(String prefKey, int messageRes) {
+            if (!isAdded()) {
+                return;
+            }
+            new androidx.appcompat.app.AlertDialog.Builder(ThemeManager.dialogContext(requireContext()))
+                    .setTitle(R.string.title_shizuku_grab_dialog)
+                    .setMessage(messageRes)
+                    .setPositiveButton(R.string.shizuku_action_retry, (dialog, which) -> {
+                        if (!ShizukuInputCapture.isSupported()) {
+                            return;
+                        }
+                        if (ShizukuInputCapture.isShizukuRunning() && !ShizukuInputCapture.hasPermission()) {
+                            pendingShizukuToggleKey = prefKey;
+                            ShizukuInputCapture.requestPermission(SHIZUKU_PERMISSION_REQUEST_CODE);
+                        } else {
+                            updateShizukuSummaries();
+                        }
+                    })
+                    .setNegativeButton(R.string.shizuku_action_disable, (dialog, which) -> {
+                        CheckBoxPreference pref = findPreference(prefKey);
+                        if (pref != null) {
+                            pref.setChecked(false);
+                        }
+                        updateShizukuSummaries();
+                    })
+                    .show();
         }
 
         private void updateShizukuSummaries() {
             if (!isAdded()) {
                 return;
             }
-            int statusRes;
-            if (!ShizukuInputCapture.isShizukuRunning()) {
-                statusRes = R.string.shizuku_status_not_running;
+            String status;
+            if (!ShizukuInputCapture.isSupported()) {
+                status = getString(R.string.shizuku_status_unsupported);
+            } else if (!ShizukuInputCapture.isShizukuRunning()) {
+                status = getString(R.string.shizuku_status_not_running);
             } else if (!ShizukuInputCapture.hasPermission()) {
-                statusRes = R.string.shizuku_status_not_granted;
+                status = getString(R.string.shizuku_status_not_granted);
+            } else if (ShizukuInputCapture.isAnyActive()) {
+                status = getString(R.string.shizuku_status_capturing,
+                        ShizukuInputCapture.getActiveKbdCount(),
+                        ShizukuInputCapture.getActiveMouseCount());
             } else {
-                statusRes = R.string.shizuku_status_ready;
+                status = getString(R.string.shizuku_status_ready_idle);
             }
-            String status = getString(statusRes);
 
             CheckBoxPreference keyGrab = findPreference(PreferenceConfiguration.CHECKBOX_SHIZUKU_KEY_GRAB);
             if (keyGrab != null) {
@@ -1616,14 +1669,13 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
 
         @Override
         public void onDestroy() {
-            if (shizukuListenersRegistered) {
-                try {
-                    Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener);
-                    Shizuku.removeBinderReceivedListener(shizukuBinderReceivedListener);
-                    Shizuku.removeBinderDeadListener(shizukuBinderDeadListener);
-                } catch (Throwable ignored) {
-                }
-                shizukuListenersRegistered = false;
+            if (ShizukuInputCapture.isSupported() && shizukuRegistration != null) {
+                ShizukuBridge.removeListeners((ShizukuBridge.ListenerRegistration) shizukuRegistration);
+                shizukuRegistration = null;
+            }
+            if (shizukuStatusListenerRegistered) {
+                ShizukuInputCapture.removeActiveStatusListener(shizukuActiveStatusListener);
+                shizukuStatusListenerRegistered = false;
             }
             stopMicrophonePreview();
             microphoneCaptureManager = null;

@@ -46,6 +46,9 @@
 # Shizuku
 -keep class rikka.shizuku.** { *; }
 -keep class moe.shizuku.** { *; }
+-keep class com.limelight.binding.input.evdev.ShizukuInputGrabUserService { *; }
+-keep class com.limelight.binding.input.evdev.IInputGrabService { *; }
+-keep class com.limelight.binding.input.evdev.IInputGrabService$* { *; }
 -dontwarn rikka.shizuku.**
 -dontwarn moe.shizuku.**
 

@@ -3,11 +3,9 @@
 package com.limelight.binding.input.evdev;
 
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.ParcelFileDescriptor;
 import android.view.KeyEvent;
 
 import com.limelight.LimeLog;
@@ -22,18 +20,17 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.BitSet;
+import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import moe.shizuku.server.IRemoteProcess;
-import moe.shizuku.server.IShizukuService;
-import rikka.shizuku.Shizuku;
-
 /**
- * Exclusive evdev keyboard & mouse capture via Shizuku (uid=2000) using libsa_inputgrab.so.
+ * Exclusive evdev keyboard & mouse capture via Shizuku UserService using libsa_inputgrab.so.
  *
- * <p>Follows the session-tagged line protocol derived from tiann/iDroid's KeyboardCapture, extended
- * with relative mouse motion, scroll wheels and side buttons (XButton1/XButton2) with zero click
- * synthesis or delay so AutoHotkey holds and dual-side-button chords match a physical PC.
+ * <p>All references to {@code rikka.shizuku.*} are isolated in {@link ShizukuBridge} and gated
+ * behind {@code Build.VERSION.SDK_INT >= Build.VERSION_CODES.N} so API 21-23 installs never
+ * trigger class verification errors when Shizuku capture is unused.
+ *
+ * <p>Supports both ADB-backed Shizuku (uid=2000) and root-backed Shizuku (uid=0).
  */
 public class ShizukuInputCapture {
     public static final int MASK_KEYBOARD = 1;
@@ -48,9 +45,48 @@ public class ShizukuInputCapture {
     public static final int BTN_FORWARD = 277;
     public static final int BTN_BACK = 278;
 
+    static final long HEARTBEAT_INTERVAL_MS = 1000L;
+
     private static final String HELPER_BINARY = "libsa_inputgrab.so";
     private static final int ESCAPE_MODIFIERS =
             KeyboardPacket.MODIFIER_CTRL | KeyboardPacket.MODIFIER_ALT | KeyboardPacket.MODIFIER_SHIFT;
+
+    private static volatile boolean anyActive;
+    private static volatile int activeKbdCount;
+    private static volatile int activeMouseCount;
+    private static final CopyOnWriteArraySet<Runnable> activeStatusListeners = new CopyOnWriteArraySet<>();
+
+    public static boolean isAnyActive() {
+        return anyActive;
+    }
+
+    public static int getActiveKbdCount() {
+        return activeKbdCount;
+    }
+
+    public static int getActiveMouseCount() {
+        return activeMouseCount;
+    }
+
+    public static void addActiveStatusListener(Runnable listener) {
+        activeStatusListeners.add(listener);
+    }
+
+    public static void removeActiveStatusListener(Runnable listener) {
+        activeStatusListeners.remove(listener);
+    }
+
+    private static void publishActiveStatus(boolean active, int kbd, int mouse) {
+        if (anyActive == active && activeKbdCount == kbd && activeMouseCount == mouse) {
+            return;
+        }
+        anyActive = active;
+        activeKbdCount = kbd;
+        activeMouseCount = mouse;
+        for (Runnable l : activeStatusListeners) {
+            l.run();
+        }
+    }
 
     public interface Listener {
         void onKeyEvent(int androidKeyCode, boolean down, byte modifierState);
@@ -60,10 +96,13 @@ public class ShizukuInputCapture {
         void onGrabCountChanged(int kbdCount, int mouseCount);
         void onToggleGrab();
         void onQuitStream();
+        void onToggleCursor();
     }
 
     interface Dispatcher {
         void post(Runnable r);
+        void postDelayed(Runnable r, long delayMs);
+        void removeCallbacks(Runnable r);
     }
 
     interface HelperTransport {
@@ -73,48 +112,39 @@ public class ShizukuInputCapture {
     }
 
     interface HelperLauncher {
-        HelperTransport launch(String exePath) throws Exception;
+        HelperTransport launch(String exePath, Runnable onBinderLost) throws Exception;
+    }
+
+    public static boolean isSupported() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N;
     }
 
     public static boolean isShizukuRunning() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+        if (!isSupported()) {
             return false;
         }
-        try {
-            return Shizuku.pingBinder();
-        } catch (Throwable t) {
-            return false;
-        }
+        return ShizukuBridge.isRunning();
     }
 
     public static boolean hasPermission() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+        if (!isSupported()) {
             return false;
         }
-        try {
-            if (!Shizuku.pingBinder()) {
-                return false;
-            }
-            if (Shizuku.isPreV11()) {
-                return false;
-            }
-            return Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED;
-        } catch (Throwable t) {
-            return false;
+        return ShizukuBridge.hasPermission();
+    }
+
+    public static int getServerUid() {
+        if (!isSupported()) {
+            return -1;
         }
+        return ShizukuBridge.getServerUid();
     }
 
     public static void requestPermission(int requestCode) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+        if (!isSupported()) {
             return;
         }
-        try {
-            if (Shizuku.pingBinder() && !Shizuku.isPreV11()) {
-                Shizuku.requestPermission(requestCode);
-            }
-        } catch (Throwable t) {
-            LimeLog.warning("ShizukuInputCapture: requestPermission failed: " + t.getMessage());
-        }
+        ShizukuBridge.requestPermission(requestCode);
     }
 
     public static byte mapLinuxMouseButton(int linuxButtonCode) {
@@ -141,6 +171,7 @@ public class ShizukuInputCapture {
     private final Dispatcher dispatcher;
     private final HelperLauncher launcher;
 
+    private boolean rightAltAsMeta;
     private boolean wanted;
     private int wantedMask;
     private boolean destroyed;
@@ -156,13 +187,52 @@ public class ShizukuInputCapture {
     private final BitSet pressedMouseButtons = new BitSet();
     private byte modifierState;
 
+    private final Runnable heartbeatTask = new Runnable() {
+        @Override
+        public void run() {
+            if (destroyed || !wanted || helper == null) {
+                return;
+            }
+            if (!helper.sendHeartbeat()) {
+                closeHelper();
+                return;
+            }
+            dispatcher.postDelayed(this, HEARTBEAT_INTERVAL_MS);
+        }
+    };
+
     public ShizukuInputCapture(Context context, Listener listener) {
         this(
                 new File(context.getApplicationInfo().nativeLibraryDir, HELPER_BINARY).getPath(),
                 listener,
-                new Handler(Looper.getMainLooper())::post,
-                ShizukuInputCapture::launchViaShizuku
+                handlerDispatcher(new Handler(Looper.getMainLooper())),
+                (exe, onBinderLost) -> {
+                    if (!isSupported()) {
+                        throw new UnsupportedOperationException("Shizuku requires Android 7.0+");
+                    }
+                    return ShizukuBridge.launchHelperViaUserService(
+                            context.getApplicationContext(), exe, onBinderLost);
+                }
         );
+    }
+
+    private static Dispatcher handlerDispatcher(Handler handler) {
+        return new Dispatcher() {
+            @Override
+            public void post(Runnable r) {
+                handler.post(r);
+            }
+
+            @Override
+            public void postDelayed(Runnable r, long delayMs) {
+                handler.postDelayed(r, delayMs);
+            }
+
+            @Override
+            public void removeCallbacks(Runnable r) {
+                handler.removeCallbacks(r);
+            }
+        };
     }
 
     ShizukuInputCapture(String exePath, Listener listener, Dispatcher dispatcher, HelperLauncher launcher) {
@@ -172,33 +242,9 @@ public class ShizukuInputCapture {
         this.launcher = launcher;
     }
 
-    private static HelperTransport launchViaShizuku(String exePath) throws Exception {
-        IShizukuService service = IShizukuService.Stub.asInterface(Shizuku.getBinder());
-        if (service == null) {
-            throw new IllegalStateException("Shizuku binder unavailable");
-        }
-        IRemoteProcess proc = service.newProcess(new String[]{exePath}, null, null);
-        InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(proc.getInputStream());
-        OutputStream out = new ParcelFileDescriptor.AutoCloseOutputStream(proc.getOutputStream());
-        return new HelperTransport() {
-            @Override
-            public InputStream getInputStream() {
-                return in;
-            }
-
-            @Override
-            public OutputStream getOutputStream() {
-                return out;
-            }
-
-            @Override
-            public void destroy() {
-                try {
-                    proc.destroy();
-                } catch (Exception ignored) {
-                }
-            }
-        };
+    public void setRightAltAsMeta(boolean rightAltAsMeta) {
+        this.rightAltAsMeta = rightAltAsMeta;
+        recomputeModifierState();
     }
 
     /** Call on main thread. Updates desired capture state and device mask. */
@@ -237,6 +283,7 @@ public class ShizukuInputCapture {
         wanted = false;
         wantedMask = 0;
         launchGen++;
+        dispatcher.removeCallbacks(heartbeatTask);
         closeHelper();
     }
 
@@ -267,9 +314,17 @@ public class ShizukuInputCapture {
         if (helper != null) {
             if (!helper.sendSession(activeSession, wantedMask)) {
                 closeHelper();
+                return;
             }
-        } else if (wanted && !launching) {
-            startHelper();
+            dispatcher.removeCallbacks(heartbeatTask);
+            if (wanted && activeSession != 0) {
+                dispatcher.postDelayed(heartbeatTask, HEARTBEAT_INTERVAL_MS);
+            }
+        } else {
+            dispatcher.removeCallbacks(heartbeatTask);
+            if (wanted && !launching) {
+                startHelper();
+            }
         }
     }
 
@@ -278,8 +333,16 @@ public class ShizukuInputCapture {
         final int gen = ++launchGen;
         new Thread(() -> {
             Helper h = null;
+            final AtomicReferenceHolder holder = new AtomicReferenceHolder();
             try {
-                h = new Helper(launcher.launch(exePath));
+                HelperTransport transport = launcher.launch(exePath, () -> dispatcher.post(() -> {
+                    if (holder.helper != null && helper == holder.helper) {
+                        LimeLog.warning("ShizukuInputCapture: Shizuku binder lost; releasing capture");
+                        closeHelper();
+                    }
+                }));
+                h = new Helper(transport);
+                holder.helper = h;
             } catch (Throwable t) {
                 LimeLog.warning("ShizukuInputCapture: failed to launch helper: " + t.getMessage());
             }
@@ -302,6 +365,10 @@ public class ShizukuInputCapture {
         }, "sa-inputgrab-start").start();
     }
 
+    private static final class AtomicReferenceHolder {
+        volatile Helper helper;
+    }
+
     private void readLoop(Helper h) {
         try (BufferedReader r = new BufferedReader(new InputStreamReader(h.transport.getInputStream(), StandardCharsets.US_ASCII))) {
             String line;
@@ -318,6 +385,7 @@ public class ShizukuInputCapture {
                 return;
             }
             helper = null;
+            dispatcher.removeCallbacks(heartbeatTask);
             endSession();
         });
     }
@@ -381,6 +449,11 @@ public class ShizukuInputCapture {
         }
     }
 
+    /** Package-private helper for simulating Shizuku binder death in JVM tests. */
+    void simulateBinderLostForTest() {
+        closeHelper();
+    }
+
     private void deliverEvent(Helper h, char tag, int sess, int a, int b) {
         if (h != helper || !wanted || sess != activeSession) {
             return;
@@ -416,13 +489,18 @@ public class ShizukuInputCapture {
         if (!down && !pressedKeys.get(evCode)) {
             return;
         }
-        // Built-in escape chords release EVIOCGRAB immediately and never reach Windows.
+        // Built-in escape/utility chords matching Game.handleSpecialKeys().
         if (down && (modifierState & ESCAPE_MODIFIERS) == ESCAPE_MODIFIERS) {
             if (androidKeyCode == KeyEvent.KEYCODE_Z) {
-                releaseAndNotifyEscape(true);
+                releaseAndNotifyEscape(EscapeAction.TOGGLE_GRAB);
                 return;
             } else if (androidKeyCode == KeyEvent.KEYCODE_Q) {
-                releaseAndNotifyEscape(false);
+                releaseAndNotifyEscape(EscapeAction.QUIT_STREAM);
+                return;
+            } else if (androidKeyCode == KeyEvent.KEYCODE_C) {
+                // Keep capture alive; release currently held keys before toggling cursor visibility.
+                releaseAllHeld();
+                listener.onToggleCursor();
                 return;
             }
         }
@@ -433,6 +511,11 @@ public class ShizukuInputCapture {
         }
         recomputeModifierState();
         listener.onKeyEvent(androidKeyCode, down, modifierState);
+    }
+
+    private enum EscapeAction {
+        TOGGLE_GRAB,
+        QUIT_STREAM
     }
 
     private void handleMouseButton(int linuxBtnCode, boolean down) {
@@ -474,8 +557,14 @@ public class ShizukuInputCapture {
                 state |= KeyboardPacket.MODIFIER_CTRL;
             } else if (ak == KeyEvent.KEYCODE_SHIFT_LEFT || ak == KeyEvent.KEYCODE_SHIFT_RIGHT) {
                 state |= KeyboardPacket.MODIFIER_SHIFT;
-            } else if (ak == KeyEvent.KEYCODE_ALT_LEFT || ak == KeyEvent.KEYCODE_ALT_RIGHT) {
+            } else if (ak == KeyEvent.KEYCODE_ALT_LEFT) {
                 state |= KeyboardPacket.MODIFIER_ALT;
+            } else if (ak == KeyEvent.KEYCODE_ALT_RIGHT) {
+                if (rightAltAsMeta) {
+                    state |= KeyboardPacket.MODIFIER_META;
+                } else {
+                    state |= KeyboardPacket.MODIFIER_ALT;
+                }
             } else if (ak == KeyEvent.KEYCODE_META_LEFT || ak == KeyEvent.KEYCODE_META_RIGHT) {
                 state |= KeyboardPacket.MODIFIER_META;
             }
@@ -483,14 +572,15 @@ public class ShizukuInputCapture {
         modifierState = state;
     }
 
-    private void releaseAndNotifyEscape(boolean toggleGrab) {
+    private void releaseAndNotifyEscape(EscapeAction action) {
         wanted = false;
         wantedMask = 0;
+        dispatcher.removeCallbacks(heartbeatTask);
         if (helper != null) {
             helper.sendSession(0, 0);
         }
         endSession();
-        if (toggleGrab) {
+        if (action == EscapeAction.TOGGLE_GRAB) {
             listener.onToggleGrab();
         } else {
             listener.onQuitStream();
@@ -501,6 +591,7 @@ public class ShizukuInputCapture {
         if (kbd != kbdCount || mouse != mouseCount) {
             kbdCount = kbd;
             mouseCount = mouse;
+            publishActiveStatus(kbdCount > 0 || mouseCount > 0, kbdCount, mouseCount);
             listener.onGrabCountChanged(kbdCount, mouseCount);
         }
     }
@@ -512,7 +603,6 @@ public class ShizukuInputCapture {
     }
 
     private void releaseAllHeld() {
-        // Release mouse buttons first, then keyboard keys (non-modifiers before modifiers).
         BitSet releasedMapped = new BitSet();
         for (int code = pressedMouseButtons.nextSetBit(0); code >= 0; code = pressedMouseButtons.nextSetBit(code + 1)) {
             byte mapped = mapLinuxMouseButton(code);
@@ -536,6 +626,7 @@ public class ShizukuInputCapture {
     }
 
     private void closeHelper() {
+        dispatcher.removeCallbacks(heartbeatTask);
         if (helper != null) {
             helper.close();
             helper = null;
@@ -559,12 +650,22 @@ public class ShizukuInputCapture {
                 return true;
             }
             String cmd = session != 0 ? ("g " + session + " " + effMask + "\n") : "r\n";
+            return writeCommand(cmd, session, effMask, true);
+        }
+
+        boolean sendHeartbeat() {
+            return writeCommand("h\n", sentSession, sentMask, false);
+        }
+
+        private synchronized boolean writeCommand(String cmd, int session, int effMask, boolean updateSent) {
             try {
                 OutputStream out = transport.getOutputStream();
                 out.write(cmd.getBytes(StandardCharsets.US_ASCII));
                 out.flush();
-                sentSession = session;
-                sentMask = effMask;
+                if (updateSent) {
+                    sentSession = session;
+                    sentMask = effMask;
+                }
                 return true;
             } catch (IOException e) {
                 LimeLog.warning("ShizukuInputCapture: helper write failed: " + e.getMessage());

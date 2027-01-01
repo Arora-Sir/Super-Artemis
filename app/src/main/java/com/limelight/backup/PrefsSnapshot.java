@@ -3,6 +3,7 @@ package com.limelight.backup;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.session.ResumeStore;
 
 import org.json.JSONArray;
@@ -115,6 +116,13 @@ final class PrefsSnapshot {
             SharedPreferences prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE);
             Set<String> keepLocal = selection != null && DEFAULT_PREFS_KEY.equals(key) ? selection.keepLocalSettings : Collections.<String>emptySet();
             write(prefs, prefsJson.getJSONObject(key), mergeFiles.contains(name), keepLocal);
+            // Require fresh local opt-in for privileged Shizuku input grab after restoring a backup.
+            if (DEFAULT_PREFS_KEY.equals(key)) {
+                prefs.edit()
+                        .putBoolean(PreferenceConfiguration.CHECKBOX_SHIZUKU_KEY_GRAB, false)
+                        .putBoolean(PreferenceConfiguration.CHECKBOX_SHIZUKU_MOUSE_GRAB, false)
+                        .commit();
+            }
         }
 
         // Settings files that exist locally but not in the backup are cleared so the result mirrors the backup

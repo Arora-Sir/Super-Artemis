@@ -487,6 +487,14 @@
         { "label": "moonlight-stream/moonlight-android@b24ed1684", "url": "https://github.com/moonlight-stream/moonlight-android/commit/b24ed16841d8ef2f1ab623711004bec6074ebd56" },
         { "label": "moonlight-stream/moonlight-android@28f26d2a3", "url": "https://github.com/moonlight-stream/moonlight-android/commit/28f26d2a3fcf6c036ef68b0b7bace79f67379eec" }
       ]
+    },
+    {
+      "feature": "Shizuku evdev exclusive input grab architecture (libsa_inputgrab.so derived from app/jni/keygrab.c and KeyboardCapture.java, GPL-3.0-or-later)",
+      "role": "code",
+      "people": [{ "handle": "tiann", "name": "iDroid contributors" }],
+      "links": [
+        { "label": "tiann/iDroid@04af0e84f", "url": "https://github.com/tiann/iDroid/commit/04af0e84fe3f425f5af1dde09d534102bf018dbf" }
+      ]
     }
   ]
 }

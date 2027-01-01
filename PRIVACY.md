@@ -22,6 +22,15 @@ Super Artemis is an open source game streaming client. It has no accounts, no ad
 
 The microphone is used only while a stream is running, only when "Enable microphone streaming" is on and the host supports it, and only while you have it unmuted. Audio goes only to the PC you are streaming from. Android shows its microphone indicator whenever capture is active.
 
+## Shizuku exclusive keyboard and mouse grab
+
+When you explicitly enable "Shizuku exclusive keyboard grab" or "Shizuku exclusive mouse and side buttons" on Android 7.0 or newer, Super Artemis binds a Shizuku UserService to run its bundled native helper (`libsa_inputgrab.so`) with `EVIOCGRAB`.
+
+- Capture runs only while a stream is connected and in the foreground (not in picture-in-picture, not paused, not unfocused).
+- Input events go directly from your local device to the PC you are streaming from. Nothing is logged, stored, or sent anywhere else.
+- Touchscreens, styluses, and absolute touchpads (`EV_ABS`) are always skipped.
+- Restoring a `.sabackup` backup forces both Shizuku switches back to off so you explicitly re-confirm capture on each device.
+
 ## Performance logs
 
 Performance logging, when you turn it on, writes its log files into the app's storage on your device. Super Artemis hides the upstream Artemis option that emailed these logs to the Artemis performance dataset.

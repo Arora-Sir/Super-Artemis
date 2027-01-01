@@ -159,6 +159,30 @@ Use this for Sunshine, GameStream or any host that has no server commands.
 
 The repository also has the script as `scripts/host/SuperArtemisLock.ahk`.
 
+## Shizuku exclusive keyboard and mouse grab
+
+Super Artemis includes an optional native helper (`libsa_inputgrab.so`, derived from `tiann/iDroid` `app/jni/keygrab.c` at commit `04af0e84fe3f425f5af1dde09d534102bf018dbf`, GPL-3.0-or-later) that captures physical keyboards and relative mice via Linux `EVIOCGRAB` through a Shizuku `UserService` (`ShizukuInputGrabUserService`).
+
+### Requirements and privilege policy
+
+- Requires Android 7.0 (API 24) or newer. On API 21 to 23 devices the Shizuku bridge is never loaded and both switches stay disabled.
+- Both ADB-backed Shizuku (`uid=2000`) and root-backed Shizuku (`uid=0`) are supported through the official `Shizuku.bindUserService` API. The deprecated `IShizukuService.newProcess()` API is not used.
+- Both switches default to off and are reset to off whenever a `.sabackup` backup is restored, requiring fresh local opt-in on each device.
+
+### Device selection and coexistence
+
+- Any evdev node advertising `EV_ABS` (touchscreens, styluses, absolute touchpads such as `sec_touchpad`) is always skipped so touch controls stay usable.
+- Composite nodes advertising both alphabetic keyboard keys and relative mouse axes (`DEV_BOTH`) are grabbed only when both switches are enabled (`mask=3`). With only one switch enabled, composite nodes remain ungrabbed and fall back to Android's normal input path.
+- Android's existing pointer capture provider stays active while Shizuku holds a mouse node so secondary mice and touchpads keep working alongside the grabbed device. Events from grabbed nodes are suppressed by kernel `EVIOCGRAB` and do not double-deliver.
+- The existing `KeyboardAccessibilityService` remains independent and compatible for users who do not enable Shizuku capture.
+
+### Fail-safes and escape paths
+
+- The helper enforces bounded per-poll read batches, non-blocking stdout writes (dropping stale relative motion lines if the pipe fills; exiting on pipe error or 200 ms write timeout), checked `EVIOCGRAB` release with immediate `close(fd)` fallback, and a 3 second heartbeat watchdog fed by periodic `h` pings every 1 second from the client.
+- Closing `stdin` or killing the app exits the helper immediately so the kernel releases every `EVIOCGRAB` hold.
+- Escape chords: `Ctrl+Alt+Shift+Z` releases capture and toggles grab, `Ctrl+Alt+Shift+Q` releases capture and quits the stream, and `Ctrl+Alt+Shift+C` toggles cursor visibility while keeping capture enabled.
+- Touch escape: while Shizuku capture is active, the Quick Menu exposes **Stop Shizuku input grab** so you can stop capture by touch even in mouse-only grab mode.
+
 ## Keeping up with upstream
 
 Follow UPSTREAM.md. The monthly "Upstream watch" issue lists new commits, releases and security advisories from every project the fork builds on, and `python scripts/upstream_watch.py` produces the same report locally.

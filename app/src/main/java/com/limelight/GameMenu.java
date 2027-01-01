@@ -564,6 +564,10 @@ public class GameMenu implements Game.GameMenuCallbacks {
     // Quick Menu sections: the user's pinned actions, Disconnect and Quit in red, and menu navigation, in the order chosen in Settings
     public void showMenu(GameInputDevice device) {
         List<MenuEntry> actions = new ArrayList<>();
+        if (game.isShizukuInputGrabActive()) {
+            actions.add(new MenuEntry(getString(R.string.game_menu_stop_shizuku_grab),
+                    R.drawable.ic_sa_keyboard, true, false, game::stopShizukuInputGrabFromTouch));
+        }
         for (String id : GameMenuLayout.getQuickItems(prefs())) {
             String keyId = GameMenuLayout.keyId(id);
             if (keyId != null) {

@@ -81,4 +81,21 @@ public class BackupNewSettingsTest {
         assertEquals("de", AppLanguage.choice(context));
         assertEquals("handle", defaults.getString("quick_bar_style", null));
     }
+
+    @Test
+    public void restoringABackupResetsShizukuInputGrabSwitchesToOff() throws Exception {
+        defaults.edit()
+                .putBoolean(com.limelight.preferences.PreferenceConfiguration.CHECKBOX_SHIZUKU_KEY_GRAB, true)
+                .putBoolean(com.limelight.preferences.PreferenceConfiguration.CHECKBOX_SHIZUKU_MOUSE_GRAB, true)
+                .commit();
+        BackupFile backup = BackupCodec.validate(BackupCodec.create(context, false));
+
+        defaults.edit().clear().commit();
+        BackupRestoreManager.applyBackup(context, backup);
+
+        assertEquals(false, defaults.getBoolean(
+                com.limelight.preferences.PreferenceConfiguration.CHECKBOX_SHIZUKU_KEY_GRAB, true));
+        assertEquals(false, defaults.getBoolean(
+                com.limelight.preferences.PreferenceConfiguration.CHECKBOX_SHIZUKU_MOUSE_GRAB, true));
+    }
 }

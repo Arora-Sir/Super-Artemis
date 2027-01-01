@@ -617,9 +617,16 @@ For automatic update alerts without this, follow the app with Obtainium instead.
     <string name="summary_shizuku_key_grab">Capture physical keyboards via Shizuku (EVIOCGRAB) so Win, Alt+Tab, Esc and Ctrl+Space go straight to the PC. Press Ctrl+Alt+Shift+Z to release.</string>
     <string name="title_shizuku_mouse_grab">Shizuku exclusive mouse and side buttons</string>
     <string name="summary_shizuku_mouse_grab">Capture relative mice via Shizuku (EVIOCGRAB) so XButton1/XButton2, scroll wheels and multi-button chords pass straight to the PC. Touchscreen remains active for menus. Press Ctrl+Alt+Shift+Z to release.</string>
+    <string name="shizuku_status_unsupported">Requires Android 7.0 or newer.</string>
     <string name="shizuku_status_not_running">Shizuku is not running. Start Shizuku first, then try again.</string>
     <string name="shizuku_status_not_granted">Shizuku is running, permission not granted yet.</string>
-    <string name="shizuku_status_ready">Shizuku ready.</string>
+    <string name="shizuku_status_permission_denied">Shizuku permission was denied. You can retry authorization or turn this switch off.</string>
+    <string name="shizuku_status_ready_idle">Shizuku online (not capturing)</string>
+    <string name="shizuku_status_capturing">Capturing (%1$d keyboard, %2$d mouse)</string>
+    <string name="title_shizuku_grab_dialog">Shizuku input grab</string>
+    <string name="shizuku_action_retry">Retry</string>
+    <string name="shizuku_action_disable">Turn off</string>
+    <string name="game_menu_stop_shizuku_grab">Stop Shizuku input grab</string>
     <string name="title_landscape_side">Landscape side</string>
     <string name="landscape_side_follow">Follow the sensor</string>
     <string name="landscape_side_normal">Normal</string>

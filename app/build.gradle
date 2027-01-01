@@ -22,6 +22,7 @@ android {
     flavorDimensions.add("root")
 
     buildFeatures {
+        aidl = true
         buildConfig = true
         // Needed since AGP 9, which turns resValue off by default (debug build type app_label)
         resValues = true
@@ -97,7 +98,7 @@ android {
             pickFirsts.add('META-INF/versions/9/OSGI-INF/MANIFEST.MF')
         }
         jniLibs {
-            // Required so libsa_inputgrab.so is extracted to nativeLibraryDir for Shizuku newProcess().
+            // Required so libsa_inputgrab.so is extracted to nativeLibraryDir for Shizuku UserService.
             useLegacyPackaging = true
         }
     }
