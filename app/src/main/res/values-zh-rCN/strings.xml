@@ -348,6 +348,13 @@
     <string name="title_seekbar_vibrate_fallback_strength">调整模拟震动强度</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">％</string>
     <string name="keyboard_service_label"> Super Artemis 物理键盘</string>
+    <string name="title_shizuku_key_grab">Shizuku 底层键盘独占</string>
+    <string name="summary_shizuku_key_grab">通过 Shizuku 独占物理键盘节点（EVIOCGRAB），让 Win、Alt+Tab、Esc、Ctrl+Space 等快捷键直达 Windows。按 Ctrl+Alt+Shift+Z 可随时释放。</string>
+    <string name="title_shizuku_mouse_grab">Shizuku 底层鼠标与侧键独占</string>
+    <string name="summary_shizuku_mouse_grab">通过 Shizuku 独占相对坐标鼠标节点（EVIOCGRAB），使上下侧键 XButton1/XButton2、滚轮与多键和弦直通 PC。触控屏仍可正常操作悬浮菜单，按 Ctrl+Alt+Shift+Z 可随时释放键鼠。</string>
+    <string name="shizuku_status_not_running">Shizuku 未运行，请先启动 Shizuku。</string>
+    <string name="shizuku_status_not_granted">Shizuku 已运行，尚未授权。</string>
+    <string name="shizuku_status_ready">Shizuku 已就绪。</string>
     <string name="accessibility_description_text">此功能仅用于外接实体键盘时，某些系统存在特定的键盘快捷键，此情况会影响串流过程中，无法将相关按键指令传输给目标PC。            Super Artemis 不会观察您输入的文本，也不会收集您的密码、信用卡号或任何其他信息。</string>
     <string name="game_menu_toggle_keyboard">弹出软键盘</string>
     <string name="game_menu_toggle_hud">(显示/隐藏)性能信息</string>

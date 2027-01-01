@@ -64,6 +64,8 @@ import com.limelight.R;
 import com.limelight.about.AboutSection;
 import com.limelight.backup.BackupRestoreController;
 import com.limelight.binding.audio.MicrophoneCaptureManager;
+import com.limelight.binding.input.evdev.ShizukuInputCapture;
+import rikka.shizuku.Shizuku;
 import com.limelight.customkeys.CustomKeyImport;
 import com.limelight.customkeys.CustomKeyStore;
 import com.limelight.customkeys.SpecialKeysManager;
@@ -1414,8 +1416,30 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
             }
         }
 
+        private static final int SHIZUKU_PERMISSION_REQUEST_CODE = 10042;
+        private boolean shizukuListenersRegistered;
+
+        private final Shizuku.OnRequestPermissionResultListener shizukuPermissionListener = (requestCode, grantResult) -> {
+            if (requestCode == SHIZUKU_PERMISSION_REQUEST_CODE && isAdded()) {
+                updateShizukuSummaries();
+            }
+        };
+
+        private final Shizuku.OnBinderReceivedListener shizukuBinderReceivedListener = () -> {
+            if (isAdded()) {
+                requireActivity().runOnUiThread(this::updateShizukuSummaries);
+            }
+        };
+
+        private final Shizuku.OnBinderDeadListener shizukuBinderDeadListener = () -> {
+            if (isAdded()) {
+                requireActivity().runOnUiThread(this::updateShizukuSummaries);
+            }
+        };
+
         private void setupCustomKeys() {
             bindKeyboardService();
+            bindShizukuInputGrab();
 
             Preference customKeys = findPreference("pref_custom_keys");
             if (customKeys != null) {
@@ -1456,6 +1480,68 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
                         startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)));
                 return true;
             });
+        }
+
+        private void bindShizukuInputGrab() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && !shizukuListenersRegistered) {
+                try {
+                    Shizuku.addRequestPermissionResultListener(shizukuPermissionListener);
+                    Shizuku.addBinderReceivedListenerSticky(shizukuBinderReceivedListener);
+                    Shizuku.addBinderDeadListener(shizukuBinderDeadListener);
+                    shizukuListenersRegistered = true;
+                } catch (Throwable t) {
+                    LimeLog.warning("StreamSettings: failed to register Shizuku listeners: " + t.getMessage());
+                }
+            }
+
+            Preference.OnPreferenceChangeListener listener = (preference, newValue) -> {
+                boolean enabled = Boolean.TRUE.equals(newValue);
+                if (enabled) {
+                    if (!ShizukuInputCapture.isShizukuRunning()) {
+                        Toast.makeText(requireContext(), R.string.shizuku_status_not_running, Toast.LENGTH_SHORT).show();
+                    } else if (!ShizukuInputCapture.hasPermission()) {
+                        ShizukuInputCapture.requestPermission(SHIZUKU_PERMISSION_REQUEST_CODE);
+                    }
+                }
+                if (getView() != null) {
+                    getView().post(this::updateShizukuSummaries);
+                }
+                return true;
+            };
+
+            CheckBoxPreference keyGrab = findPreference(PreferenceConfiguration.CHECKBOX_SHIZUKU_KEY_GRAB);
+            if (keyGrab != null) {
+                keyGrab.setOnPreferenceChangeListener(listener);
+            }
+            CheckBoxPreference mouseGrab = findPreference(PreferenceConfiguration.CHECKBOX_SHIZUKU_MOUSE_GRAB);
+            if (mouseGrab != null) {
+                mouseGrab.setOnPreferenceChangeListener(listener);
+            }
+            updateShizukuSummaries();
+        }
+
+        private void updateShizukuSummaries() {
+            if (!isAdded()) {
+                return;
+            }
+            int statusRes;
+            if (!ShizukuInputCapture.isShizukuRunning()) {
+                statusRes = R.string.shizuku_status_not_running;
+            } else if (!ShizukuInputCapture.hasPermission()) {
+                statusRes = R.string.shizuku_status_not_granted;
+            } else {
+                statusRes = R.string.shizuku_status_ready;
+            }
+            String status = getString(statusRes);
+
+            CheckBoxPreference keyGrab = findPreference(PreferenceConfiguration.CHECKBOX_SHIZUKU_KEY_GRAB);
+            if (keyGrab != null) {
+                keyGrab.setSummary(getString(R.string.summary_shizuku_key_grab) + " [" + status + "]");
+            }
+            CheckBoxPreference mouseGrab = findPreference(PreferenceConfiguration.CHECKBOX_SHIZUKU_MOUSE_GRAB);
+            if (mouseGrab != null) {
+                mouseGrab.setSummary(getString(R.string.summary_shizuku_mouse_grab) + " [" + status + "]");
+            }
         }
 
         static boolean isKeyboardServiceOn(Context context) {
@@ -1519,6 +1605,7 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
             refreshMicrophonePreview();
             // The user may come back from the accessibility page with the keyboard service turned on or off
             bindKeyboardService();
+            updateShizukuSummaries();
         }
 
         @Override
@@ -1529,6 +1616,15 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
 
         @Override
         public void onDestroy() {
+            if (shizukuListenersRegistered) {
+                try {
+                    Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener);
+                    Shizuku.removeBinderReceivedListener(shizukuBinderReceivedListener);
+                    Shizuku.removeBinderDeadListener(shizukuBinderDeadListener);
+                } catch (Throwable ignored) {
+                }
+                shizukuListenersRegistered = false;
+            }
             stopMicrophonePreview();
             microphoneCaptureManager = null;
             backupRestore.shutdown();

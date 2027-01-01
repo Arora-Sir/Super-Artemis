@@ -29,6 +29,7 @@ import com.limelight.binding.input.touch.AbsoluteTouchContext;
 import com.limelight.binding.input.touch.RelativeTouchContext;
 import com.limelight.binding.input.driver.UsbDriverService;
 import com.limelight.binding.input.evdev.EvdevListener;
+import com.limelight.binding.input.evdev.ShizukuInputCapture;
 import com.limelight.binding.input.touch.TouchContext;
 import com.limelight.binding.input.touch.TrackpadContext;
 import com.limelight.binding.input.virtual_controller.VirtualController;
@@ -212,6 +213,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private float desiredRefreshRate;
 
     private InputCaptureProvider inputCaptureProvider;
+    private ShizukuInputCapture shizukuInputCapture;
+    private boolean shizukuRightAltDown = false;
     private int modifierFlags = 0;
     private boolean grabbedInput = true;
     private boolean cursorVisible = false;
@@ -604,6 +607,93 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         performanceOverlayBig = findViewById(R.id.performanceOverlayBig);
 
         inputCaptureProvider = InputCaptureManager.getInputCaptureProvider(this, this);
+        if (prefConfig.enableShizukuKeyGrab || prefConfig.enableShizukuMouseGrab) {
+            shizukuInputCapture = new ShizukuInputCapture(this, new ShizukuInputCapture.Listener() {
+                @Override
+                public void onKeyEvent(int androidKeyCode, boolean down, byte modifierState) {
+                    if (conn == null) {
+                        return;
+                    }
+                    if (prefConfig.rightAltAsMeta && androidKeyCode == KeyEvent.KEYCODE_ALT_RIGHT) {
+                        shizukuRightAltDown = down;
+                        byte effectiveMod = (byte) (modifierState & ~KeyboardPacket.MODIFIER_ALT);
+                        if (down) {
+                            effectiveMod |= KeyboardPacket.MODIFIER_META;
+                        }
+                        conn.sendKeyboardInput((short) KeyboardTranslator.VK_LWIN,
+                                down ? KeyboardPacket.KEY_DOWN : KeyboardPacket.KEY_UP,
+                                effectiveMod, (byte) 0);
+                        return;
+                    }
+                    short translated = keyboardTranslator.translate(androidKeyCode, 0, -1);
+                    if (translated == 0) {
+                        return;
+                    }
+                    byte effectiveMod = modifierState;
+                    if (shizukuRightAltDown) {
+                        effectiveMod = (byte) (effectiveMod | KeyboardPacket.MODIFIER_META);
+                    }
+                    effectiveMod = applyKeySpecificModifiers(androidKeyCode, effectiveMod);
+                    conn.sendKeyboardInput(translated,
+                            down ? KeyboardPacket.KEY_DOWN : KeyboardPacket.KEY_UP,
+                            effectiveMod, (byte) 0);
+                }
+
+                @Override
+                public void onMouseMove(int deltaX, int deltaY) {
+                    if (conn != null) {
+                        conn.sendMouseMove((short) deltaX, (short) deltaY);
+                    }
+                }
+
+                @Override
+                public void onMouseButton(byte buttonIndex, boolean down) {
+                    if (conn == null) {
+                        return;
+                    }
+                    if (down) {
+                        conn.sendMouseButtonDown(buttonIndex);
+                    } else {
+                        conn.sendMouseButtonUp(buttonIndex);
+                    }
+                }
+
+                @Override
+                public void onMouseScroll(int vScroll, int hScroll) {
+                    if (conn == null) {
+                        return;
+                    }
+                    if (vScroll != 0) {
+                        conn.sendMouseScroll((byte) vScroll);
+                    }
+                    if (hScroll != 0) {
+                        conn.sendMouseHScroll((byte) hScroll);
+                    }
+                }
+
+                @Override
+                public void onGrabCountChanged(int kbdCount, int mouseCount) {
+                    if (mouseCount > 0) {
+                        inputCaptureProvider.disableCapture();
+                    } else if (grabbedInput && hasWindowFocus() && !isFinishing() && !isDestroyed()) {
+                        inputCaptureProvider.enableCapture();
+                        if (cursorVisible) {
+                            inputCaptureProvider.showCursor();
+                        }
+                    }
+                }
+
+                @Override
+                public void onToggleGrab() {
+                    setInputGrabState(!grabbedInput);
+                }
+
+                @Override
+                public void onQuitStream() {
+                    finish();
+                }
+            });
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             streamContainer.setOnCapturedPointerListener(new View.OnCapturedPointerListener() {
@@ -1521,6 +1611,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // With Android native pointer capture, capture is lost when focus is lost,
         // so it must be requested again when focus is regained.
         inputCaptureProvider.onWindowFocusChanged(hasFocus);
+        updateShizukuCapture();
     }
 
     private boolean isRefreshRateEqualMatch(float refreshRate) {
@@ -1878,6 +1969,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
 
         // Destroy the capture provider
+        if (shizukuInputCapture != null) {
+            shizukuInputCapture.destroy();
+            shizukuInputCapture = null;
+        }
         inputCaptureProvider.destroy();
         streamContainer.onDestroy();
     }
@@ -1911,6 +2006,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         if (isInPictureInPictureMode) {
             pipEndedAtMs = 0;
+            updateShizukuCapture();
             // NOTE: A menu or editor still open would be drawn oversized and cut off inside the small window, so they all close first.
             if (gameMenuCallbacks != null) {
                 gameMenuCallbacks.hideMenu();
@@ -2064,6 +2160,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             // Ungrab input to prevent further input device notifications
             setInputGrabState(false);
         }
+        if (shizukuInputCapture != null) {
+            shizukuInputCapture.setCapture(false, 0);
+        }
 
         super.onPause();
     }
@@ -2194,15 +2293,37 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         return dateFormat.format(date);
     }
 
+    private int getShizukuGrabMask() {
+        if (prefConfig == null) {
+            return 0;
+        }
+        return (prefConfig.enableShizukuKeyGrab ? ShizukuInputCapture.MASK_KEYBOARD : 0)
+                | (prefConfig.enableShizukuMouseGrab ? ShizukuInputCapture.MASK_MOUSE : 0);
+    }
+
+    private void updateShizukuCapture() {
+        if (shizukuInputCapture == null) {
+            return;
+        }
+        int mask = getShizukuGrabMask();
+        boolean inPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode();
+        boolean shouldCapture = connected && grabbedInput && hasWindowFocus()
+                && !inPip && !isFinishing() && !isDestroyed() && mask != 0;
+        shizukuInputCapture.setCapture(shouldCapture, mask);
+    }
+
     private void setInputGrabState(boolean grab) {
         // Grab/ungrab the mouse cursor
+        boolean shizukuOwnsMouse = shizukuInputCapture != null && shizukuInputCapture.isMouseGrabbed();
         if (grab && !isFinishing() && !isDestroyed()) {
-            inputCaptureProvider.enableCapture();
+            if (!shizukuOwnsMouse) {
+                inputCaptureProvider.enableCapture();
 
-            // Enabling capture may hide the cursor again, so
-            // we will need to show it again.
-            if (cursorVisible) {
-                inputCaptureProvider.showCursor();
+                // Enabling capture may hide the cursor again, so
+                // we will need to show it again.
+                if (cursorVisible) {
+                    inputCaptureProvider.showCursor();
+                }
             }
         }
         else {
@@ -2213,6 +2334,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         setMetaKeyCaptureState(grab);
 
         grabbedInput = grab;
+        updateShizukuCapture();
     }
 
     private final Runnable toggleGrab = new Runnable() {
@@ -3916,6 +4038,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         if (connecting || connected) {
             connecting = connected = false;
+            updateShizukuCapture();
             updatePipAutoEnter();
 
             controllerHandler.stop();
@@ -4661,6 +4784,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     return;
                 }
                 updatePipAutoEnter();
+                updateShizukuCapture();
 
                 // Hide the mouse cursor now after a short delay.
                 // Doing it before dismissing the spinner seems to be undone
