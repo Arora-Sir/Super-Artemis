@@ -19,3 +19,5 @@ android.permission.READ_EXTERNAL_STORAGE
 android.permission.WRITE_EXTERNAL_STORAGE
 # Added by the AndroidX core library for non exported receivers
 .DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+# Shizuku client permission used for optional exclusive input capture
+moe.shizuku.manager.permission.API_V23
