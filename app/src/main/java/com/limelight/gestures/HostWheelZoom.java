@@ -8,9 +8,13 @@ public final class HostWheelZoom {
     private HostWheelZoom() {
     }
 
-    public static void send(NvConnection connection, int modifiers, boolean controlAlreadyDown, short delta) {
+    public static void send(NvConnection connection, int modifiers, boolean controlAlreadyDown, short delta,
+                            short x, short y, short width, short height) {
         if (connection == null || (modifiers & ~KeyboardPacket.MODIFIER_CTRL) != 0) {
             return;
+        }
+        if (width > 0 && height > 0) {
+            connection.sendMousePosition(x, y, width, height);
         }
         if (controlAlreadyDown || (modifiers & KeyboardPacket.MODIFIER_CTRL) != 0) {
             connection.sendMouseHighResScroll(delta);

@@ -619,8 +619,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     }
 
                     @Override
-                    public void hostWheelZoom(short delta, boolean controlAlreadyDown) {
-                        com.limelight.gestures.HostWheelZoom.send(conn, modifierFlags, controlAlreadyDown, delta);
+                    public void hostWheelZoom(short delta, boolean controlAlreadyDown, float x, float y) {
+                        short width = (short) streamContainer.getWidth();
+                        short height = (short) streamContainer.getHeight();
+                        short hostX = (short) Math.round(panZoomHandler.normalizedViewportCoordinate(
+                                x - streamContainer.getX(), true) * width);
+                        short hostY = (short) Math.round(panZoomHandler.normalizedViewportCoordinate(
+                                y - streamContainer.getY(), false) * height);
+                        com.limelight.gestures.HostWheelZoom.send(conn, modifierFlags, controlAlreadyDown, delta,
+                                hostX, hostY, width, height);
                     }
                 });
 
@@ -3712,8 +3719,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     if (quickActionBar != null) {
                         quickActionBar.onStreamTouchAction(event.getActionMasked());
                     }
+                    boolean localPinch = prefConfig.enableMultiTouchGestures
+                            && (gestureDispatcher == null || (!gestureDispatcher.ownsSwipes(3)
+                            && !gestureDispatcher.handlesHold(3)));
                     if (!cancellingGestureTouch && streamPinch != null && streamPinch.ownsTouch()
-                            && streamPinch.onTouch(event, false, false)) {
+                            && streamPinch.onTouch(event, localPinch, false)) {
                         return true;
                     }
                     // Multi-finger gestures come first, so they work in every touch mode, including pan and zoom and on-screen control editing
@@ -3733,13 +3743,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     }
 
                     if (isPanZoomMode) {
-                        // panning the streamView
-                        panZoomHandler.handleTouchEvent(event);
+                        MotionEvent viewportEvent = MotionEvent.obtain(event);
+                        viewportEvent.offsetLocation(-streamContainer.getX(), -streamContainer.getY());
+                        panZoomHandler.handleTouchEvent(viewportEvent);
+                        viewportEvent.recycle();
                         return true;
                     }
 
                     if (!cancellingGestureTouch && streamPinch != null && connected
-                            && streamPinch.onTouch(event, prefConfig.enableMultiTouchGestures,
+                            && streamPinch.onTouch(event, localPinch,
                             prefConfig.touchscreenTrackpad && touchContextMap[0] != null)) {
                         return true;
                     }

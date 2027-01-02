@@ -12,16 +12,19 @@ public final class StreamPinchGesture {
         void viewport(float previousX, float previousY, float x, float y, float scale);
         boolean hostTouch(byte action, int id, float x, float y, float pressure);
         void cancelHostTouch();
-        void hostWheelZoom(short delta, boolean controlAlreadyDown);
+        void hostWheelZoom(short delta, boolean controlAlreadyDown, float x, float y);
     }
 
-    private enum Owner { NONE, SCROLL, VIEWPORT, HOST_TOUCH, HOST_WHEEL, DRAIN }
-    private static final long LANDING_WINDOW_MS = 300;
+    private enum Owner { NONE, SCROLL, VIEWPORT_PENDING, VIEWPORT, HOST_TOUCH, HOST_WHEEL, DRAIN }
+    private static final long LANDING_WINDOW_MS = 450;
     private static final double WHEEL_STEP = 0.16;
     private final Target target;
     private final float slop;
     private Owner owner = Owner.NONE;
     private int candidates;
+    private final int[] startingIds = new int[2];
+    private final float[] startingX = new float[2];
+    private final float[] startingY = new float[2];
     private float previousX, previousY, previousSpan;
     private double wheelRemainder;
 
@@ -51,20 +54,23 @@ public final class StreamPinchGesture {
                 cancel();
                 return false;
             case MotionEvent.ACTION_POINTER_DOWN:
+                boolean timely = event.getEventTime() - event.getDownTime() <= LANDING_WINDOW_MS;
+                boolean local = count == 3 && allowLocal && timely && allFingers(event);
                 if (ownsTouch()) {
+                    boolean wasHostPinch = owner == Owner.HOST_TOUCH || owner == Owner.HOST_WHEEL;
                     if (owner == Owner.HOST_TOUCH) {
                         target.cancelHostTouch();
                     }
-                    owner = Owner.DRAIN;
+                    owner = local && wasHostPinch ? Owner.VIEWPORT_PENDING : Owner.DRAIN;
+                    if (owner == Owner.VIEWPORT_PENDING) {
+                        begin(event);
+                    }
                     return true;
                 }
                 candidates = 0;
-                if (event.getEventTime() - event.getDownTime() <= LANDING_WINDOW_MS
-                        && ((count == 2 && allowRemote && owner != Owner.SCROLL) || (count == 3 && allowLocal))
-                        && allFingers(event)) {
-                    candidates = count;
+                if (local || (count == 2 && allowRemote && timely && owner != Owner.SCROLL && allFingers(event))) {
                     owner = Owner.NONE;
-                    remember(center(event, true), center(event, false), span(event));
+                    begin(event);
                 }
                 return false;
             case MotionEvent.ACTION_MOVE:
@@ -107,26 +113,28 @@ public final class StreamPinchGesture {
         }
         float movement = (float) Math.hypot(x - previousX, y - previousY);
         float spread = Math.abs(currentSpan - previousSpan);
-        if (owner == Owner.NONE) {
-            if (candidates == 2 && movement > slop && (movement >= spread * 1.25f || (movement > slop * 2 && spread <= movement * 1.25f))) {
-                owner = Owner.SCROLL;
-                candidates = 0;
-                return false;
-            }
-            if (candidates == 2 && (spread <= slop || spread <= movement * 1.25f)) {
-                // Hold small motion until its intent is clear. Pointer down/up still reach the existing tap handlers.
-                return true;
-            }
-            if (candidates == 3 && Math.max(movement, spread) <= slop) {
-                return false;
+        if (owner == Owner.NONE || owner == Owner.VIEWPORT_PENDING) {
+            if (candidates == 2) {
+                // An off-center pinch moves its midpoint too. Prefer changing span unless the fingers move together.
+                if (spread <= slop || spread <= movement * 0.7f) {
+                    if (movement > slop * 1.5f && spread <= movement * 0.7f) {
+                        owner = Owner.SCROLL;
+                        candidates = 0;
+                        return false;
+                    }
+                    return true;
+                }
+            } else if (Math.max(movement, spread) <= slop) {
+                return owner == Owner.VIEWPORT_PENDING;
             }
 
+            boolean alreadyClaimed = owner == Owner.VIEWPORT_PENDING;
             owner = candidates == 3 ? Owner.VIEWPORT : Owner.HOST_WHEEL;
-            target.claim(event);
+            if (!alreadyClaimed) {
+                target.claim(event);
+            }
             if (owner == Owner.HOST_WHEEL && startHostTouch(event)) {
                 owner = Owner.HOST_TOUCH;
-                remember(x, y, currentSpan);
-                return true;
             }
         }
 
@@ -147,7 +155,7 @@ public final class StreamPinchGesture {
             if (steps != 0) {
                 wheelRemainder -= steps;
                 target.hostWheelZoom((short) (steps * 120),
-                        (event.getMetaState() & KeyEvent.META_CTRL_ON) != 0);
+                        (event.getMetaState() & KeyEvent.META_CTRL_ON) != 0, x, y);
             }
         }
         remember(x, y, currentSpan);
@@ -156,7 +164,9 @@ public final class StreamPinchGesture {
 
     private boolean startHostTouch(MotionEvent event) {
         for (int i = 0; i < candidates; i++) {
-            if (!sendContact(event, i, MoonBridge.LI_TOUCH_EVENT_DOWN)) {
+            int index = event.findPointerIndex(startingIds[i]);
+            if (index < 0 || !target.hostTouch(MoonBridge.LI_TOUCH_EVENT_DOWN, startingIds[i],
+                    startingX[i], startingY[i], event.getPressure(index))) {
                 if (i > 0) {
                     target.cancelHostTouch();
                 }
@@ -169,6 +179,18 @@ public final class StreamPinchGesture {
     private boolean sendContact(MotionEvent event, int index, byte action) {
         return target.hostTouch(action, event.getPointerId(index), event.getX(index),
                 event.getY(index), event.getPressure(index));
+    }
+
+    private void begin(MotionEvent event) {
+        candidates = event.getPointerCount();
+        remember(center(event, true), center(event, false), span(event));
+        if (candidates == 2) {
+            for (int i = 0; i < candidates; i++) {
+                startingIds[i] = event.getPointerId(i);
+                startingX[i] = event.getX(i);
+                startingY[i] = event.getY(i);
+            }
+        }
     }
 
     private void remember(float x, float y, float span) {
