@@ -189,6 +189,7 @@ public final class QuickBarEditor {
         String style;
         // The bars drawn open in the Tap to expand preview, by index in the shown set
         final java.util.Set<Integer> expandedPreview = new java.util.HashSet<>();
+        boolean moveButtons;
 
         View body;
         Context dialogContext;
@@ -352,8 +353,7 @@ public final class QuickBarEditor {
             resetPosition = Dialogs.outlinedAction(dialogContext, R.string.quick_bar_reset_offset);
             resetPosition.setOnClickListener(view -> {
                 if (bar() != null) {
-                    bar().offsetXDp = 0;
-                    bar().offsetYDp = 0;
+                    bar().resetPosition();
                     refresh();
                 }
             });
@@ -370,6 +370,11 @@ public final class QuickBarEditor {
             }, this::changed);
 
             wireStyle();
+            androidx.appcompat.widget.SwitchCompat buttonMoveMode = body.findViewById(R.id.quick_bar_move_buttons);
+            buttonMoveMode.setOnCheckedChangeListener((view, checked) -> {
+                moveButtons = checked;
+                drawPreview();
+            });
             addIdleButton();
             buildAnchorPicker();
             wireSliders();
@@ -551,7 +556,7 @@ public final class QuickBarEditor {
                     cells.add(cell);
                     cell.setOnClickListener(v -> {
                         if (bar() != null) {
-                            bar().anchor = anchor;
+                            bar().chooseAnchor(anchor);
                             refresh();
                         }
                     });
@@ -807,23 +812,63 @@ public final class QuickBarEditor {
             }
             QuickBarPreview.render(dialogContext, preview, screen, shown, selected, context.getString(R.string.quick_bar_no_bars), style, expandedPreview, index -> {
                 // NOTE: In the Tap to expand style a tap on the handle of the selected bar opens or closes it in the preview, like in the stream, and a tap on another bar selects it.
-                if (QuickBarLook.STYLE_HANDLE.equals(style) && index == selected && !expandedPreview.remove(index)) {
+                if (!moveButtons && QuickBarLook.STYLE_HANDLE.equals(style) && index == selected && !expandedPreview.remove(index)) {
                     expandedPreview.add(index);
                 }
                 selected = index;
                 refresh();
-            }, (index, anchor) -> {
-                if (index >= set().bars.size()) {
-                    return;
+            }, moveButtons, new QuickBarPreview.OnBarMoved() {
+                @Override
+                public void move(int index, String item, String anchor, int offsetX, int offsetY) {
+                    movePreviewControl(index, item, anchor, offsetX, offsetY);
                 }
-                selected = index;
-                if (!anchor.equals(bar().anchor)) {
-                    bar().anchor = anchor;
-                    bar().offsetXDp = 0;
-                    bar().offsetYDp = 0;
+
+                @Override
+                public void insert(int fromIndex, String item, int toIndex, String beforeItem) {
+                    insertPreviewButton(fromIndex, item, toIndex, beforeItem);
                 }
-                refresh();
             });
+        }
+
+        private void movePreviewControl(int index, String item, String anchor, int offsetX, int offsetY) {
+            if (index >= set().bars.size()) {
+                return;
+            }
+            storeRows();
+            selected = index;
+            if (item != null && !bar().items.contains(item)) {
+                return;
+            }
+            if (item != null && bar().items.size() > 1) {
+                bar().items.remove(item);
+                set().bars.add(new BarSets.Bar(anchor, 1, false, offsetX, offsetY,
+                        java.util.Collections.singletonList(item)));
+                selected = set().bars.size() - 1;
+                loadRows();
+            } else {
+                bar().moveTo(anchor, offsetX, offsetY);
+            }
+            refresh();
+        }
+
+        private void insertPreviewButton(int fromIndex, String item, int toIndex, String beforeItem) {
+            if (fromIndex >= set().bars.size() || toIndex >= set().bars.size() || item.equals(beforeItem)) {
+                return;
+            }
+            storeRows();
+            List<String> source = set().bars.get(fromIndex).items;
+            List<String> destination = set().bars.get(toIndex).items;
+            if (!source.contains(item) || !destination.contains(beforeItem)
+                    || (source != destination && destination.contains(item))) {
+                return;
+            }
+            int target = destination.indexOf(beforeItem);
+            boolean insertAfter = source == destination && source.indexOf(item) < target;
+            source.remove(item);
+            destination.add(destination.indexOf(beforeItem) + (insertAfter ? 1 : 0), item);
+            selected = toIndex;
+            loadRows();
+            refresh();
         }
 
         // NOTE: The dim and hide settings open from the bars editor, which is the screen reached from the stream menu, so they can be changed in the middle of a stream.

@@ -477,6 +477,7 @@ Pour des alertes de mise à jour automatiques sans cela, suivez plutôt l\'app a
     <string name="game_menu_customize_quick_bar">Personnaliser la barre d\'actions rapides</string>
     <string name="title_quick_bar">Barres d\'actions rapides</string>
     <string name="summary_quick_bar">Épinglez des actions et des touches en petits boutons n\'importe où à l\'écran, en lignes ou en colonnes et en ensembles commutables</string>
+    <string name="quick_bar_position_overlap">Une autre barre occupe déjà cette position.</string>
     <string name="quick_bar_preview_move_hint">Appuyez longuement sur une barre et faites-la glisser pour la déplacer.</string>
     <string name="quick_bar_editor_hint">Maintenez un bouton pour ouvrir le menu de sa barre.</string>
     <string name="quick_bar_set_label">Ensemble</string>

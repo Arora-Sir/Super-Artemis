@@ -206,7 +206,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
                 hideMenu();
                 KeyPicker.createKey(themedContext, key -> showSpecialKeysMenu());
             });
-            search[0].addAction(R.drawable.ic_gm_edit, R.string.game_menu_manage_custom_keys, () -> {
+            search[0].addAction(R.drawable.ic_ck_keyboard_alt, R.string.game_menu_manage_custom_keys, () -> {
                 hideMenu();
                 SpecialKeysManager.show(themedContext, this::showSpecialKeysMenu);
             });
@@ -419,18 +419,18 @@ public class GameMenu implements Game.GameMenuCallbacks {
         if (kind != KeyEditActions.Kind.NONE) {
             boolean custom = kind == KeyEditActions.Kind.CUSTOM;
             entries.add(new MenuEntry(getString(custom ? R.string.quick_bar_menu_edit_key : R.string.quick_bar_menu_change_icon),
-                    R.drawable.ic_gm_edit, false, false, () -> {
+                    custom ? R.drawable.ic_gm_edit : R.drawable.ic_sa_palette, false, false, () -> {
                         game.cancelRunningKey();
                         KeyEditActions.editItem(themedContext(), item, game::reloadQuickActionBar);
                     }));
         }
         entries.add(new MenuEntry(getString(R.string.quick_bar_menu_add_key), R.drawable.ic_gm_add, false, false,
                 () -> KeyPicker.createKey(themedContext(), key -> pinToBar(barIndex, QuickBarLayout.customKeyItem(key.id)))));
-        entries.add(new MenuEntry(getString(R.string.quick_bar_menu_pin_key), R.drawable.ic_gm_send_keys, false, false,
+        entries.add(new MenuEntry(getString(R.string.quick_bar_menu_pin_key), R.drawable.ic_ck_bookmark_add, false, false,
                 () -> showPinKeyMenu(barIndex)));
-        entries.add(new MenuEntry(getString(R.string.quick_bar_menu_edit_bar), R.drawable.ic_gm_toggle_floating_button, false, false,
+        entries.add(new MenuEntry(getString(R.string.quick_bar_menu_edit_bar), R.drawable.ic_sa_dashboard_customize, false, false,
                 () -> QuickBarEditor.show(themedContext(), prefs(), game::reloadQuickActionBar, barIndex)));
-        entries.add(new MenuEntry(getString(R.string.game_menu_manage_custom_keys), R.drawable.ic_gm_edit, false, false,
+        entries.add(new MenuEntry(getString(R.string.game_menu_manage_custom_keys), R.drawable.ic_ck_keyboard_alt, false, false,
                 () -> SpecialKeysManager.show(themedContext(), game::reloadQuickActionBar)));
         entries.add(resetFloatingButtonEntry());
         showMenuDialog(game.getString(R.string.quick_bar_menu_title, buttonLabel, barName), entries);
@@ -438,7 +438,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
 
     private MenuEntry resetFloatingButtonEntry() {
         return new MenuEntry(getString(R.string.reset_floating_menu_position),
-                R.drawable.ic_gm_toggle_floating_button, false, false, game::resetFloatingButtonPosition);
+                R.drawable.ic_sa_restart_alt, false, false, game::resetFloatingButtonPosition);
     }
 
     // Special keys not on this bar yet, each one tap away from being pinned
@@ -474,13 +474,13 @@ public class GameMenu implements Game.GameMenuCallbacks {
         if (state.sets.size() < 2) {
             return null;
         }
-        return new MenuEntry(getString(R.string.quick_bar_switch_set), R.drawable.ic_sa_dashboard_customize, false, false, () -> {
+        return new MenuEntry(getString(R.string.quick_bar_switch_set), R.drawable.ic_ck_swap_horiz, false, false, () -> {
             List<MenuEntry> entries = new ArrayList<>();
             for (int i = 0; i < state.sets.size(); i++) {
                 int index = i;
                 String name = BarSets.displayName(game, state.sets.get(i));
                 entries.add(new MenuOption(i == state.active ? game.getString(R.string.quick_bar_set_active, name) : name,
-                        R.drawable.ic_gm_toggle_floating_button, false, () -> {
+                        R.drawable.ic_ck_grid_view, false, () -> {
                     BarSets.setActive(game, index);
                     game.reloadQuickActionBar();
                 }));
@@ -490,7 +490,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
     }
 
     private MenuEntry quickBarEditorEntry() {
-        return new MenuEntry(getString(R.string.game_menu_customize_quick_bar), R.drawable.ic_gm_toggle_floating_button, false, false,
+        return new MenuEntry(getString(R.string.game_menu_customize_quick_bar), R.drawable.ic_sa_dashboard_customize, false, false,
                 () -> {
                     hideMenu();
                     QuickBarEditor.show(themedContext(), prefs(), game::reloadQuickActionBar);

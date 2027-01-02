@@ -516,6 +516,7 @@ Volg de app met Obtainium voor automatische updatemeldingen zonder dit.</string>
     <string name="game_menu_customize_quick_bar">Snelle actiebalk aanpassen</string>
     <string name="title_quick_bar">Snelle actiebalken</string>
     <string name="summary_quick_bar">Zet acties en toetsen als kleine knoppen overal op het scherm vast, in rijen of kolommen en wisselbare sets</string>
+    <string name="quick_bar_position_overlap">Deze positie overlapt een andere balk.</string>
     <string name="quick_bar_preview_move_hint">Houd een balk ingedrukt en sleep om deze te verplaatsen.</string>
     <string name="quick_bar_editor_hint">Houd een knop ingedrukt om het menu van de balk te openen.</string>
     <string name="quick_bar_set_label">Set</string>

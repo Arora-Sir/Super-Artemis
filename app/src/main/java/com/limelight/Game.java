@@ -166,6 +166,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private final TouchContext[] touchContextMap = new TouchContext[2];
     private final TouchContext[] trackpadContextMap = new TouchContext[2];
     private PanZoomHandler panZoomHandler;
+    private com.limelight.gestures.StreamPinchGesture streamPinch;
 
     private static final int REFERENCE_HORIZ_RES = 1280;
     private static final int REFERENCE_VERT_RES = 720;
@@ -569,6 +570,59 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 streamContainer,
                 prefConfig
         );
+
+        streamPinch = new com.limelight.gestures.StreamPinchGesture(
+                android.view.ViewConfiguration.get(this).getScaledTouchSlop() * 2f,
+                new com.limelight.gestures.StreamPinchGesture.Target() {
+                    @Override
+                    public void claim(MotionEvent event) {
+                        if (gestureDispatcher != null) {
+                            MotionEvent cancel = MotionEvent.obtain(event);
+                            cancel.setAction(MotionEvent.ACTION_CANCEL);
+                            gestureDispatcher.onTouchEvent(cancel);
+                            cancel.recycle();
+                        }
+                        for (TouchContext touch : touchContextMap) {
+                            if (touch != null) {
+                                touch.cancelTouch();
+                                touch.setPointerCount(0);
+                            }
+                        }
+                        if (prefConfig.enableMultiTouchScreen && !prefConfig.touchscreenTrackpad) {
+                            cancelHostTouch();
+                        }
+                    }
+
+                    @Override
+                    public void viewport(float previousX, float previousY, float x, float y, float scale) {
+                        float offsetX = streamContainer.getX();
+                        float offsetY = streamContainer.getY();
+                        panZoomHandler.transformViewport(previousX - offsetX, previousY - offsetY,
+                                x - offsetX, y - offsetY, scale);
+                    }
+
+                    @Override
+                    public boolean hostTouch(byte action, int id, float x, float y, float pressure) {
+                        NvConnection connection = conn;
+                        return connection != null && connection.sendTouchEvent(action, id,
+                                panZoomHandler.normalizedViewportCoordinate(x - streamContainer.getX(), true),
+                                panZoomHandler.normalizedViewportCoordinate(y - streamContainer.getY(), false),
+                                pressure, 0, 0, MoonBridge.LI_ROT_UNKNOWN) == 0;
+                    }
+
+                    @Override
+                    public void cancelHostTouch() {
+                        if (conn != null) {
+                            conn.sendTouchEvent(MoonBridge.LI_TOUCH_EVENT_CANCEL_ALL, 0,
+                                    0, 0, 0, 0, 0, MoonBridge.LI_ROT_UNKNOWN);
+                        }
+                    }
+
+                    @Override
+                    public void hostWheelZoom(short delta, boolean controlAlreadyDown) {
+                        com.limelight.gestures.HostWheelZoom.send(conn, modifierFlags, controlAlreadyDown, delta);
+                    }
+                });
 
         // Restore previous zoom & pan if enabled and saved
         if (prefConfig.rememberZoomPan) {
@@ -1532,6 +1586,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         pipDebug("onWindowFocusChanged " + hasFocus);
+        if (!hasFocus && streamPinch != null) {
+            streamPinch.cancel();
+        }
 
         // We can't guarantee the state of modifiers keys which may have
         // lifted while focus was not on us. Clear the modifier state.
@@ -1927,6 +1984,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // NOTE: Fullscreen zoom and pan must not apply inside the small window (BUG-061 and the partial black picture), so they are parked while in picture-in-picture.
         if (panZoomHandler != null) {
             if (isInPictureInPictureMode) {
+                if (streamPinch != null) {
+                    streamPinch.cancel();
+                }
                 panZoomHandler.enterPictureInPicture();
             }
             else {
@@ -3652,6 +3712,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     if (quickActionBar != null) {
                         quickActionBar.onStreamTouchAction(event.getActionMasked());
                     }
+                    if (!cancellingGestureTouch && streamPinch != null && streamPinch.ownsTouch()
+                            && streamPinch.onTouch(event, false, false)) {
+                        return true;
+                    }
                     // Multi-finger gestures come first, so they work in every touch mode, including pan and zoom and on-screen control editing
                     // One switch on the Settings row turns them all off, which hands every touch to the touch mode
                     if (!cancellingGestureTouch && gestureDispatcher != null && prefConfig.enableMultiTouchGestures) {
@@ -3671,6 +3735,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     if (isPanZoomMode) {
                         // panning the streamView
                         panZoomHandler.handleTouchEvent(event);
+                        return true;
+                    }
+
+                    if (!cancellingGestureTouch && streamPinch != null && connected
+                            && streamPinch.onTouch(event, prefConfig.enableMultiTouchGestures,
+                            prefConfig.touchscreenTrackpad && touchContextMap[0] != null)) {
                         return true;
                     }
 
@@ -3961,6 +4031,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private void stopConnection() {
+        if (streamPinch != null) {
+            streamPinch.cancel();
+        }
         stopMicrophoneCapture();
         // A key still running would keep typing into a closed stream, and its held keys must be let go
         if (flowRunner != null) {

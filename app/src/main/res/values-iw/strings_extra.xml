@@ -483,6 +483,7 @@
     <string name="game_menu_customize_quick_bar">התאמת סרגל הפעולה המהירה</string>
     <string name="title_quick_bar">סרגלי פעולה מהירה</string>
     <string name="summary_quick_bar">הצמדת פעולות ומקשים ככפתורים קטנים בכל מקום במסך, בשורות או בעמודות ובסטים שאפשר להחליף</string>
+    <string name="quick_bar_position_overlap">המיקום הזה חופף לסרגל אחר.</string>
     <string name="quick_bar_preview_move_hint">כדי להזיז סרגל, לוחצים עליו לחיצה ארוכה וגוררים אותו.</string>
     <string name="quick_bar_editor_hint">לחצו לחיצה ארוכה על לחצן כדי לפתוח את תפריט הסרגל שלו.</string>
     <string name="quick_bar_set_label">סט</string>

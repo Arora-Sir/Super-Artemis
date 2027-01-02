@@ -489,6 +489,7 @@
     <string name="game_menu_customize_quick_bar">Προσαρμογή γραμμής γρήγορων ενεργειών</string>
     <string name="title_quick_bar">Γραμμές γρήγορων ενεργειών</string>
     <string name="summary_quick_bar">Καρφίτσωσε ενέργειες και πλήκτρα ως μικρά κουμπιά οπουδήποτε στην οθόνη, σε σειρές ή στήλες και σε σύνολα που εναλλάσσονται</string>
+    <string name="quick_bar_position_overlap">Αυτή η θέση επικαλύπτει άλλη γραμμή.</string>
     <string name="quick_bar_preview_move_hint">Πατήστε παρατεταμένα και σύρετε τη γραμμή για να τη μετακινήσετε.</string>
     <string name="quick_bar_editor_hint">Πατήστε παρατεταμένα ένα κουμπί για το μενού της γραμμής του.</string>
     <string name="quick_bar_set_label">Σύνολο</string>

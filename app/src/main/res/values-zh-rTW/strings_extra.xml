@@ -433,6 +433,7 @@
     <string name="game_menu_customize_quick_bar">自訂快速動作列</string>
     <string name="title_quick_bar">快速動作列</string>
     <string name="summary_quick_bar">將動作和按鍵釘選為螢幕任意位置的小按鈕，可排成橫列或直欄，並可切換組合</string>
+    <string name="quick_bar_position_overlap">此位置與另一個操作列重疊。</string>
     <string name="quick_bar_preview_move_hint">長按並拖曳操作列即可移動。</string>
     <string name="quick_bar_editor_hint">長按按鈕即可開啟快捷列的選單。</string>
     <string name="quick_bar_set_label">組合</string>

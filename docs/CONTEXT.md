@@ -51,6 +51,10 @@ This is the handoff file for anyone (human or AI) resuming work on Super Artemis
     2. Review and post `comments/issue_12_comment.md` to Issue #12, then close Issue #12.
     3. Push commit `5591464f` and the new fixes to `origin/unified-main`.
 
+## Stream control changes under validation
+
+The quick-action bar editor previews precise bar placement and button moves. In a stream, Delete and Backspace repeat while held. Both trackpad modes send horizontal scroll. Trackpad pinches target the host, and three-finger motion can zoom and pan the local viewport when multi-finger gestures are enabled.
+
 ## What works (verified on a Galaxy Tab S10 Ultra, Android 16)
 
 - Side-by-side install next to Artemis, Artemis-mic and Moonlight.

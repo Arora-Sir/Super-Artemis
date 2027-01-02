@@ -1078,6 +1078,7 @@
     <string name="game_menu_customize_quick_bar">クイックアクションバーをカスタマイズ</string>
     <string name="title_quick_bar">クイックアクションバー</string>
     <string name="summary_quick_bar">アクションやキーを小さなボタンとして画面上の好きな場所に固定できます。行や列、切り替え可能なセットに対応しています</string>
+    <string name="quick_bar_position_overlap">その位置は別のバーと重なります。</string>
     <string name="quick_bar_preview_move_hint">バーを長押ししてドラッグすると移動できます。</string>
     <string name="quick_bar_editor_hint">ボタンを長押しするとバーのメニューが開きます。</string>
     <string name="quick_bar_set_label">セット</string>

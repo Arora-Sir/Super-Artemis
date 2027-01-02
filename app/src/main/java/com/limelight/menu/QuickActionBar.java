@@ -83,6 +83,7 @@ public final class QuickActionBar {
     private boolean idleHidden;
     // A finger is on the stream right now, so the idle stages wait
     private boolean touching;
+    private int pressedRepeatKeys;
 
     // Keeps the item each button runs, so state refreshes know which action a button shows
     private static final class Binding {
@@ -158,6 +159,11 @@ public final class QuickActionBar {
     }
 
     // Called for a touch on the stream, which brings back bars that went idle
+    private void onRepeatKeyPressed(boolean pressed) {
+        pressedRepeatKeys += pressed ? 1 : -1;
+        wake();
+    }
+
     public void onStreamTouch() {
         if (manuallyHidden || bars.isEmpty()) {
             return;
@@ -297,6 +303,15 @@ public final class QuickActionBar {
                     com.limelight.ui.SafeRun.run(context, name, () -> host.showBarMenu(index, item, name));
                     return true;
                 });
+                if (button instanceof RepeatKeyButton) {
+                    androidx.core.view.ViewCompat.replaceAccessibilityAction(button,
+                            androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+                            context.getString(R.string.quick_bar_menu_edit_bar),
+                            (view, arguments) -> view.performLongClick());
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        button.setOnContextClickListener(View::performLongClick);
+                    }
+                }
                 row.addView(button, params);
             }
             LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -426,25 +441,26 @@ public final class QuickActionBar {
             if (key == null) {
                 return null;
             }
-            return makeButton(IconCatalog.drawableFor(key.icon), com.limelight.customkeys.KeyLabels.displayLabel(context, key), null, () -> host.runKey(key));
+            return makeButton(IconCatalog.drawableFor(key.icon), com.limelight.customkeys.KeyLabels.displayLabel(context, key),
+                    null, RepeatKeyButton.supports(key), () -> host.runKey(key));
         }
         StreamAction action = StreamActionRegistry.find(item);
         if (action == null || action.destructive || !action.isAvailable(host.actionHost())) {
             return null;
         }
-        return makeButton(action.iconRes, context.getString(action.nameRes), action, () -> host.runAction(action));
+        return makeButton(action.iconRes, context.getString(action.nameRes), action, false, () -> host.runAction(action));
     }
 
-    private ImageButton makeButton(int iconRes, String label, StreamAction action, Runnable onTap) {
+    private ImageButton makeButton(int iconRes, String label, StreamAction action, boolean repeats, Runnable onTap) {
         float density = context.getResources().getDisplayMetrics().density;
-        ImageButton button = new ImageButton(context);
+        ImageButton button = repeats ? new RepeatKeyButton(context, this::onRepeatKeyPressed) : new ImageButton(context);
         button.setImageResource(iconRes);
         button.setBackgroundResource(buttonBackground(false));
         int padding = (int) (7 * density);
         button.setPadding(padding, padding, padding, padding);
         button.setScaleType(ImageButton.ScaleType.FIT_CENTER);
         button.setContentDescription(label);
-        // A mouse hover names the button. A long press opens the bar menu, which is titled with the same name.
+        // A mouse hover names the button. The menu uses the same name in its title.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             button.setTooltipText(label);
         }
@@ -487,7 +503,7 @@ public final class QuickActionBar {
             bar.animate().cancel();
             bar.setAlpha(1f);
         }
-        if (bars.isEmpty() || touching) {
+        if (bars.isEmpty() || touching || pressedRepeatKeys > 0) {
             return;
         }
         IdlePlan plan = idlePlan();

@@ -514,6 +514,7 @@ Pentru alerte automate de actualizare fără aceasta, urmărește aplicația cu 
     <string name="game_menu_customize_quick_bar">Personalizează bara de acțiuni rapide</string>
     <string name="title_quick_bar">Bare de acțiuni rapide</string>
     <string name="summary_quick_bar">Fixează acțiuni și taste ca butoane mici oriunde pe ecran, în rânduri sau coloane și în seturi comutabile</string>
+    <string name="quick_bar_position_overlap">Poziția se suprapune peste altă bară.</string>
     <string name="quick_bar_preview_move_hint">Ține apăsată bara și trage-o pentru a o muta.</string>
     <string name="quick_bar_editor_hint">Ține apăsat un buton pentru a deschide meniul barei.</string>
     <string name="quick_bar_set_label">Set</string>

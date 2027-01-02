@@ -66,6 +66,14 @@
                 android:text="@string/quick_bar_preview_move_hint"
                 android:textAppearance="@style/TextAppearance.SuperArtemis.BodySmall" />
 
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/quick_bar_move_buttons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/configuration_mode_move_buttons"
+                android:textAppearance="@style/TextAppearance.SuperArtemis.BodySmall" />
+
             <!-- The look of every bar. It is chosen here so the preview above shows it, and Save applies it -->
             <TextView
                 android:layout_width="wrap_content"

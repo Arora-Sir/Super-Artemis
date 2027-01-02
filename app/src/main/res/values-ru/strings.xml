@@ -675,6 +675,7 @@
     <string name="game_menu_customize_quick_bar">Настроить панель быстрых действий</string>
     <string name="title_quick_bar">Панели быстрых действий</string>
     <string name="summary_quick_bar">Закрепляйте действия и клавиши маленькими кнопками в любом месте экрана — строками или столбцами, в переключаемых наборах</string> <!-- no-dash-lint -->
+    <string name="quick_bar_position_overlap">В этом месте панель перекрывает другую.</string>
     <string name="quick_bar_preview_move_hint">Удерживайте и перетаскивайте панель, чтобы переместить её.</string>
     <string name="quick_bar_editor_hint">Удерживайте кнопку, чтобы открыть меню панели.</string>
     <string name="quick_bar_set_label">Набор</string>

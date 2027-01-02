@@ -462,6 +462,7 @@
     <string name="game_menu_customize_quick_bar">Tùy chỉnh thanh tác vụ nhanh</string>
     <string name="title_quick_bar">Thanh tác vụ nhanh</string>
     <string name="summary_quick_bar">Ghim hành động và phím thành nút nhỏ ở bất kỳ đâu trên màn hình, theo hàng hoặc cột và các bộ có thể chuyển đổi</string>
+    <string name="quick_bar_position_overlap">Vị trí đó chồng lên một thanh khác.</string>
     <string name="quick_bar_preview_move_hint">Nhấn giữ và kéo thanh để di chuyển.</string>
     <string name="quick_bar_editor_hint">Nhấn giữ một nút để mở menu của thanh.</string>
     <string name="quick_bar_set_label">Bộ</string>

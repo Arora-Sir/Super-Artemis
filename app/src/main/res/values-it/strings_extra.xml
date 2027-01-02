@@ -511,6 +511,7 @@ Per avvisi di aggiornamento automatici senza questo, segui invece l\'app con Obt
     <string name="game_menu_customize_quick_bar">Personalizza la barra di azioni rapide</string>
     <string name="title_quick_bar">Barre di azioni rapide</string>
     <string name="summary_quick_bar">Fissa azioni e tasti come piccoli pulsanti ovunque sullo schermo, in righe o colonne e in set intercambiabili</string>
+    <string name="quick_bar_position_overlap">Questa posizione si sovrappone a un’altra barra.</string>
     <string name="quick_bar_preview_move_hint">Tieni premuta e trascina una barra per spostarla.</string>
     <string name="quick_bar_editor_hint">Tieni premuto un pulsante per aprire il menu della sua barra.</string>
     <string name="quick_bar_set_label">Set</string>

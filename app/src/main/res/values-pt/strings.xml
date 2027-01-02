@@ -276,6 +276,7 @@
     <string name="profile_manager_template_name">%1$s (base para novos perfis)</string>
     <string name="profile_manager_template_is_set">Os novos perfis passam a partir de %1$s</string>
     <string name="profile_manager_template_cleared">Os novos perfis voltam a partir das definições atuais</string>
+    <string name="quick_bar_position_overlap">Essa posição sobrepõe-se a outra barra.</string>
     <string name="quick_bar_preview_move_hint">Mantenha uma barra premida e arraste-a para a mover.</string>
     <string name="quick_bar_editor_hint">Os botões preenchem a grelha linha por linha a partir do canto da sua posição. Os botões verdes estão ativados, um toque longo num botão abre o menu da barra, e as barras escurecem e ficam ocultas quando estão inativas (definido com o botão de inatividade acima). Desligar e Sair ficam de fora, para que um toque acidental não possa terminar a transmissão.</string>
 </resources>

@@ -4,6 +4,16 @@ All notable changes to Super Artemis are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- Hold Delete or Backspace on a quick-action bar to repeat the key. Use Customize quick-action bar to edit those buttons.
+- Drag bars and individual buttons in the quick-action bar preview. Changes stay in the editor until you save.
+- Pinch with three fingers to zoom the local stream, or pinch with two fingers in trackpad mode to zoom a compatible host app.
+
+### Changed
+
+- Both trackpad modes support horizontal scrolling. In-stream actions for changing icons, pinning keys, editing bars and resetting the floating menu position have distinct icons.
+
 ## [1.4.0] - 2027-01-02
 
 ### Added

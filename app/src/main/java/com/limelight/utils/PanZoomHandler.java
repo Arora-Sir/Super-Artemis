@@ -50,6 +50,25 @@ public class PanZoomHandler {
         gestureDetector.onTouchEvent(motionEvent);
     }
 
+    public void transformViewport(float previousX, float previousY, float x, float y, float scale) {
+        if (inPictureInPicture || Float.isNaN(scale) || Float.isInfinite(scale) || scale <= 0) {
+            return;
+        }
+        float nextScale = Math.max(1, Math.min(scaleFactor * scale, MAX_SCALE));
+        childX = x + (childX - previousX) * nextScale / scaleFactor;
+        childY = y + (childY - previousY) * nextScale / scaleFactor;
+        scaleFactor = nextScale;
+        streamView.setScaleX(nextScale);
+        streamView.setScaleY(nextScale);
+        constrainToBounds();
+    }
+
+    public float normalizedViewportCoordinate(float coordinate, boolean horizontal) {
+        float origin = horizontal ? childX : childY;
+        int pixels = horizontal ? streamView.getWidth() : streamView.getHeight();
+        return Math.max(0, Math.min(1, (coordinate - origin) / Math.max(1, pixels * scaleFactor)));
+    }
+
     private void updateDimensions() {
         childHeight = streamView.getHeight() * scaleFactor;
         childWidth = streamView.getWidth() * scaleFactor;

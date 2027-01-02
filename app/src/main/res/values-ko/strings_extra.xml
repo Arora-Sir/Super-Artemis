@@ -499,6 +499,7 @@
     <string name="game_menu_customize_quick_bar">빠른 동작 바 사용자 지정</string>
     <string name="title_quick_bar">빠른 동작 바</string>
     <string name="summary_quick_bar">동작과 키를 작은 버튼으로 화면 어디에나 고정하고, 행이나 열과 전환 가능한 세트로 구성합니다</string>
+    <string name="quick_bar_position_overlap">이 위치는 다른 막대와 겹칩니다.</string>
     <string name="quick_bar_preview_move_hint">막대를 길게 누른 채 끌어서 이동하세요.</string>
     <string name="quick_bar_editor_hint">버튼을 길게 눌러 해당 바의 메뉴를 여세요.</string>
     <string name="quick_bar_set_label">세트</string>

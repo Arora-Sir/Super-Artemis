@@ -246,6 +246,10 @@ Restore: SAF OpenDocument or BackupOpenActivity (a .sabackup opened from another
 | One home for each setting that has an editor | The quick bar style, the idle dim and hide dialog and the Quick Menu section order live in the editors (`QuickBarEditor`, `GameMenuEditor`), which are reached from Settings and from the stream menu, so there is no second Settings row for the same thing. The preference keys stay, so backups and profiles are unchanged, and the matching stream actions still exist for buttons and gestures. |
 | Idle stages wait while a finger is down | `QuickActionBar.onStreamTouchAction` is fed every down, up and cancel of a finger or trackpad touch from `Game`. While `touching` is set no dim or hide runs, and the clock restarts on the lift. |
 
+## Stream touch ownership
+
+`StreamPinchGesture` classifies trackpad pinch separately from scrolling and gives configured gestures priority. Local three-finger movement updates `PanZoomHandler` around the centroid and consumes the rest of the sequence. Trackpad pinches use native touch on compatible hosts and fall back to scoped Ctrl+wheel packets. `QuickBarPreview` updates the existing bar draft, and `RepeatKeyButton` owns key repeat only for a single Delete or Backspace shortcut.
+
 ## Choice lists and editor drafts
 
 `ui/ChoiceList` renders the current choice with a tick and a rounded highlight. After layout, it scrolls the first current row into view. `ui/InlineSearch` keeps the toolbar above the scrolling list and uses `ui/KeySearch` for text or Windows key matching. Filters preserve the underlying items and their selection state.

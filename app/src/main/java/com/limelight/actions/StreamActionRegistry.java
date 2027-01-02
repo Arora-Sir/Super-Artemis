@@ -111,7 +111,7 @@ public final class StreamActionRegistry {
             // Pickers and dialogs that open on top of the stream, so they do not wait for game focus
             StreamAction.builder(ID_MENU_STYLE, R.string.game_menu_editor_style, R.drawable.ic_gm_customize_menu,
                     StreamActionHost::chooseMenuStyle).withoutGameFocus().build(),
-            StreamAction.builder(ID_QUICK_BAR_STYLE, R.string.title_quick_bar_style, R.drawable.ic_sa_widgets,
+            StreamAction.builder(ID_QUICK_BAR_STYLE, R.string.title_quick_bar_style, R.drawable.ic_ck_palette,
                     StreamActionHost::chooseQuickBarStyle).withoutGameFocus().build(),
             StreamAction.builder(ID_MENU_SECTION_ORDER, R.string.title_menu_section_order, R.drawable.ic_ck_view_agenda,
                     StreamActionHost::openMenuSectionOrder).withoutGameFocus().build(),
