@@ -492,6 +492,7 @@ For automatiske oppdateringsvarsler uten dette kan du følge appen med Obtainium
     <string name="game_menu_customize_quick_bar">Tilpass hurtigfelt</string>
     <string name="title_quick_bar">Hurtigfelt</string>
     <string name="summary_quick_bar">Fest handlinger og taster som små knapper hvor som helst på skjermen, i rader eller kolonner og sett du kan bytte mellom</string>
+    <string name="quick_bar_position_overlap">Denne plasseringen overlapper en annen linje.</string>
     <string name="quick_bar_preview_move_hint">Hold inne og dra en linje for å flytte den.</string>
     <string name="quick_bar_editor_hint">Hold inne en knapp for å åpne menyen for linjen.</string>
     <string name="quick_bar_set_label">Sett</string>

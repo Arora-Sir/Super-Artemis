@@ -472,6 +472,7 @@ Für automatische Update-Benachrichtigungen ohne dies verfolge die App stattdess
     <string name="game_menu_customize_quick_bar">Schnellaktionsleiste anpassen</string>
     <string name="title_quick_bar">Schnellaktionsleisten</string>
     <string name="summary_quick_bar">Hefte Aktionen und Tasten als kleine Schaltflächen an beliebiger Stelle des Bildschirms an, in Zeilen oder Spalten und umschaltbaren Sets</string>
+    <string name="quick_bar_position_overlap">Diese Position überlappt eine andere Leiste.</string>
     <string name="quick_bar_preview_move_hint">Halte die Leiste gedrückt und ziehe sie an eine andere Stelle.</string>
     <string name="quick_bar_editor_hint">Halte eine Taste gedrückt, um ihr Leistenmenü zu öffnen.</string>
     <string name="quick_bar_set_label">Set</string>

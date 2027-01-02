@@ -50,6 +50,25 @@ public class PanZoomHandler {
         gestureDetector.onTouchEvent(motionEvent);
     }
 
+    public void transformViewport(float previousX, float previousY, float x, float y, float scale) {
+        if (inPictureInPicture || Float.isNaN(scale) || Float.isInfinite(scale) || scale <= 0) {
+            return;
+        }
+        float nextScale = Math.max(1, Math.min(scaleFactor * scale, MAX_SCALE));
+        childX = x + (streamView.getX() - previousX) * nextScale / scaleFactor;
+        childY = y + (streamView.getY() - previousY) * nextScale / scaleFactor;
+        scaleFactor = nextScale;
+        streamView.setScaleX(nextScale);
+        streamView.setScaleY(nextScale);
+        constrainToBounds();
+    }
+
+    public float normalizedViewportCoordinate(float coordinate, boolean horizontal) {
+        float origin = horizontal ? streamView.getX() : streamView.getY();
+        int pixels = horizontal ? streamView.getWidth() : streamView.getHeight();
+        return Math.max(0, Math.min(1, (coordinate - origin) / Math.max(1, pixels * scaleFactor)));
+    }
+
     private void updateDimensions() {
         childHeight = streamView.getHeight() * scaleFactor;
         childWidth = streamView.getWidth() * scaleFactor;
@@ -121,28 +140,9 @@ public class PanZoomHandler {
     private class ScaleListener extends ScaleGestureDetector.SimpleOnScaleGestureListener {
         @Override
         public boolean onScale(ScaleGestureDetector detector) {
-            float newScaleFactor = scaleFactor * detector.getScaleFactor();
-            newScaleFactor = Math.max(1, Math.min(newScaleFactor, MAX_SCALE)); // Apply minimum scale
-
-            // Calculate pivot point
             float focusX = detector.getFocusX();
             float focusY = detector.getFocusY();
-
-            float dPivotX = (childX - focusX) / scaleFactor * newScaleFactor;
-            float dPivotY = (childY - focusY) / scaleFactor * newScaleFactor;
-
-            childX = focusX + dPivotX;
-            childY = focusY + dPivotY;
-
-            scaleFactor = newScaleFactor;
-
-            streamView.setScaleX(scaleFactor);
-            streamView.setScaleY(scaleFactor);
-
-            streamView.setX(childX);
-            streamView.setY(childY);
-
-            constrainToBounds();
+            transformViewport(focusX, focusY, focusX, focusY, detector.getScaleFactor());
             return true;
         }
 

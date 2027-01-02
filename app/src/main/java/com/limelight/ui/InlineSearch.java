@@ -113,12 +113,17 @@ public final class InlineSearch extends LinearLayout {
     }
 
     public InlineSearch compactHeader(int icon, CharSequence title, int returnLabel) {
+        return compactHeader(icon, title, returnLabel, 0, null);
+    }
+
+    public InlineSearch compactHeader(int icon, CharSequence title, int returnLabel,
+                                      int parentLabel, Runnable openParent) {
         setId(R.id.dialog_search_header);
         Context context = getContext();
         int side = (int) Dialogs.dp(context, 16);
         int vertical = (int) Dialogs.dp(context, 8);
         setPaddingRelative(side, vertical, side, vertical);
-        compactTitle = Dialogs.compactTitle(context, icon, title);
+        compactTitle = Dialogs.compactTitle(context, openParent == null ? icon : 0, title);
         compactTitle.setPadding(0, 0, 0, 0);
         actions.addView(compactTitle, 0, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
         controls.removeView(fieldRow);
@@ -128,8 +133,20 @@ public final class InlineSearch extends LinearLayout {
         if (secondaryActions.size() > 1 && (configuration.screenWidthDp < 380 || configuration.fontScale >= 1.4f)) {
             installOverflow();
         }
+        int touchSize = Math.round(Dialogs.dp(context, 48));
         if (returnLabel != 0) {
-            actions.addView(Dialogs.headerAction(context, returnLabel));
+            if (openParent != null && (configuration.screenWidthDp < 400 || configuration.fontScale >= 1.4f)) {
+                ImageButton resume = iconButton(context, R.drawable.ic_ck_play_arrow, returnLabel, () -> { });
+                resume.setId(R.id.dialog_return_action);
+                actions.addView(resume, new LayoutParams(touchSize, touchSize));
+            } else {
+                actions.addView(Dialogs.headerAction(context, returnLabel));
+            }
+        }
+        if (openParent != null) {
+            ImageButton back = iconButton(context, R.drawable.ic_ck_arrow_back, parentLabel, openParent);
+            back.getDrawable().mutate().setAutoMirrored(true);
+            actions.addView(back, 0, new LayoutParams(touchSize, touchSize));
         }
         actions.setMinimumHeight((int) Dialogs.dp(context, 56));
         return this;

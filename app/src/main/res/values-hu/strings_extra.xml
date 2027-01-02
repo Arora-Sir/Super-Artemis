@@ -506,6 +506,7 @@ Automatikus frissítési értesítésekhez ennek nélkül kövesd az alkalmazás
     <string name="game_menu_customize_quick_bar">Gyorssáv testreszabása</string>
     <string name="title_quick_bar">Gyorssávok</string>
     <string name="summary_quick_bar">Műveletek és billentyűk rögzítése kis gombokként a képernyő bármely pontján, sorokban vagy oszlopokban és váltható készletekben</string>
+    <string name="quick_bar_position_overlap">Ez a pozíció átfedésben van egy másik sávval.</string>
     <string name="quick_bar_preview_move_hint">A sáv áthelyezéséhez tartsa lenyomva, majd húzza a kívánt helyre.</string>
     <string name="quick_bar_editor_hint">Tarts nyomva egy gombot a sáv menüjének megnyitásához.</string>
     <string name="quick_bar_set_label">Készlet</string>

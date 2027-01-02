@@ -281,7 +281,7 @@
             android:key="pref_customize_game_menu"
             android:summary="@string/summary_customize_game_menu"
             android:title="@string/title_customize_game_menu"
-            android:icon="@drawable/ic_sa_menu_open"
+            android:icon="@drawable/ic_gm_customize_menu"
             search:keywords="@string/keywords_game_menu" />
         <com.limelight.preferences.ValueListPreference
             android:key="list_quick_menu_section_layout"
@@ -290,12 +290,12 @@
             android:entryValues="@array/quick_menu_section_layout_values"
             android:title="@string/quick_menu_section_layout_title"
             android:summary="@string/quick_menu_section_layout_summary"
-            android:icon="@drawable/ic_sa_menu_open" />
+            android:icon="@drawable/ic_ck_splitscreen" />
         <Preference
             android:key="pref_quick_bar"
             android:summary="@string/summary_quick_bar"
             android:title="@string/title_quick_bar"
-            android:icon="@drawable/ic_sa_widgets"
+            android:icon="@drawable/ic_sa_dashboard_customize"
             search:keywords="@string/keywords_quick_bar" />
         <com.limelight.preferences.SwitchTargetPreference
             android:defaultValue="true"

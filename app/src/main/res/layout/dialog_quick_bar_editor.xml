@@ -51,6 +51,14 @@
                     app:tint="?attr/saOnSurfaceVariant" />
             </LinearLayout>
 
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/quick_bar_move_buttons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/configuration_mode_move_buttons"
+                android:textAppearance="@style/TextAppearance.SuperArtemis.BodySmall" />
+
             <FrameLayout
                 android:id="@+id/quick_bar_preview"
                 android:layout_width="match_parent"
@@ -60,6 +68,7 @@
                 android:padding="4dp" />
 
             <TextView
+                android:id="@+id/quick_bar_preview_move_hint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"

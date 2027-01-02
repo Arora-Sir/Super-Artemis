@@ -49,6 +49,7 @@ public final class BarSets {
 
     public static final class Bar {
         public String anchor;
+        private String resetAnchor;
         // Buttons in one line before the next line starts
         public int perLine;
         // False fills rows across the screen, true fills columns down the screen
@@ -82,8 +83,32 @@ public final class BarSets {
             }
         }
 
+        void chooseAnchor(String value) {
+            anchor = value;
+            resetAnchor = null;
+        }
+
+        void moveTo(String value, int x, int y) {
+            if (resetAnchor == null && !anchor.equals(value)) {
+                resetAnchor = anchor;
+            }
+            anchor = value;
+            offsetXDp = x;
+            offsetYDp = y;
+        }
+
+        void resetPosition() {
+            if (resetAnchor != null) {
+                chooseAnchor(resetAnchor);
+            }
+            offsetXDp = 0;
+            offsetYDp = 0;
+        }
+
         public Bar copy() {
-            return new Bar(anchor, perLine, down, offsetXDp, offsetYDp, items);
+            Bar copy = new Bar(anchor, perLine, down, offsetXDp, offsetYDp, items);
+            copy.resetAnchor = resetAnchor;
+            return copy;
         }
 
         // Lines the bar needs for its buttons, at least one
@@ -237,14 +262,19 @@ public final class BarSets {
                         items.add(itemArray.optString(it, ""));
                     }
                     // Bars saved before the single "per line" setting only have rows and columns
+                    Bar parsed;
                     if (bar.has("perLine")) {
-                        bars.add(new Bar(bar.optString("anchor", TOP_LEFT), bar.optInt("perLine", GRID_MAX),
-                                "down".equals(bar.optString("fill", "across")), bar.optInt("x", 0), bar.optInt("y", 0), items));
+                        parsed = new Bar(bar.optString("anchor", TOP_LEFT), bar.optInt("perLine", GRID_MAX),
+                                "down".equals(bar.optString("fill", "across")), bar.optInt("x", 0), bar.optInt("y", 0), items);
+                    } else {
+                        parsed = Bar.fromGrid(bar.optString("anchor", TOP_LEFT), bar.optInt("rows", 1), bar.optInt("columns", 1),
+                                bar.optInt("x", 0), bar.optInt("y", 0), items);
                     }
-                    else {
-                        bars.add(Bar.fromGrid(bar.optString("anchor", TOP_LEFT), bar.optInt("rows", 1), bar.optInt("columns", 1),
-                                bar.optInt("x", 0), bar.optInt("y", 0), items));
+                    String resetAnchor = bar.optString("resetAnchor");
+                    if (ANCHORS.contains(resetAnchor)) {
+                        parsed.resetAnchor = resetAnchor;
                     }
+                    bars.add(parsed);
                 }
                 sets.add(new Set(set.optString("name", DEFAULT_NAME), bars));
             }
@@ -263,6 +293,7 @@ public final class BarSets {
                 for (Bar bar : set.bars) {
                     bars.put(new JSONObject()
                             .put("anchor", bar.anchor)
+                            .put("resetAnchor", bar.resetAnchor)
                             .put("perLine", bar.perLine)
                             .put("fill", bar.down ? "down" : "across")
                             // Older versions read these, sized so they draw every button

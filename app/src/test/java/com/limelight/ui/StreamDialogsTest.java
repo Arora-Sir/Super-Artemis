@@ -1,9 +1,15 @@
 package com.limelight.ui;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.content.res.Configuration;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.util.TypedValue;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -21,6 +27,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -64,5 +71,48 @@ public class StreamDialogsTest {
         TypedValue value = new TypedValue();
         assertTrue(context.getTheme().resolveAttribute(R.attr.saPrimary, value, true));
         assertNotEquals(0, Dialogs.color(context, R.attr.saPrimary));
+    }
+
+    @Test
+    public void advancedMenuHasInlineBackOnCompactPhone() {
+        verifyNestedHeader(320, 1.5f, true);
+    }
+
+    @Test
+    public void advancedMenuHasInlineBackOnTablet() {
+        verifyNestedHeader(600, 1f, false);
+    }
+
+    private static void verifyNestedHeader(int widthDp, float fontScale, boolean compact) {
+        Context base = ApplicationProvider.getApplicationContext();
+        Configuration configuration = new Configuration(base.getResources().getConfiguration());
+        configuration.screenWidthDp = widthDp;
+        configuration.fontScale = fontScale;
+        Context context = ThemedDialogs.context(base.createConfigurationContext(configuration));
+        AtomicInteger parentOpens = new AtomicInteger();
+        InlineSearch header = new InlineSearch(context, false, () -> { }).compactHeader(
+                R.drawable.ic_gm_customize_menu, "Advanced Menu", R.string.game_menu_return_to_stream,
+                R.string.game_menu_back_to_quick_menu, parentOpens::incrementAndGet);
+
+        View returnAction = header.findViewById(R.id.dialog_return_action);
+        ViewGroup row = (ViewGroup) returnAction.getParent();
+        View back = row.getChildAt(0);
+        assertSame(row, header.getChildAt(0));
+        assertEquals(2, header.getChildCount());
+        assertTrue(back instanceof ImageButton);
+        assertEquals(context.getText(R.string.game_menu_back_to_quick_menu), back.getContentDescription());
+        assertEquals(compact, returnAction instanceof ImageButton);
+
+        int width = Math.round(Dialogs.dp(context, widthDp));
+        header.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        header.layout(0, 0, width, header.getMeasuredHeight());
+        assertEquals(Math.round(Dialogs.dp(context, 48)), back.getWidth());
+        assertEquals(Math.round(Dialogs.dp(context, 48)), back.getHeight());
+        assertTrue(row.getChildAt(1).getWidth() > 0);
+        assertTrue(returnAction.getRight() <= row.getWidth());
+
+        back.performClick();
+        assertEquals(1, parentOpens.get());
     }
 }

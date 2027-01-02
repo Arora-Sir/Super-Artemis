@@ -451,6 +451,7 @@
     <string name="game_menu_customize_quick_bar">自定义快捷操作栏</string>
     <string name="title_quick_bar">快捷操作栏</string>
     <string name="summary_quick_bar">将操作和按键固定为小按钮，可放在屏幕任意位置，支持行或列排列以及可切换的组合</string>
+    <string name="quick_bar_position_overlap">此位置与另一个操作栏重叠。</string>
     <string name="quick_bar_preview_move_hint">长按并拖动操作栏以移动它。</string>
     <string name="quick_bar_editor_hint">长按按钮即可打开快捷栏的菜单。</string>
     <string name="quick_bar_set_label">组合</string>

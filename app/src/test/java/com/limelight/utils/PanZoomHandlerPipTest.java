@@ -37,6 +37,26 @@ public class PanZoomHandlerPipTest {
     }
 
     @Test
+    public void zoomKeepsTheStreamPointUnderAnOffCenterGesture() {
+        Context context = ApplicationProvider.getApplicationContext();
+        View parent = new View(context);
+        parent.layout(0, 0, 1000, 800);
+        View video = new View(context);
+        video.layout(0, 0, 1000, 800);
+        PanZoomHandler viewport = new PanZoomHandler(context, null, video, parent,
+                PreferenceConfiguration.readPreferences(context));
+        viewport.transformViewport(250, 320, 250, 320, 2);
+        assertEquals(-250f, video.getX(), 0f);
+        assertEquals(-320f, video.getY(), 0f);
+        assertEquals(.25f, viewport.normalizedViewportCoordinate(250, true), .001f);
+        assertEquals(.4f, viewport.normalizedViewportCoordinate(320, false), .001f);
+        viewport.transformViewport(250, 320, 250, 320, .5f);
+        assertEquals(1f, viewport.getScaleFactor(), 0f);
+        assertEquals(0f, video.getX(), 0f);
+        assertEquals(0f, video.getY(), 0f);
+    }
+
+    @Test
     public void enteringShowsTheStreamUnzoomedAndUnpanned() {
         handler.enterPictureInPicture();
 

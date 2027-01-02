@@ -736,6 +736,7 @@ For automatic update alerts without this, follow the app with Obtainium instead.
     <string name="quick_bar_offset_x">Move sideways: %1$d dp</string>
     <string name="quick_bar_offset_y">Move up or down: %1$d dp</string>
     <string name="quick_bar_reset_offset">Reset position</string>
+    <string name="quick_bar_position_overlap">That position overlaps another bar.</string>
     <string name="quick_bar_remove_bar">Remove bar</string>
     <string name="quick_bar_add_bar">Add bar</string>
     <string name="quick_bar_bar_items">Buttons on the %1$s bar</string>

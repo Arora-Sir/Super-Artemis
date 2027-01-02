@@ -481,6 +481,7 @@ För automatiska uppdateringsaviseringar utan detta kan du följa appen med Obta
     <string name="game_menu_customize_quick_bar">Anpassa snabbåtgärdsfält</string>
     <string name="title_quick_bar">Snabbåtgärdsfält</string>
     <string name="summary_quick_bar">Fäst åtgärder och tangenter som små knappar var som helst på skärmen, i rader eller kolumner och i växlingsbara uppsättningar</string>
+    <string name="quick_bar_position_overlap">Positionen överlappar en annan rad.</string>
     <string name="quick_bar_preview_move_hint">Håll ned och dra en rad för att flytta den.</string>
     <string name="quick_bar_editor_hint">Håll ned en knapp för att öppna fältets meny.</string>
     <string name="quick_bar_set_label">Uppsättning</string>

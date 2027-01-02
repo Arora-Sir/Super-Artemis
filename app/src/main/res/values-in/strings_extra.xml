@@ -484,6 +484,7 @@ Untuk pemberitahuan pembaruan otomatis tanpa ini, ikuti aplikasi ini dengan Obta
     <string name="game_menu_customize_quick_bar">Kustomisasi bilah aksi cepat</string>
     <string name="title_quick_bar">Bilah aksi cepat</string>
     <string name="summary_quick_bar">Sematkan aksi dan tombol sebagai tombol kecil di mana saja di layar, dalam baris atau kolom dan set yang bisa diganti</string>
+    <string name="quick_bar_position_overlap">Posisi itu bertumpang tindih dengan bilah lain.</string>
     <string name="quick_bar_preview_move_hint">Tekan lama dan seret bilah untuk memindahkannya.</string>
     <string name="quick_bar_editor_hint">Tahan tombol untuk membuka menu bilahnya.</string>
     <string name="quick_bar_set_label">Set</string>

@@ -1056,6 +1056,7 @@ Pro automatická upozornění na aktualizace bez toho místo toho sledujte aplik
     <string name="game_menu_customize_quick_bar">Přizpůsobit panel rychlých akcí</string>
     <string name="title_quick_bar">Panely rychlých akcí</string>
     <string name="summary_quick_bar">Připínejte akce a klávesy jako malá tlačítka kamkoli na obrazovku, v řádcích nebo sloupcích a přepínatelných sadách</string>
+    <string name="quick_bar_position_overlap">Tato poloha překrývá jinou lištu.</string>
     <string name="quick_bar_preview_move_hint">Podržením a přetažením přesunete lištu.</string>
     <string name="quick_bar_editor_hint">Podržením tlačítka otevřete nabídku lišty.</string>
     <string name="quick_bar_set_label">Sada</string>

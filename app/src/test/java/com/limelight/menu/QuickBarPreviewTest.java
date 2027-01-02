@@ -60,6 +60,28 @@ public class QuickBarPreviewTest {
     }
 
     @Test
+    public void resetRestoresTheChosenAnchorAfterCopyingAndRestoringTheBar() {
+        BarSets.Bar bar = new BarSets.Bar(BarSets.TOP_LEFT, 1, false, 0, 0, Collections.emptyList());
+        bar.chooseAnchor(BarSets.BOTTOM_RIGHT);
+        bar.moveTo(BarSets.CENTER, -30, 20);
+        BarSets.Set set = new BarSets.Set("test", Collections.singletonList(bar.copy()));
+        BarSets.Bar saved = BarSets.parse(BarSets.toJson(Collections.singletonList(set))).get(0).bars.get(0);
+        assertEquals(BarSets.CENTER, saved.anchor);
+        saved.resetPosition();
+        assertEquals(BarSets.BOTTOM_RIGHT, saved.anchor);
+        assertEquals(0, saved.offsetXDp);
+        assertEquals(0, saved.offsetYDp);
+    }
+
+    @Test
+    public void dropOffsetsSnapAndKeepPhysicalDirectionInRtl() {
+        assertEquals(0, QuickBarPreview.dropOffset(55, 1000, 80, true, false, false, 10, 1));
+        assertEquals(100, QuickBarPreview.dropOffset(150, 1000, 80, true, false, false, 10, 1));
+        assertEquals(-100, QuickBarPreview.dropOffset(850, 1000, 80, true, false, true, 10, 1));
+        assertEquals(90, QuickBarPreview.dropOffset(590, 1000, 80, false, false, false, 10, 1));
+    }
+
+    @Test
     public void theLargestScaleThatKeepsTheWholeScreenInTheRoomWins() {
         assertEquals(0.5f, QuickBarPreview.fitScale(1000, 1000, 2000, 1000), 0.0001f);
         assertEquals(0.5f, QuickBarPreview.fitScale(2000, 500, 2000, 1000), 0.0001f);
