@@ -111,6 +111,8 @@ public class PreferenceConfiguration {
     private static final String CHECKBOX_BACK_AS_META = "checkbox_back_as_meta";
     private static final String CHECKBOX_RIGHT_ALT_AS_META = "checkbox_right_alt_as_meta";
     private static final String CHECKBOX_IGNORE_SYNTH_EVENTS = "checkbox_ignore_synth_events";
+    public static final String CHECKBOX_SHIZUKU_KEY_GRAB = "checkbox_shizuku_key_grab";
+    public static final String CHECKBOX_SHIZUKU_MOUSE_GRAB = "checkbox_shizuku_mouse_grab";
     private static final String CHECKBOX_BACK_AS_GUIDE = "checkbox_back_as_guide";
     private static final String CHECKBOX_SMART_CLIPBOARD_SYNC = "checkbox_smart_clipboard_sync";
     private static final String CHECKBOX_SMART_CLIPBOARD_SYNC_TOAST = "checkbox_smart_clipboard_sync_toast";
@@ -278,6 +280,8 @@ public class PreferenceConfiguration {
     public boolean backAsMeta;
     public boolean rightAltAsMeta;
     public boolean ignoreSynthEvents;
+    public boolean enableShizukuKeyGrab;
+    public boolean enableShizukuMouseGrab;
     public boolean backAsGuide;
     public boolean smartClipboardSync;
     public boolean smartClipboardSyncToast;
@@ -1071,6 +1075,9 @@ private static int getFramePacingValue(Context context) {
         config.backAsMeta = prefs.getBoolean(CHECKBOX_BACK_AS_META, DEFAULT_SEND_META_ON_PHYSICAL_BACK);
         config.rightAltAsMeta = prefs.getBoolean(CHECKBOX_RIGHT_ALT_AS_META, DEFAULT_RIGHT_ALT_AS_META);
         config.ignoreSynthEvents = prefs.getBoolean(CHECKBOX_IGNORE_SYNTH_EVENTS, DEFAULT_IGNORE_SYNTH_EVENTS);
+        SharedPreferences capture = com.limelight.binding.input.evdev.ShizukuCapturePreferences.local(context);
+        config.enableShizukuKeyGrab = capture.getBoolean(CHECKBOX_SHIZUKU_KEY_GRAB, false);
+        config.enableShizukuMouseGrab = capture.getBoolean(CHECKBOX_SHIZUKU_MOUSE_GRAB, false);
         config.backAsGuide = prefs.getBoolean(CHECKBOX_BACK_AS_GUIDE, DEFAULT_BACK_AS_GUIDE);
         config.smartClipboardSync = prefs.getBoolean(CHECKBOX_SMART_CLIPBOARD_SYNC, DEFAULT_SMART_CLIPBOARD_SYNC);
         config.smartClipboardSyncToast = prefs.getBoolean(CHECKBOX_SMART_CLIPBOARD_SYNC_TOAST, DEFAULT_SMART_CLIPBOARD_SYNC_TOAST);

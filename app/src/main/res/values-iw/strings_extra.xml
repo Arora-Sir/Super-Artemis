@@ -1155,31 +1155,37 @@
     <plurals name="special_key_flow_summary">
         <item quantity="one">שלב %1$d: %2$s</item>
         <item quantity="two">%1$d שלבים: %2$s</item>
+        <item quantity="many">%1$d שלבים: %2$s</item>
         <item quantity="other">%1$d שלבים: %2$s</item>
     </plurals>
     <plurals name="restore_settings_count">
         <item quantity="one">הגדרה %d</item>
         <item quantity="two">%d הגדרות</item>
+        <item quantity="many">%d הגדרות</item>
         <item quantity="other">%d הגדרות</item>
     </plurals>
     <plurals name="restore_pcs_count">
         <item quantity="one">מחשב %d</item>
         <item quantity="two">%d מחשבים</item>
+        <item quantity="many">%d מחשבים</item>
         <item quantity="other">%d מחשבים</item>
     </plurals>
     <plurals name="restore_outcome_keep_pcs">
         <item quantity="one">המחשב שלך (%d) נשאר כמו שהוא.</item>
         <item quantity="two">%d המחשבים שלך נשארים כמו שהם.</item>
+        <item quantity="many">%d המחשבים שלך נשארים כמו שהם.</item>
         <item quantity="other">%d המחשבים שלך נשארים כמו שהם.</item>
     </plurals>
     <plurals name="restore_outcome_new_pcs">
         <item quantity="one">מחשב %d מהגיבוי נוסף.</item>
         <item quantity="two">%d מחשבים מהגיבוי נוספו.</item>
+        <item quantity="many">%d מחשבים מהגיבוי נוספו.</item>
         <item quantity="other">%d מחשבים מהגיבוי נוספו.</item>
     </plurals>
     <plurals name="restore_outcome_new_pcs_pair">
         <item quantity="one">מחשב %d מהגיבוי נוסף. בצע צימוד מחדש כדי לשדר, כי בגיבוי הזה אין מפתחות צימוד.</item>
         <item quantity="two">%d מחשבים מהגיבוי נוספו. בצע צימוד מחדש כדי לשדר, כי בגיבוי הזה אין מפתחות צימוד.</item>
+        <item quantity="many">%d מחשבים מהגיבוי נוספו. בצע צימוד מחדש כדי לשדר, כי בגיבוי הזה אין מפתחות צימוד.</item>
         <item quantity="other">%d מחשבים מהגיבוי נוספו. בצע צימוד מחדש כדי לשדר, כי בגיבוי הזה אין מפתחות צימוד.</item>
     </plurals>
     <string name="picker_search_hint">חיפוש</string>

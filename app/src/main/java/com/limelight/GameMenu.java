@@ -580,6 +580,10 @@ public class GameMenu implements Game.GameMenuCallbacks {
         }
 
         List<MenuEntry> session = new ArrayList<>();
+        if (game.canResumeShizukuCapture()) {
+            session.add(new MenuEntry(getString(R.string.shizuku_resume_capture),
+                    R.drawable.ic_sa_keyboard, false, true, game::resumeShizukuCapture));
+        }
         for (StreamAction action : StreamActionRegistry.sessionActions()) {
             if (action.isAvailable(actionHost)) {
                 session.add(entryFor(action));

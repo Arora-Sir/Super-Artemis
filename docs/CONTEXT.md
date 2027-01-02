@@ -8,6 +8,8 @@ This is the handoff file for anyone (human or AI) resuming work on Super Artemis
 
 ## Current state
 
+- The standard build offers optional physical input capture through ADB-backed Shizuku. It requires device-local opt-in, an active foreground stream, and compatible input nodes. See the Shizuku section of SETUP.md for release controls and compatibility.
+
 - Settings dialogs use compact choice and draft footers. The custom numeric fields retain AndroidX draft state. Custom-key replacement lives under Backup and restore and requires confirmation after validation.
 
 - The tablet Quick Menu stacks sections by default, with a side-by-side option for Grid on wide tablets. The Settings gear sits beside Search. The section layout and Show and Hide labels are translated in all 21 selectable non-English locales. Floating positions are resolved against the visible quick-action controls, and Reset menu button position is available from the Quick Menu and the quick-bar context menu. The Tab live check verified both section layouts, the Settings gear, the floating toggle, overlap recovery and drag persistence after reconnect.

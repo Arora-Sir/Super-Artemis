@@ -29,6 +29,8 @@ import com.limelight.binding.input.touch.AbsoluteTouchContext;
 import com.limelight.binding.input.touch.RelativeTouchContext;
 import com.limelight.binding.input.driver.UsbDriverService;
 import com.limelight.binding.input.evdev.EvdevListener;
+import com.limelight.binding.input.evdev.ShizukuInputCapture;
+import com.limelight.binding.input.evdev.ShizukuStreamInput;
 import com.limelight.binding.input.touch.TouchContext;
 import com.limelight.binding.input.touch.TrackpadContext;
 import com.limelight.binding.input.virtual_controller.VirtualController;
@@ -212,6 +214,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private float desiredRefreshRate;
 
     private InputCaptureProvider inputCaptureProvider;
+    private ShizukuInputCapture shizukuInputCapture;
+    private View shizukuReleaseButton;
+    private boolean shizukuResumed;
     private int modifierFlags = 0;
     private boolean grabbedInput = true;
     private boolean cursorVisible = false;
@@ -604,6 +609,20 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         performanceOverlayBig = findViewById(R.id.performanceOverlayBig);
 
         inputCaptureProvider = InputCaptureManager.getInputCaptureProvider(this, this);
+        if (ShizukuInputCapture.isSupported()
+                && (prefConfig.enableShizukuKeyGrab || prefConfig.enableShizukuMouseGrab)) {
+            shizukuReleaseButton = findViewById(R.id.shizukuReleaseButton);
+            shizukuReleaseButton.setOnClickListener(view -> {
+                shizukuInputCapture.releaseForStream();
+                shizukuReleaseButton.setVisibility(View.GONE);
+            });
+            shizukuInputCapture = new ShizukuInputCapture(this, new ShizukuStreamInput(
+                    () -> conn, () -> keyboardTranslator, this::applyKeySpecificModifiers,
+                    captured -> shizukuReleaseButton.setVisibility(captured ? View.VISIBLE : View.GONE),
+                    () -> setInputGrabState(false), this::toggleStreamCursor, this::finish,
+                    () -> Toast.makeText(this, R.string.shizuku_capture_lost, Toast.LENGTH_SHORT).show()),
+                    prefConfig.rightAltAsMeta);
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             streamContainer.setOnCapturedPointerListener(new View.OnCapturedPointerListener() {
@@ -1521,6 +1540,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // With Android native pointer capture, capture is lost when focus is lost,
         // so it must be requested again when focus is regained.
         inputCaptureProvider.onWindowFocusChanged(hasFocus);
+        updateShizukuCapture();
     }
 
     private boolean isRefreshRateEqualMatch(float refreshRate) {
@@ -1878,6 +1898,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
 
         // Destroy the capture provider
+        if (shizukuInputCapture != null) {
+            shizukuInputCapture.destroy();
+            shizukuInputCapture = null;
+        }
         inputCaptureProvider.destroy();
         streamContainer.onDestroy();
     }
@@ -1911,6 +1935,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         if (isInPictureInPictureMode) {
             pipEndedAtMs = 0;
+            updateShizukuCapture();
             // NOTE: A menu or editor still open would be drawn oversized and cut off inside the small window, so they all close first.
             if (gameMenuCallbacks != null) {
                 gameMenuCallbacks.hideMenu();
@@ -1930,6 +1955,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     @Override
     protected void onResume() {
         super.onResume();
+        shizukuResumed = true;
+        updateShizukuCapture();
         // Coming back to the stream cancels a Home or Recents gesture that did not end up leaving it
         leftByUser = false;
         openingOwnScreen = false;
@@ -2042,6 +2069,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     protected void onPause() {
+        shizukuResumed = false;
         pipDebug("onPause");
         // NOTE: Android 12 and later enter picture-in-picture through auto-enter and the leave hint only, which are the system's own signs that the user navigated away.
         // NOTE: A pause alone also happens for dialogs and overlays of other apps, and must never shrink the stream.
@@ -2063,6 +2091,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
             // Ungrab input to prevent further input device notifications
             setInputGrabState(false);
+        }
+        if (shizukuInputCapture != null) {
+            shizukuInputCapture.setCapture(false, 0);
         }
 
         super.onPause();
@@ -2194,13 +2225,31 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         return dateFormat.format(date);
     }
 
+    private int getShizukuGrabMask() {
+        if (prefConfig == null) {
+            return 0;
+        }
+        return (prefConfig.enableShizukuKeyGrab ? ShizukuInputCapture.MASK_KEYBOARD : 0)
+                | (prefConfig.enableShizukuMouseGrab ? ShizukuInputCapture.MASK_MOUSE : 0);
+    }
+
+    private void updateShizukuCapture() {
+        if (shizukuInputCapture == null) {
+            return;
+        }
+        int mask = getShizukuGrabMask();
+        boolean inPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode();
+        boolean shouldCapture = shizukuResumed && connected && grabbedInput && hasWindowFocus()
+                && !inPip && !isFinishing() && !isDestroyed() && mask != 0;
+        shizukuInputCapture.setCapture(shouldCapture, mask);
+    }
+
     private void setInputGrabState(boolean grab) {
         // Grab/ungrab the mouse cursor
         if (grab && !isFinishing() && !isDestroyed()) {
             inputCaptureProvider.enableCapture();
 
-            // Enabling capture may hide the cursor again, so
-            // we will need to show it again.
+            // Enabling capture may hide the cursor again.
             if (cursorVisible) {
                 inputCaptureProvider.showCursor();
             }
@@ -2213,6 +2262,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         setMetaKeyCaptureState(grab);
 
         grabbedInput = grab;
+        updateShizukuCapture();
     }
 
     private final Runnable toggleGrab = new Runnable() {
@@ -2223,6 +2273,30 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     };
 
     // Returns true if the key stroke was consumed
+    private void toggleStreamCursor() {
+        if (!grabbedInput) {
+            setInputGrabState(true);
+        }
+        cursorVisible = !cursorVisible;
+        if (cursorVisible) {
+            inputCaptureProvider.showCursor();
+        } else {
+            inputCaptureProvider.hideCursor();
+        }
+    }
+
+    boolean canResumeShizukuCapture() {
+        return shizukuInputCapture != null && shizukuInputCapture.isSuspended()
+                && ShizukuInputCapture.hasPermission();
+    }
+
+    void resumeShizukuCapture() {
+        if (canResumeShizukuCapture()) {
+            shizukuInputCapture.allowForStream();
+            setInputGrabState(true);
+        }
+    }
+
     private boolean handleSpecialKeys(int androidKeyCode, boolean down) {
         int modifierMask = 0;
         int nonModifierKeyCode = KeyEvent.KEYCODE_UNKNOWN;
@@ -2292,18 +2366,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         finish();
                         break;
 
-                    // Toggle cursor visibility
                     case KeyEvent.KEYCODE_C:
-                        if (!grabbedInput) {
-                            inputCaptureProvider.enableCapture();
-                            grabbedInput = true;
-                        }
-                        cursorVisible = !cursorVisible;
-                        if (cursorVisible) {
-                            inputCaptureProvider.showCursor();
-                        } else {
-                            inputCaptureProvider.hideCursor();
-                        }
+                        toggleStreamCursor();
                         break;
 
                     default:
@@ -3916,6 +3980,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         if (connecting || connected) {
             connecting = connected = false;
+            updateShizukuCapture();
             updatePipAutoEnter();
 
             controllerHandler.stop();
@@ -4661,6 +4726,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     return;
                 }
                 updatePipAutoEnter();
+                updateShizukuCapture();
 
                 // Hide the mouse cursor now after a short delay.
                 // Doing it before dismissing the spinner seems to be undone

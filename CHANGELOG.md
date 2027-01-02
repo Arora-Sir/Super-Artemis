@@ -4,6 +4,12 @@ All notable changes to Super Artemis are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.4.0] - 2027-01-02
+
+### Added
+
+- Optional Shizuku capture sends physical keyboard shortcuts and relative mouse buttons directly to the streaming PC. Both options start off and stay local to the Android device. Use Release physical input during a stream to return control to Android.
+
 ## [1.3.1] - 2026-12-27
 
 ### Added

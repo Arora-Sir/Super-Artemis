@@ -134,4 +134,15 @@
         android:visibility="gone"
         android:elevation="9999dp" />
 
+    <Button
+        android:id="@+id/shizukuReleaseButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="12dp"
+        android:minHeight="48dp"
+        android:text="@string/shizuku_release_capture"
+        android:visibility="gone" />
+
 </merge>

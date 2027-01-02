@@ -1,5 +1,7 @@
 # Super Artemis architecture
 
+An ADB shell UserService loads a native library and exchanges physical input events and control messages with the stream over dedicated pipes. The helper closes its input descriptors if a fresh challenge goes unanswered or a pipe fails. Ordinary Android input remains available for devices without an exclusive grab. Shizuku consent is stored in a device-local preference file excluded from backup and restore.
+
 Super Artemis is a fork of [Artemis](https://github.com/ClassicOldSong/moonlight-android) (itself a fork of Moonlight for Android). This document describes how the fork is put together today, which parts are upstream code, which parts are new, and why the non-obvious choices were made. Planned work lives in [CONTEXT.md](CONTEXT.md), not here.
 
 ## Layers

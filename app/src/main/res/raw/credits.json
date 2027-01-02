@@ -13,6 +13,23 @@
   },
   "entries": [
     {
+      "feature": "Optional Shizuku capture for physical keyboards and relative mice",
+      "role": "code",
+      "people": [{ "handle": "Therenery" }, { "handle": "tiann" }],
+      "links": [
+        { "label": "Arora-Sir/Super-Artemis#19", "url": "https://github.com/Arora-Sir/Super-Artemis/pull/19" },
+        { "label": "tiann/iDroid keygrab.c at 04af0e8", "url": "https://github.com/tiann/iDroid/blob/04af0e84fe3f425f5af1dde09d534102bf018dbf/app/jni/keygrab.c" }
+      ]
+    },
+    {
+      "feature": "Shizuku shell UserService API",
+      "role": "library",
+      "people": [{ "handle": "RikkaApps" }],
+      "links": [
+        { "label": "RikkaApps/Shizuku-API", "url": "https://github.com/RikkaApps/Shizuku-API" }
+      ]
+    },
+    {
       "feature": "Artemis, the app Super Artemis is built on, and the Apollo host",
       "role": "base",
       "people": [{ "handle": "ClassicOldSong", "name": "Yukino Song" }],

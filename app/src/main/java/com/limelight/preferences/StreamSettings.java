@@ -64,6 +64,8 @@ import com.limelight.R;
 import com.limelight.about.AboutSection;
 import com.limelight.backup.BackupRestoreController;
 import com.limelight.binding.audio.MicrophoneCaptureManager;
+import com.limelight.binding.input.evdev.ShizukuInputCapture;
+import com.limelight.binding.input.evdev.ShizukuInputSettings;
 import com.limelight.customkeys.CustomKeyImport;
 import com.limelight.customkeys.CustomKeyStore;
 import com.limelight.customkeys.SpecialKeysManager;
@@ -1414,8 +1416,11 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
             }
         }
 
+        private ShizukuInputSettings shizukuSettings;
+
         private void setupCustomKeys() {
             bindKeyboardService();
+            bindShizukuInputGrab();
 
             Preference customKeys = findPreference("pref_custom_keys");
             if (customKeys != null) {
@@ -1456,6 +1461,20 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
                         startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)));
                 return true;
             });
+        }
+
+        private void bindShizukuInputGrab() {
+            CheckBoxPreference keyboard = findPreference(PreferenceConfiguration.CHECKBOX_SHIZUKU_KEY_GRAB);
+            CheckBoxPreference mouse = findPreference(PreferenceConfiguration.CHECKBOX_SHIZUKU_MOUSE_GRAB);
+            if (ShizukuInputCapture.isSupported()) {
+                if (shizukuSettings == null && keyboard != null && mouse != null) {
+                    shizukuSettings = new ShizukuInputSettings(
+                            requireContext(), keyboard, mouse);
+                }
+            } else {
+                if (keyboard != null) keyboard.setVisible(false);
+                if (mouse != null) mouse.setVisible(false);
+            }
         }
 
         static boolean isKeyboardServiceOn(Context context) {
@@ -1519,6 +1538,7 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
             refreshMicrophonePreview();
             // The user may come back from the accessibility page with the keyboard service turned on or off
             bindKeyboardService();
+            if (shizukuSettings != null) shizukuSettings.refresh();
         }
 
         @Override
@@ -1529,6 +1549,10 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
 
         @Override
         public void onDestroy() {
+            if (shizukuSettings != null) {
+                shizukuSettings.close();
+                shizukuSettings = null;
+            }
             stopMicrophonePreview();
             microphoneCaptureManager = null;
             backupRestore.shutdown();

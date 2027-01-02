@@ -517,6 +517,20 @@
             android:icon="@drawable/ic_sa_keyboard" />
         <CheckBoxPreference
             android:defaultValue="false"
+            android:persistent="false"
+            android:key="checkbox_shizuku_key_grab"
+            android:title="@string/title_shizuku_key_grab"
+            android:summary="@string/summary_shizuku_key_grab"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:persistent="false"
+            android:key="checkbox_shizuku_mouse_grab"
+            android:title="@string/title_shizuku_mouse_grab"
+            android:summary="@string/summary_shizuku_mouse_grab"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
             android:key="checkbox_back_as_meta"
             android:summary="@string/summary_back_as_meta"
             android:title="@string/title_checkbox_back_as_meta"
