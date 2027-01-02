@@ -218,18 +218,19 @@ public class GameMenu implements Game.GameMenuCallbacks {
             });
         }
         int icon = searchableKeys == null ? R.drawable.ic_gm_customize_menu : R.drawable.ic_sa_keyboard;
-        InlineSearch header = search[0].compactHeader(icon, title, R.string.game_menu_return_to_stream);
+        InlineSearch header = search[0].compactHeader(icon, title, R.string.game_menu_return_to_stream,
+                parentLabel, openParent);
         int edge = (int) Dialogs.dp(themedContext, 16);
         int vertical = (int) Dialogs.dp(themedContext, 12);
         header.setPaddingRelative(edge, vertical, edge, vertical);
-        Button returnToStream = header.findViewById(R.id.dialog_return_action);
+        View returnToStream = header.findViewById(R.id.dialog_return_action);
         returnToStream.setBackgroundResource(R.drawable.bg_button_tonal);
-        returnToStream.setTextColor(Dialogs.color(themedContext, R.attr.saOnSecondaryContainer));
-        if (openParent != null) {
-            Button back = Dialogs.outlinedAction(themedContext, parentLabel);
-            back.setOnClickListener(view -> openParent.run());
-            header.addView(back, 1, new android.widget.LinearLayout.LayoutParams(
-                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        int returnTint = Dialogs.color(themedContext, R.attr.saOnSecondaryContainer);
+        if (returnToStream instanceof Button) {
+            ((Button) returnToStream).setTextColor(returnTint);
+        } else if (returnToStream instanceof android.widget.ImageButton) {
+            ((android.widget.ImageButton) returnToStream).setImageTintList(
+                    android.content.res.ColorStateList.valueOf(returnTint));
         }
         builder.setCustomTitle(header).setView(sections != null ? sections : menuView);
 

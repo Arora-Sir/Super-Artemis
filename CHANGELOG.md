@@ -12,6 +12,7 @@ All notable changes to Super Artemis are listed here. The format follows [Keep a
 
 ### Changed
 
+- Advanced Menu and More special keys put Back in the header beside the title.
 - Both trackpad modes support horizontal scrolling. In-stream actions for changing icons, pinning keys, editing bars and resetting the floating menu position have distinct icons.
 
 ## [1.4.0] - 2027-01-02
