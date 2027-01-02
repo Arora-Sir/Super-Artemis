@@ -373,6 +373,7 @@ public final class QuickBarEditor {
             androidx.appcompat.widget.SwitchCompat buttonMoveMode = body.findViewById(R.id.quick_bar_move_buttons);
             buttonMoveMode.setOnCheckedChangeListener((view, checked) -> {
                 moveButtons = checked;
+                body.findViewById(R.id.quick_bar_preview_move_hint).setVisibility(checked ? View.GONE : View.VISIBLE);
                 drawPreview();
             });
             addIdleButton();
